@@ -1,0 +1,4 @@
+{
+  "balanced": { "primary": ["fail-fast", "e2e"], "remote": ["unit", "f19"] },
+  "primary-f19": { "primary": ["fail-fast", "unit", "f19"], "remote": ["e2e"] }
+}

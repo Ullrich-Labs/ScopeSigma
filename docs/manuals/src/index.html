@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScopeΣ manuals</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/manual.css">
+<style>
+  .lib { display: grid; grid-template-columns: 1fr 1fr; gap: 3.2mm; margin-top: 5mm }
+  .lib .card { display: flex; flex-direction: column }
+  .lib .card p { flex: 1 }
+  .lib .go { margin-top: 2.5mm; font-size: 9.6pt }
+  .lib .go a { font-weight: 600 }
+  .lib .who { margin: 0 0 1mm; font-size: 8pt; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gray) }
+</style>
+</head>
+<body>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Manuals · v0.8.2</span></header>
+  <h1>ScopeΣ <span style="color:var(--blue)">manuals</span></h1>
+  <p class="intro">Each manual opens in your browser and works offline. The PDF is the same manual for printing or email.</p>
+  <div class="lib">
+    <div class="card"><div class="who">Start here · engineers</div><h3>Quick start</h3><p>From your first edit to a baseline comparison, one screen per page.</p>
+      <div class="go"><a href="../quick-start.html">Open</a> · <a href="../quick-start.pdf">PDF</a> · 11 pages</div></div>
+    <div class="card"><div class="who">Project managers</div><h3>Project manager manual</h3><p>Build the estimate, plan phases, read Staffing, save baselines, track progress and explain changes. In the app: Help › User manual.</p>
+      <div class="go"><a href="../pm-manual.html">Open</a> · <a href="../pm-manual.pdf">PDF</a> · 26 pages</div></div>
+    <div class="card"><div class="who">Project managers</div><h3>Export to Jira</h3><p>Hand groups to Jira through Rovo, read the import report and check the result.</p>
+      <div class="go"><a href="../jira-export.html">Open</a> · <a href="../jira-export.pdf">PDF</a> · 11 pages</div></div>
+    <div class="card"><div class="who">Project managers</div><h3>Export to MS Project</h3><p>Download the Excel file, import it once and merge later exports without losing your schedule.</p>
+      <div class="go"><a href="../ms-project-export.html">Open</a> · <a href="../ms-project-export.pdf">PDF</a> · 6 pages</div></div>
+    <div class="card"><div class="who">Everyone</div><h3>Guided tour</h3><p>Practise in a hidden project with the real controls.</p>
+      <div class="go"><a href="../guided-tour.html">Open</a> · <a href="../guided-tour.pdf">PDF</a> · 2 pages</div></div>
+    <div class="card"><div class="who">Estimators</div><h3>Calculators and allocation</h3><p>Direct Hours, PERT, Service, Admin duration, Legacy PSP, configured calculators, phase allocation, resource demand and actual effort.</p>
+      <div class="go"><a href="../calculators.html">Open</a> · <a href="../calculators.pdf">PDF</a> · 7 pages</div></div>
+    <div class="card"><div class="who">Before you start</div><h3>Known limitations</h3><p>Product limits and verification status for v0.8.2.</p>
+      <div class="go"><a href="../known-limitations.html">Open</a> · <a href="../known-limitations.pdf">PDF</a> · 1 page</div></div>
+    <div class="card"><div class="who">Operators</div><h3>Install</h3><p>Pick the Linux or Windows guide, then follow it step by step.</p>
+      <div class="go"><a href="../install.html">Open</a> · <a href="../install.pdf">PDF</a> · <a href="../install-linux.html">Linux</a> · <a href="../install-windows.html">Windows</a></div></div>
+    <div class="card"><div class="who">Testers and trainers</div><h3>Operator guide and testing</h3><p>An interactive guide with walkthroughs, detailed tests and result recording, plus printable test instructions (blank, for recording by hand). Results stay in your browser.</p>
+      <div class="go"><a href="../onboarding.html">Open operator guide</a> · <a href="../testing-instructions.pdf">Test instructions (PDF)</a> · <a href="../testing-instructions.html">HTML</a></div></div>
+  </div>
+  <p class="small" style="margin-top:4mm">Every screen in these manuals shows invented, synthetic projects. Anything marked <span class="nv">NOT VERIFIED</span> has not been tested for this edition.</p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ v0.8.2 · December 2026</span><span>Sources and build: README.md in this folder</span></footer>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install ScopeΣ</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/manual.css">
+</head>
+<body>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Install · v0.8.2</span></header>
+  <h1>Which guide do <span style="color:var(--blue)">I need?</span></h1>
+  <p class="intro">Pick the machine ScopeΣ will run on. Each guide gives one command block per step and what you should see.</p>
+  <div class="cards two">
+    <div class="card">
+      <div class="k">Server</div><h3>Linux release bundle</h3>
+      <ul class="dots" style="font-size:9.4pt">
+        <li>64-bit Intel or AMD Linux server</li>
+        <li>Docker Engine 24+ and Compose 2.24+</li>
+        <li>12 GiB free for the installation and for Docker data</li>
+      </ul>
+      <p style="margin-top:3mm"><a href="../install-linux.html"><b>Open the guide</b></a> · <a href="../install-linux.pdf">PDF</a></p>
+    </div>
+    <div class="card">
+      <div class="k">Local use or testing</div><h3>Windows PC</h3>
+      <ul class="dots" style="font-size:9.4pt">
+        <li>Windows 10 or 11</li>
+        <li>Docker Desktop with Linux containers</li>
+        <li>Only for your own PC, never a shared network</li>
+      </ul>
+      <p style="margin-top:3mm"><a href="../install-windows.html"><b>Open the guide</b></a> · <a href="../install-windows.pdf">PDF</a> · <span class="nv">NOT VERIFIED</span></p>
+    </div>
+  </div>
+  <div class="note warn"><span class="lbl">No login in local mode.</span> Microsoft sign-in needs a separate cutover; until then use ScopeΣ only on a network you trust and keep it off the public internet. Plain HTTP is unencrypted. Hidden projects are still reachable by anyone who can open the app. Keep protected backups on another device.</div>
+  <h2>Coming from v0.4.x?</h2>
+  <ol class="steps">
+    <li>Keep the PostgreSQL 18 installation, its volume and its backups.</li>
+    <li>Follow your platform guide to install v0.5.0 separately on PostgreSQL 19.</li>
+    <li>Move projects with <span class="ui">Scope › Export › Project file (.json)</span> and <b>Import project</b>. Project files carry active state, without history, baselines or hidden status. Test each export first. Keep v0.4.x available for projects with configured-calculator estimates, which cannot be exported.</li>
+  </ol>
+  <h2>Updating an existing installation</h2>
+  <p>For the Linux bundle, follow the <a href="../install-linux.html#update-an-existing-release-installation">same-major update guide</a>. Read the release notes of the target version first, for example the <a href="../../releases/v0.8.1.md">v0.8.1 release notes</a>: they cover migrations, settings and update impact. Staffing no longer needs an evidence directory.</p>
+  <h2>Not covered here</h2>
+  <ul class="dots">
+    <li><b>macOS production</b> is unverified.</li>
+    <li>Linux from source, WSL2, unattended setup, advanced settings and update recovery: see the <a href="../../operations/SELF_HOSTING_REFERENCE.md">self-hosting reference</a>.</li>
+  </ul>
+  <p class="tip"><span>Back up before every update, and test that the backup restores.</span></p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>Install ScopeΣ · v0.8.2 · December 2026</span><span>1</span></footer>
+</section>
+
+</body>
+</html>

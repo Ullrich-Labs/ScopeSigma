@@ -1,0 +1,13 @@
+diff --git a/src/domain/estimation/validate-estimate.ts b/src/domain/estimation/validate-estimate.ts
+index 28c976f7..9e2a88fc 100644
+--- a/src/domain/estimation/validate-estimate.ts
++++ b/src/domain/estimation/validate-estimate.ts
+@@ -208,7 +208,7 @@ export function validateEstimateValues(input: {
+         },
+       );
+     }
+-    if (target.policy === "REQUIRED" && !allocatedHours.equals(targetHours)) {
++    if (target.policy === "REQUIRED" && allocatedHours.minus(targetHours).abs().greaterThan("0.01")) {
+       throw new EstimateValidationError(
+         "REQUIRED_ALLOCATION_INCOMPLETE",
+         `Allocations for ${target.key} must reconcile exactly.`,

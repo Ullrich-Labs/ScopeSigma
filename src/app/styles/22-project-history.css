@@ -1,0 +1,58 @@
+/* Project history (#760, D-199 / ADR-066 decision 1): the shared Plan frame with a filter toolbar and a
+   timeline list. Entry kinds are words in a neutral outlined tag, never colour alone (invariant 20). */
+.project-history__filters { align-items:flex-end }
+.project-history__field { display:flex; flex-direction:column; gap:2px; font-size:var(--type-caption); color:var(--text-secondary) }
+.project-history__field select,.project-history__field input {
+  min-height:30px; min-width:132px; padding:4px 8px; border:1px solid var(--control-border); border-radius:4px;
+  background:var(--surface); color:var(--text); font-size:var(--type-control); font-variant-numeric:tabular-nums
+}
+.project-history__field select:hover,.project-history__field input:hover { border-color:var(--control-hover) }
+.project-history__body .workspace-state { height:auto; min-height:160px; padding:24px 16px }
+.project-history__list { list-style:none; margin:0; padding:0 }
+.project-history__entry { border-top:1px solid var(--line-subtle) }
+.project-history__entry:first-child { border-top:0 }
+.project-history__entry>article { padding:10px 14px 10px 12px; scroll-margin-block:48px }
+.project-history__entry>article:focus-visible { outline:2px solid var(--focus); outline-offset:-2px }
+.project-history__head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; min-width:0 }
+.project-history__toggle,.project-history__static {
+  display:flex; align-items:center; gap:8px; min-width:0; min-height:28px; padding:2px 6px 2px 2px; margin-left:-2px;
+  border:1px solid transparent; border-radius:4px; background:none; color:var(--text); font:inherit; text-align:left
+}
+.project-history__toggle { cursor:pointer }
+.project-history__toggle:hover { background:var(--surface-hover); border-color:var(--control-hover) }
+.project-history__toggle:focus-visible { outline:2px solid var(--focus); outline-offset:2px }
+.project-history__static { padding-left:26px }
+.project-history__chevron { flex-shrink:0; color:var(--text-secondary); transition:transform .12s ease }
+.project-history__toggle[aria-expanded="true"] .project-history__chevron { transform:rotate(90deg) }
+.project-history__kind {
+  flex-shrink:0; padding:1px 7px; border:1px solid var(--control-border); border-radius:999px;
+  background:var(--surface-heading); color:var(--text-secondary); font-size:var(--type-caption); font-weight:600; line-height:16px
+}
+.project-history__title { min-width:0; font-size:var(--type-body); font-weight:650; overflow-wrap:anywhere }
+.project-history__time { flex-shrink:0; padding-top:5px; color:var(--text-secondary); font-size:var(--type-caption); font-variant-numeric:tabular-nums; white-space:nowrap }
+.project-history__summary { margin:2px 0 0 26px; color:var(--text); font-size:var(--type-control); overflow-wrap:anywhere }
+.project-history__meta { display:flex; flex-wrap:wrap; gap:0 6px; margin:2px 0 0 26px; color:var(--text-secondary); font-size:var(--type-caption) }
+.project-history__meta>span+span::before { content:"·"; margin-right:6px; color:var(--muted) }
+.project-history__detail { margin:8px 0 2px 26px }
+.project-history__reasons { margin:0 0 8px }
+.project-history__reasons dd { overflow-wrap:anywhere; white-space:pre-wrap }
+.project-history__events .detail-table-wrap { max-width:100%; overflow:auto }
+.project-history__table { min-width:760px; font-size:var(--type-control) }
+.project-history__table tbody th { text-align:left; font-weight:600; color:var(--text); white-space:nowrap; vertical-align:top }
+.project-history__table td { vertical-align:top; overflow-wrap:anywhere }
+.project-history__table td:last-child { white-space:nowrap; text-align:right }
+.project-history__table .tool-button { padding:4px 8px; min-height:26px }
+.project-history__identity { display:block; margin-top:1px; color:var(--muted); font-size:var(--type-caption) }
+.project-history__when { white-space:nowrap; font-variant-numeric:tabular-nums }
+.project-history__when small { display:block; color:var(--muted); font-size:var(--type-caption) }
+.project-history__more { margin-top:8px }
+.project-history__note { margin:4px 0; color:var(--text-secondary); font-size:var(--type-control) }
+.project-history__error { display:flex; flex-wrap:wrap; align-items:center; gap:8px; color:var(--error) }
+.project-history__footer { display:flex; flex-direction:column; align-items:flex-start; gap:6px; padding:10px 14px 12px 38px; border-top:1px solid var(--line-subtle) }
+.project-history__end { margin:0; color:var(--muted); font-size:var(--type-caption) }
+/* Compact laptop and narrow windows: the time moves under the title, filters wrap. */
+@media (max-width:900px) {
+  .project-history__head { flex-direction:column; gap:0 }
+  .project-history__time { padding:0 0 0 26px }
+  .project-history__field select,.project-history__field input { min-width:118px }
+}

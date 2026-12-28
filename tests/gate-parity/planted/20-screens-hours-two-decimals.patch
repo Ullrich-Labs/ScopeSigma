@@ -1,0 +1,10 @@
+diff --git a/src/domain/workspace/project-view.ts b/src/domain/workspace/project-view.ts
+--- a/src/domain/workspace/project-view.ts
++++ b/src/domain/workspace/project-view.ts
+@@ -179,5 +179,5 @@
+
+ /** Hours rounded to `places` (half up), then without trailing zeros (#925): "12.04" → "12", "1552.36" → "1 552.4". */
+-export function formatHours(value: string, places = 1): string {
++export function formatHours(value: string, places = 2): string {
+   const [whole, fraction] = significantDecimal(decimal(value).toFixed(places)).split(".");
+   return whole!.replace(/\B(?=(\d{3})+(?!\d))/g, " ") + (fraction ? `.${fraction}` : "");

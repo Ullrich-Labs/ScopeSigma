@@ -1,0 +1,14 @@
+# syntax=docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e
+ARG SOURCE_IMAGE
+FROM ${SOURCE_IMAGE} AS packaged
+USER root
+RUN --network=none node scripts/release/package-tools.mjs
+# Flatten: excluded sources are absent from ALL shipped layers, not just hidden.
+FROM scratch
+COPY --from=packaged / /
+ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    PNPM_HOME=/pnpm NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production
+WORKDIR /app
+USER node
+ENTRYPOINT []
+CMD ["pnpm", "db:migrate"]

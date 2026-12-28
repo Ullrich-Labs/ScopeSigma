@@ -1,0 +1,13 @@
+diff --git a/src/domain/rollups/calculate-rollups.ts b/src/domain/rollups/calculate-rollups.ts
+index 9640a88a..c94015f3 100644
+--- a/src/domain/rollups/calculate-rollups.ts
++++ b/src/domain/rollups/calculate-rollups.ts
+@@ -75,7 +75,7 @@ export function calculatePureGroupRollups(
+       expectedEffortHours: fixedDecimal(total.expectedEffortHours, 6),
+       contingencyHours: fixedDecimal(total.contingencyHours, 6),
+       commercialBufferHours: fixedDecimal(total.commercialBufferHours, 6),
+-      quotedEffortHours: fixedDecimal(total.quotedEffortHours, 6),
++      quotedEffortHours: fixedDecimal(total.expectedEffortHours.plus(total.contingencyHours), 6),
+     };
+   });
+ }

@@ -1,0 +1,13 @@
+diff --git a/src/domain/delta/compare-baselines.ts b/src/domain/delta/compare-baselines.ts
+index 6ad0343a..cada2aa8 100644
+--- a/src/domain/delta/compare-baselines.ts
++++ b/src/domain/delta/compare-baselines.ts
+@@ -13,7 +13,7 @@ import { metricCategories } from "@/shared/enumerations";
+ const zero = "0.000000";
+ const amount = (value: string) => fixedDecimal(value, 6);
+ const sum = (values: readonly string[]) => fixedDecimal(values.reduce((total, value) => total.plus(value), decimal("0")), 6);
+-const difference = (after: string, before: string) => fixedDecimal(decimal(after).minus(before), 6);
++const difference = (after: string, before: string) => fixedDecimal(decimal(before).minus(after), 6);
+ const signed = (value: string, side: LedgerSide) => fixedDecimal(decimal(value).times(side === "A" ? -1 : 1), 6);
+ const key = (...parts: string[]) => JSON.stringify(parts);
+ 

@@ -1,0 +1,8 @@
+cask "orbstack"
+brew "bash"
+brew "coreutils"
+brew "findutils"
+brew "util-linux"
+brew "python@3.13"
+brew "git"
+brew "gh"

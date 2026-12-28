@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ScopeΣ manager poster: two ways</title>
+<link rel="stylesheet" href="../shared/fonts/inter/fonts.css">
+<link rel="stylesheet" href="../shared/fonts/patrickhand/fonts.css">
+<link rel="stylesheet" href="../shared/page.css">
+<style>
+  :root { --ink:#1e2a38; --gray:#5f6b7a; --blue:#235ac7; --bg:#f7f8fa; }
+  body { font-family: Inter, sans-serif; color: var(--ink) }
+  .page { background: var(--bg); padding: 9mm 12mm 7mm; display: flex; flex-direction: column }
+  .mast { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 2mm; border-bottom: 1.5px solid var(--ink) }
+  .brand { display: flex; align-items: baseline; gap: 2.4mm }
+  .brand .wordmark { font-size: 15pt }
+  .doc { font-size: 8.6pt; font-weight: 500; color: var(--gray) }
+  h1 { margin: 4.5mm 0 0; font-size: 25pt; font-weight: 700; letter-spacing: -.025em; line-height: 1.05 }
+  h1 em { font-style: normal; color: var(--blue) }
+  .sub { margin-top: 1.6mm; font-family: "Patrick Hand", Inter, cursive; font-size: 14.5pt; color: var(--gray) }
+  .art { margin-top: 5mm; width: 186mm; height: 236mm }
+  .art svg { display: block; width: 100%; height: 100% }
+  .spacer { flex: 1 }
+  .foot { display: flex; justify-content: space-between; gap: 8mm; font-size: 7pt; color: var(--gray); white-space: nowrap }
+</style>
+</head>
+<body data-wait>
+<main class="page">
+  <header class="mast">
+    <div class="brand"><span class="wordmark">Scope<span>Σ</span></span></div>
+    <div class="doc">For managers · explaining a change in the estimate</div>
+  </header>
+  <h1>Two ways to answer <em>one question</em></h1>
+  <div class="sub">Same project, same estimate, very different explanation</div>
+  <div class="art"><svg id="art" viewBox="0 0 744 944" role="img" aria-label="Two timelines. Today, with workbook copies: copy the workbook, edit cells and formulas, merge copies by hand, issue the totals. When asked why the total went up, workbooks are compared by hand and the change is explained from memory: numbers without their explanation. With ScopeΣ: build one scope tree, edit one work package, record every edit in a Change Set, freeze baselines. When asked, compare baselines A and B whose contributions add up exactly, drill down to work packages, and share a customer report: numbers with their explanation."></svg></div>
+  <div class="spacer"></div>
+  <footer class="foot">
+    <span>ScopeΣ v0.5.0 · November 2026</span>
+    <span>Sketch, not to scale. Invented illustrative delta values; not workbook evidence.</span>
+  </footer>
+</main>
+<script src="../shared/vendor/rough.js"></script>
+<script src="../shared/sketch.js"></script>
+<script>
+document.fonts.ready.then(function () {
+  var svg = document.getElementById("art");
+  var k = new SDSketch(svg, 301);
+  var C = SDSketch.C, SANS = SDSketch.SANS;
+  var NS = "http://www.w3.org/2000/svg";
+
+  // light panel behind the ScopeΣ column (crisp, like a printed card)
+  var panel = document.createElementNS(NS, "rect");
+  [["x", 376], ["y", 0], ["width", 368], ["height", 944], ["rx", 16], ["fill", "#edf1f7"], ["stroke", "#dde3ec"], ["stroke-width", 1.2]]
+    .forEach(function (a) { panel.setAttribute(a[0], a[1]); });
+  svg.appendChild(panel);
+
+  k.text(0, 30, "TODAY: WORKBOOK COPIES", { family: SANS, size: 13, weight: 700, ls: "0.14em" });
+  k.text(0, 54, "Excel PSP/WBS workbooks", { size: 16, color: C.gray });
+  k.text(398, 30, "WITH SCOPEΣ", { family: SANS, size: 13, weight: 700, ls: "0.14em" });
+  k.text(398, 54, "One web application, one database", { size: 16, color: C.gray });
+
+  var LX = 20, RX = 402, QY = 512;
+  var top = [140, 236, 332, 428], low = [606, 702, 798];
+
+  /* timelines */
+  k.path("M" + LX + " 84 L" + LX + " " + (QY - 14), { strokeWidth: 1.8 });
+  k.path("M" + LX + " " + (QY + 22) + " L" + LX + " 752", { strokeWidth: 1.5, stroke: C.hatchDark, strokeLineDash: [5, 6] });
+  k.pen("M" + (LX - 6) + " 744 L" + LX + " 754 L" + (LX + 6) + " 744", 1.5, C.hatchDark);
+  k.path("M" + RX + " 84 L" + RX + " " + (QY - 22), { strokeWidth: 1.8 });
+  k.path("M" + RX + " " + (QY + 22) + " L" + RX + " 846", { strokeWidth: 1.8 });
+  k.pen("M" + (RX - 6) + " 838 L" + RX + " 848 L" + (RX + 6) + " 838", 1.8);
+  k.text(LX + 8, 92, "step ↓", { size: 12.5, color: C.gray });
+  k.text(RX + 8, 92, "step ↓", { size: 12.5, color: C.gray });
+
+  function node(x, y, kind, faded) {
+    if (kind === "diamond") k.poly([[x, y - 9], [x + 9, y], [x, y + 9], [x - 9, y]], { fill: C.amber, fillStyle: "solid", stroke: C.amber, roughness: 0.3 });
+    else k.circle(x, y, 13, k.fillWhite({ strokeWidth: 1.7, stroke: faded ? C.hatchDark : C.ink, strokeLineDash: faded ? [3, 3] : undefined }));
+  }
+  function row(x, cy, title, sub, icon, o) {
+    o = o || {};
+    node(x, cy, o.kind, o.faded);
+    icon(x + 24, cy - 32);
+    k.text(x + 122, cy - 3, title, { size: 19, color: o.faded ? C.gray : C.ink });
+    k.text(x + 122, cy + 19, sub, { size: 14.5, color: C.gray });
+  }
+
+  /* ---------- icons (84 x 64 boxes) ---------- */
+  function stack(ix, iy, label) {
+    k.paper(ix + 6, iy + 4, 50, 40, { fold: 7 }); k.paper(ix + 13, iy + 10, 50, 40, { fold: 7 }); k.paper(ix + 20, iy + 16, 50, 40, { fold: 7 });
+    k.grid(ix + 25, iy + 30, 40, 20, 4, 3);
+    if (label) k.text(ix + 24, iy + 27, label, { size: 9 });
+  }
+  function sheetEdit(ix, iy) {
+    k.paper(ix + 6, iy + 4, 70, 56, { fold: 0 });
+    k.grid(ix + 11, iy + 9, 60, 46, 5, 5);
+    k.rect(ix + 35, iy + 9, 12, 46, { stroke: "none", fill: C.hatchDark, fillStyle: "hachure", hachureGap: 3, roughness: 0.3 });
+    k.rect(ix + 47, iy + 36, 24, 9, { stroke: C.red, fill: "#fbe9e9", fillStyle: "solid", strokeWidth: 1.3, roughness: 0.3 });
+    k.text(ix + 59, iy + 43.5, "#REF!", { size: 8.5, anchor: "middle", color: C.red });
+  }
+  function issue(ix, iy) {
+    k.paper(ix + 8, iy + 4, 42, 56, { fold: 9 });
+    k.text(ix + 14, iy + 26, "Σ", { size: 18 });
+    k.lines(ix + 14, iy + 36, 28, 3, 7);
+    k.path("M" + (ix + 58) + " " + (iy + 36) + " L" + (ix + 84) + " " + (iy + 22) + " L" + (ix + 70) + " " + (iy + 46) + " Z", k.fillWhite({ strokeWidth: 1.6 }));
+    k.pen("M" + (ix + 84) + " " + (iy + 22) + " L" + (ix + 66) + " " + (iy + 40), 1.3);
+  }
+  function compareByHand(ix, iy) {
+    k.paper(ix + 2, iy + 8, 36, 48, { fold: 0, stroke: 1.6 }); k.grid(ix + 6, iy + 12, 28, 40, 6, 3);
+    k.paper(ix + 44, iy + 8, 36, 48, { fold: 0, stroke: 1.6 }); k.grid(ix + 48, iy + 12, 28, 40, 6, 3);
+    k.magnifier(ix + 62, iy + 30, 12);
+    k.text(ix + 40, iy + 6, "?", { size: 15, anchor: "middle", color: C.gray });
+  }
+  function memory(ix, iy) {
+    k.person(ix + 2, iy + 4, 0.4, { facing: "right", glasses: true });
+    k.circle(ix + 50, iy + 16, 4, { strokeWidth: 1.2 });
+    k.circle(ix + 57, iy + 9, 6, { strokeWidth: 1.2 });
+    k.ellipse(ix + 72, iy + 2, 24, 20, k.fillWhite({ strokeWidth: 1.4 }));
+    k.text(ix + 72, iy + 8, "?", { size: 16, anchor: "middle" });
+  }
+  function importOnce(ix, iy) {
+    k.pen("M" + (ix + 41) + " " + (iy + 16) + " L" + (ix + 41) + " " + (iy + 24) + " M" + (ix + 31) + " " + (iy + 24) + " L" + (ix + 52) + " " + (iy + 24) + " M" + (ix + 31) + " " + (iy + 24) + " L" + (ix + 31) + " " + (iy + 32) + " M" + (ix + 52) + " " + (iy + 24) + " L" + (ix + 52) + " " + (iy + 32), 1.3);
+    k.rect(ix + 30, iy + 6, 22, 10, k.fillWhite({ strokeWidth: 1.4 }));
+    k.rect(ix + 24, iy + 32, 15, 12, { fill: C.blueFill, fillStyle: "solid", stroke: C.blue, strokeWidth: 1.3 });
+    k.rect(ix + 45, iy + 32, 15, 12, { fill: C.blueFill, fillStyle: "solid", stroke: C.blue, strokeWidth: 1.3 });
+  }
+  function editOne(ix, iy) {
+    k.laptop(ix + 10, iy + 4, 66, 44, function (x, y, w, h) {
+      this.pen("M" + (x + w / 2) + " " + (y + 9) + " L" + (x + w / 2) + " " + (y + 14) + " M" + (x + 12) + " " + (y + 14) + " L" + (x + w - 12) + " " + (y + 14) + " M" + (x + 12) + " " + (y + 14) + " L" + (x + 12) + " " + (y + 19) + " M" + (x + w / 2) + " " + (y + 14) + " L" + (x + w / 2) + " " + (y + 19) + " M" + (x + w - 12) + " " + (y + 14) + " L" + (x + w - 12) + " " + (y + 19), 1.1);
+      this.rect(x + w / 2 - 8, y + 3, 16, 6, k.fillWhite({ strokeWidth: 1.1, roughness: 0.3 }));
+      this.rect(x + 5, y + 19, 14, 9, { fill: C.blueFill, fillStyle: "solid", stroke: C.blue, strokeWidth: 1, roughness: 0.3 });
+      this.rect(x + w / 2 - 7, y + 19, 14, 9, { fill: C.blueFill, fillStyle: "solid", stroke: C.blue, strokeWidth: 2.2, roughness: 0.3 });
+      this.rect(x + w - 19, y + 19, 14, 9, { fill: C.blueFill, fillStyle: "solid", stroke: C.blue, strokeWidth: 1, roughness: 0.3 });
+    });
+  }
+  function changeSet(ix, iy) {
+    k.paper(ix + 16, iy + 2, 54, 60, { fold: 9 });
+    k.text(ix + 22, iy + 17, "Change Set", { size: 10.5 });
+    for (var i = 0; i < 3; i++) { k.check(ix + 22, iy + 22 + i * 12, 0.5, C.green); k.pen("M" + (ix + 34) + " " + (iy + 30 + i * 12) + " L" + (ix + 60) + " " + (iy + 30 + i * 12), 1.2, C.hatchDark); }
+  }
+  function freeze(ix, iy) {
+    [["A", 2], ["B", 44]].forEach(function (d) {
+      k.paper(ix + d[1], iy + 4, 36, 50, { fold: 7 });
+      k.text(ix + d[1] + 6, iy + 22, d[0], { family: SANS, size: 13, weight: 700 });
+      k.lock(ix + d[1] + 26, iy + 13, 0.5);
+      k.lines(ix + d[1] + 6, iy + 32, 22, 2, 7);
+    });
+  }
+  function bridgeMini(ix, iy) {
+    var base = iy + 54, s = 1.15, bw = 10, gap = 4, x0 = ix + 4;
+    var st = [[0, 21], [21, 8], [8, 20], [20, 30], [30, 36], [0, 36]];
+    k.pen("M" + ix + " " + base + " L" + (ix + 84) + " " + base, 1.2);
+    st.forEach(function (v, i) {
+      var y1 = base - v[0] * s, y2 = base - v[1] * s, neg = v[1] < v[0], net = i === 5, bx = x0 + i * (bw + gap);
+      k.rect(bx, Math.min(y1, y2), bw, Math.abs(y2 - y1), net ? { fill: C.ink, fillStyle: "solid", strokeWidth: 1, roughness: 0.3 }
+        : neg ? { fill: C.hatchDark, fillStyle: "hachure", hachureGap: 2.6, strokeWidth: 1.1, roughness: 0.3 }
+        : { fill: C.blue, fillStyle: "solid", stroke: C.blue, strokeWidth: 1, roughness: 0.3 });
+    });
+    k.check(ix + 2, iy + 2, 0.6, C.green);
+  }
+  function drill(ix, iy) {
+    k.pen("M" + (ix + 42) + " " + (iy + 16) + " L" + (ix + 42) + " " + (iy + 24) + " M" + (ix + 16) + " " + (iy + 24) + " L" + (ix + 68) + " " + (iy + 24) + " M" + (ix + 16) + " " + (iy + 24) + " L" + (ix + 16) + " " + (iy + 32) + " M" + (ix + 42) + " " + (iy + 24) + " L" + (ix + 42) + " " + (iy + 32) + " M" + (ix + 68) + " " + (iy + 24) + " L" + (ix + 68) + " " + (iy + 32), 1.3);
+    k.rect(ix + 28, iy + 4, 28, 12, k.fillWhite({ strokeWidth: 1.4 }));
+    [6, 32, 58].forEach(function (dx) { k.rect(ix + dx, iy + 32, 20, 15, { fill: C.blueFill, fillStyle: "solid", stroke: C.blue, strokeWidth: 1.3 }); });
+    k.magnifier(ix + 44, iy + 42, 14);
+  }
+  function report(ix, iy) {
+    k.paper(ix + 18, iy + 2, 48, 60, { fold: 9 });
+    k.text(ix + 24, iy + 17, "Report", { size: 10.5 });
+    k.lines(ix + 24, iy + 25, 32, 3, 6.5);
+    k.text(ix + 24, iy + 56, "PDF · XLSX", { size: 9.5, color: C.blue });
+  }
+
+  /* ---------- rows ---------- */
+  row(LX, top[0], "Copy the workbook", "one more file per version", function (x, y) { stack(x, y, "v8_final2"); });
+  row(LX, top[1], "Edit cells and formulas", "hidden columns, lookups", sheetEdit);
+  row(LX, top[2], "Merge copies by hand", "several people, several files", function (x, y) {
+    k.paper(x + 2, y + 2, 30, 24, { fold: 6 }); k.lines(x + 7, y + 12, 18, 2, 6);
+    k.paper(x + 2, y + 38, 30, 24, { fold: 6 }); k.lines(x + 7, y + 48, 18, 2, 6);
+    k.paper(x + 54, y + 16, 30, 32, { fold: 6 }); k.lines(x + 59, y + 27, 18, 3, 6);
+    k.arrow(x + 35, y + 14, x + 51, y + 26, { head: 6, bend: 0.1 });
+    k.arrow(x + 35, y + 50, x + 51, y + 38, { head: 6, bend: -0.1 });
+  });
+  row(LX, top[3], "Issue the totals", "to the customer", issue);
+
+  row(RX, top[0], "Build one scope tree", "groups and work packages", importOnce);
+  row(RX, top[1], "Edit one work package", "conflicts are caught", editOne);
+  row(RX, top[2], "Every edit in a Change Set", "reason, name, history kept", changeSet);
+  row(RX, top[3], "Freeze baselines", "the whole project, immutable", freeze, { kind: "diamond" });
+
+  /* the same question */
+  k.pen("M0 " + QY + " L206 " + QY + " M538 " + QY + " L744 " + QY, 1.5, C.ink, { dash: "8 7" });
+  k.highlightText(k.text(372, QY + 4.5, "WHY DID THE TOTAL GO UP?", { family: SANS, size: 12, weight: 700, ls: "0.09em", anchor: "middle" }), 12, 5);
+  k.text(LX + 12, QY + 40, "By hand, every time", { size: 15, color: C.gray });
+  k.text(RX + 12, QY + 40, "From stored revisions", { size: 15, color: C.gray });
+
+  row(LX, low[0], "Compare workbooks by hand", "moved, new or recalculated?", compareByHand, { faded: true });
+  row(LX, low[1], "Explain from memory", "the cause is buried levels down", memory, { faded: true });
+
+  row(RX, low[0], "Compare A and B", "contributions add up exactly", bridgeMini);
+  row(RX, low[1], "Drill down to work packages", "inputs and components", drill);
+  row(RX, low[2], "Share the customer report", "PDF or Excel", report, { kind: "diamond" });
+
+  /* outcomes */
+  var box = function (x, y, w, h, fill, stroke) {
+    var r = document.createElementNS(NS, "rect");
+    [["x", x], ["y", y], ["width", w], ["height", h], ["rx", 12], ["fill", fill], ["stroke", stroke], ["stroke-width", 1.4]].forEach(function (a) { r.setAttribute(a[0], a[1]); });
+    svg.appendChild(r);
+  };
+  box(0, 862, 356, 76, "#ffffff", "#cfd6e0");
+  k.text(22, 896, "Numbers without their explanation", { size: 20.5 });
+  k.text(22, 920, "issued versions are hard to compare", { size: 15, color: C.gray });
+  box(392, 862, 336, 76, C.ink, C.ink);
+  k.text(414, 896, "Numbers with their explanation", { size: 20.5, color: "#ffffff" });
+  k.text(414, 920, "every hour accounted for", { size: 15, color: "#c9d3e3" });
+
+  document.body.dataset.ready = "1";
+});
+</script>
+</body>
+</html>

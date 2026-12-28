@@ -1,0 +1,12 @@
+diff --git a/src/application/project-import-service.ts b/src/application/project-import-service.ts
+index 6183ee5a..8dc06dae 100644
+--- a/src/application/project-import-service.ts
++++ b/src/application/project-import-service.ts
+@@ -88,7 +88,6 @@ export class ProjectImportService {
+     if (actualSha !== parsed.sha256) throw importConflict("IMPORT_PREVIEW_STALE", "The file or preview changed. Preview it again.");
+     const analysis = analyzeProjectTransfer(parsed.content, actualSha, parsed);
+     if (transferFingerprint(analysis) !== parsed.fingerprint) throw importConflict("IMPORT_PREVIEW_STALE", "The file or preview changed. Preview it again.");
+-    if (canonicalJson(ids(parsed.acknowledgedWarningIds)) !== canonicalJson(ids(analysis.warnings.map(w => w.id)))) throw importConflict("IMPORT_WARNINGS_CHANGED", "Acknowledge exactly the warnings in the current preview.");
+     if (!analysis.plan || analysis.errors.length) throw new ValidationError("Correct the import errors before committing.", {
+       issues: analysis.errors.map(issue => ({ ...issue,
+         path: (issue.rule === "E2" ? issue.path.replace(/^\/project/, "") : issue.path).slice(1).split("/").map(part => part.replaceAll("~1", "/").replaceAll("~0", "~")),

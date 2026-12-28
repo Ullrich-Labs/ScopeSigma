@@ -1,0 +1,79 @@
+.workspace-state {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  min-height:240px;
+  height:100%;
+  gap:12px;
+  color:var(--muted)
+}
+.workspace-state h1,.workspace-state h2 {
+  color:var(--text-secondary);
+  font-size:18px;
+  margin:0;
+  font-weight:600
+}
+.workspace-state p {
+  max-width:480px;
+  line-height:1.6;
+  font-size:var(--type-control);
+  margin:0
+}
+.workspace>[role="status"],.workspace>[role="alert"] {
+  height:100%
+}
+.icon-button {
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  padding:5px;
+  background:none;
+  border:0;
+  border-radius:3px;
+  color:var(--muted)
+}
+.icon-button:hover {
+  background:var(--surface-subtle)
+}
+
+/* Named icon controls (#768): the name shows on hover and on keyboard focus, not only as a native title.
+   The tip sits below its control, start- or end-aligned so it stays inside the window; a transparent strip bridges
+   the gap so the pointer can move onto it (WCAG 1.4.13). Escape hides tips (control-tip.tsx); an open menu hides
+   its trigger's tip. */
+.has-tip { position:relative }
+.control-tip {
+  display:none;
+  position:absolute;
+  z-index:70;
+  top:calc(100% + 6px);
+  left:0;
+  padding:3px 8px;
+  border:1px solid var(--control-line);
+  border-radius:4px;
+  background:var(--surface);
+  color:var(--text);
+  box-shadow:0 4px 12px var(--shadow-popover);
+  font-size:var(--type-caption);
+  font-weight:400;
+  line-height:16px;
+  white-space:nowrap;
+  text-align:left;
+  cursor:default
+}
+.control-tip::before { content:""; position:absolute; left:0; right:0; top:-7px; height:7px }
+.control-tip[data-align="end"] { left:auto; right:0 }
+.has-tip:hover>.control-tip,.has-tip:focus-visible>.control-tip { display:block }
+:root[data-tips-dismissed] .control-tip,.has-tip[aria-expanded="true"]>.control-tip { display:none }
+/* Columns and Refresh keep their name tips at every width. The text labels appear at 1280 px on
+   Scope (#768) and 1440 px on Estimates (#829). */
+.icon-button__label { display:none }
+@media (1280px <= width < 1440px) {
+  .grid-toolbar:not(.grid-toolbar--estimates) .tool-button.icon-button.labelled-icon-button { width:auto; padding:0 9px 0 8px; gap:6px }
+  .grid-toolbar:not(.grid-toolbar--estimates) .labelled-icon-button .icon-button__label { display:inline }
+}
+@media (min-width:1440px) {
+  .grid-toolbar .tool-button.icon-button.labelled-icon-button { width:auto; padding:0 9px 0 8px; gap:6px }
+  .grid-toolbar .labelled-icon-button .icon-button__label { display:inline }
+}

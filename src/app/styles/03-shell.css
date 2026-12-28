@@ -1,0 +1,124 @@
+.app-shell {
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+  min-width:0
+}
+.app-header {
+  height:72px;
+  flex-shrink:0;
+  display:grid;
+  grid-template-columns:205px minmax(250px,1fr) auto;
+  align-items:center;
+  gap:28px;
+  padding:0 24px;
+  background:var(--app-bar);
+  border-bottom:1px solid var(--app-bar-line)
+}
+.brand__wordmark {
+  font-weight:750;
+  font-size:25px;
+  letter-spacing:-1px;
+  line-height:1.05
+}
+.brand__wordmark span {
+  color:var(--brand-accent)
+}
+/* Project switcher (D-137 / ADR-075 §2): name first, outlined code, Hidden/Archived text tags. */
+.project-switcher { position:relative; min-width:0; max-width:520px }
+.project-switcher__trigger { display:flex; align-items:center; gap:8px; width:100%; min-width:0; height:35px; padding:0 10px 0 12px; border:1px solid var(--control-border); border-radius:6px; background:var(--surface); color:var(--text); font:inherit; font-size:var(--type-control); text-align:left; cursor:pointer }
+.project-switcher__trigger:hover:not(:disabled) { border-color:var(--control-hover); background:var(--surface-hover) }
+.project-switcher__trigger:focus-visible { outline:2px solid var(--focus); outline-offset:2px }
+.project-switcher__trigger:disabled { background:var(--surface-subtle); color:var(--muted); cursor:default; opacity:1 }
+.project-switcher__trigger[aria-expanded="true"] { border-color:var(--focus) }
+/* #924: name and code are direct flex items of the trigger, so the code's cap is a share of the whole trigger, not of
+   the content-sized pair (which cut a code longer than its name, "UNIMA [40…]"). The name gives way first; the code
+   truncates only past half the trigger. Both keep their full text in the title and the accessible name. */
+.project-switcher__identity { display:contents }
+.project-switcher__name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:650 }
+.project-switcher__code { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.project-switcher__trigger .project-switcher__code { flex:none; max-width:50% }
+.project-switcher__placeholder { flex:1; color:var(--text-secondary) }
+.project-switcher__chevron { flex-shrink:0; margin-left:auto; color:var(--text-secondary) }
+.project-tag { flex-shrink:0; padding:1px 6px; border:1px solid var(--control-border); border-radius:4px; color:var(--text-secondary); font-size:var(--type-hint); font-weight:700; line-height:16px }
+.project-switcher__popup { position:absolute; z-index:60; top:calc(100% + 6px); left:0; width:max(100%,360px); max-width:calc(100vw - 24px); max-height:calc(100dvh - 90px); overflow-y:auto; overscroll-behavior:contain; box-sizing:border-box; padding:6px; border:1px solid var(--control-line); border-radius:8px; background:var(--surface); color:var(--text); box-shadow:0 12px 35px var(--shadow-popover); font-size:var(--type-control) }
+.project-switcher__listbox { display:grid; grid-template-columns:16px minmax(0,1fr) fit-content(32%) fit-content(44%); column-gap:8px; max-height:min(320px,45vh); overflow-y:auto; border-radius:5px; outline:none }
+.project-switcher__listbox:focus-visible { outline:2px solid var(--focus); outline-offset:-2px }
+.project-switcher__option { display:grid; grid-column:1/-1; grid-template-columns:subgrid; align-items:center; min-height:32px; padding:5px 8px; border-radius:5px; cursor:pointer }
+.project-switcher__option .project-switcher__code { justify-self:start; max-width:100% }
+.project-switcher__tags { display:flex; flex-wrap:wrap; gap:4px; min-width:0 }
+.project-switcher__option.is-active { background:var(--surface-hover) }
+/* The active option shows its ring whenever the listbox has focus, also after a pointer open. */
+.project-switcher__listbox:focus .project-switcher__option.is-active { outline:2px solid var(--focus); outline-offset:-2px }
+.project-switcher__popup:has(.project-switcher__history-panel) .project-switcher__listbox { max-height:min(200px,28vh) }
+.project-switcher__option[aria-selected="true"] .project-switcher__name { font-weight:750 }
+.project-switcher__disclosure { display:inline-flex; margin-left:auto; color:var(--text-secondary) }
+.project-switcher__history-panel { margin:0 4px 4px 33px; max-height:160px; overflow-y:auto; border-radius:4px }
+.project-switcher__history-panel:focus-visible { outline:2px solid var(--focus); outline-offset:1px }
+.project-switcher__history { margin:0; padding:2px 0 4px 14px; color:var(--text-secondary); font-size:var(--type-caption); line-height:1.45 }
+.project-switcher__history-note { margin:4px 8px 6px; color:var(--muted); font-size:var(--type-caption); line-height:1.4 }
+.header-status {
+  display:flex;
+  gap:14px;
+  align-items:center
+}
+.backup-dialog { color:var(--text); background:var(--surface); border:1px solid var(--control-line); border-radius:8px; padding:0; width:min(560px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); margin:auto; box-shadow:0 18px 80px var(--shadow-dialog); overflow:auto }
+.backup-dialog::backdrop { background:var(--backdrop) }
+.backup-dialog>header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 20px; border-bottom:1px solid var(--line) }
+.backup-dialog h2 { margin:0; font-size:18px }
+.backup-dialog .icon-button { border:1px solid var(--control-border); border-radius:4px; padding:5px; background:var(--surface-subtle) }
+.backup-dialog-body { padding:4px 20px 16px; font-size:var(--type-body); line-height:1.6 }
+.backup-storage-note { padding:10px 12px; border-left:3px solid var(--control-line); background:var(--surface-subtle); color:var(--secondary) }
+.backup-progress { display:flex; align-items:center; gap:8px }
+.backup-error { border:1px solid var(--error-line); border-radius:4px; padding:10px 12px; color:var(--error); background:var(--error-subtle) }
+.backup-success { border:1px solid var(--line); border-radius:4px; padding:12px; background:var(--surface-subtle) }
+.backup-success p { margin:4px 0 }
+.backup-success small { display:block; overflow-wrap:anywhere; color:var(--muted) }
+.backup-dialog>footer { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; padding:12px 20px; border-top:1px solid var(--line); background:var(--surface-subtle) }
+.actor-status {
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  font-size:var(--type-caption);
+  padding-left:18px;
+  border-left:1px solid var(--line)
+}
+.actor-name { max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.your-name-trigger { color:var(--text); text-align:left; text-decoration:underline; cursor:pointer }
+.local-name-form { display:grid; gap:14px; padding-top:16px }
+.local-name-form h2, .local-name-form p { margin:0 }
+.local-name-form label { display:grid; gap:6px }
+.local-name-form input { border:1px solid var(--control-border); border-radius:4px; padding:8px; background:var(--surface-subtle); color:var(--text) }
+.primary-nav {
+  flex-shrink:0;
+  height:42px;
+  display:flex;
+  gap:2px;
+  align-items:stretch;
+  padding:0 16px;
+  background:var(--app-bar);
+  border-bottom:1px solid var(--app-bar-line)
+}
+/* Tabs (D-137 / ADR-075 §2): no dividers; the active tab has accent text, a tinted background and a 3px
+   underline, so weight and underline (not colour alone) mark it (invariant 20). */
+.primary-nav>button {
+  display:flex;
+  align-items:center;
+  height:100%;
+  padding:3px 16px 0;
+  border:0;
+  border-bottom:3px solid transparent;
+  border-radius:4px 4px 0 0;
+  background:none;
+  color:var(--text-secondary);
+  font-size:var(--type-body);
+}
+.primary-nav>button:hover:not(:disabled):not([aria-pressed="true"]) { background:var(--surface-hover); color:var(--text) }
+.primary-nav>button[aria-pressed="true"] { color:var(--tab-active-text); border-bottom-color:var(--tab-active-line); background:var(--tab-active-bg); font-weight:650 }
+.review-profile { display:flex; align-items:center; gap:7px; min-width:0; font-size:var(--type-control); color:var(--text-secondary) }
+.review-profile select { height:32px; min-width:0; max-width:230px; background:var(--surface); border:1px solid var(--control-border); border-radius:4px; padding:0 8px; color:var(--text) }
+.review-modes { display:flex; padding:2px; border:1px solid var(--line); background:var(--surface); border-radius:5px }
+.review-modes button { border:0; border-radius:3px; background:none; color:var(--text-secondary); padding:6px 10px; font-size:var(--type-caption) }
+.review-modes button[aria-pressed="true"] { background:var(--secondary-subtle); color:var(--secondary); font-weight:700 }
+.review-cell { display:block; padding:0; border:0; background:none; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; width:100%; font-variant-numeric:tabular-nums; font-size:var(--type-grid-cell) }
+.review-cell:hover { text-decoration:underline; color:var(--accent) }

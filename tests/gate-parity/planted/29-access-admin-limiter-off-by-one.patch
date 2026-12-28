@@ -1,0 +1,13 @@
+diff --git a/src/application/admin-session.ts b/src/application/admin-session.ts
+index 4b697f1c..d97dfa7d 100644
+--- a/src/application/admin-session.ts
++++ b/src/application/admin-session.ts
+@@ -14,7 +14,7 @@ export class AdminFailureLimiter {
+   retryAfter(): number {
+     const now = this.now();
+     this.failures = this.failures.filter(time => time > now - 15 * 60_000);
+-    return this.failures.length >= this.maximum ? Math.max(1, Math.ceil((this.failures[0]! + 15 * 60_000 - now) / 1000)) : 0;
++    return this.failures.length > this.maximum ? Math.max(1, Math.ceil((this.failures[0]! + 15 * 60_000 - now) / 1000)) : 0;
+   }
+   fail() { this.failures.push(this.now()); }
+ }

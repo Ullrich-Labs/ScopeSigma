@@ -1,0 +1,13 @@
+diff --git a/src/application/project-access.ts b/src/application/project-access.ts
+index 787b1e44..a9c5927b 100644
+--- a/src/application/project-access.ts
++++ b/src/application/project-access.ts
+@@ -59,7 +59,7 @@ function projectNotFound() {
+ }
+ 
+ function activeGrant(userId: string) {
+-  return and(eq(projectAccessGrants.projectId, projects.id), eq(projectAccessGrants.userId, userId), isNull(projectAccessGrants.endedAt));
++  return and(eq(projectAccessGrants.projectId, projects.id), eq(projectAccessGrants.userId, userId));
+ }
+ 
+ export function latestTemplateRevision<T>(column: SQLWrapper): SQL<T | null> {

@@ -1,0 +1,213 @@
+name: scopesigma-local
+
+x-application-environment: &application-environment
+  DATABASE_URL: postgresql://${APP_DB_USER:-scopesigma_app}:${APP_DB_PASSWORD:-scopesigma_app_local_only}@postgres:5432/${POSTGRES_DB:-scopesigma}
+  SCOPESIGMA_ALLOWED_HOSTS: ${SCOPESIGMA_ALLOWED_HOSTS-localhost,127.0.0.1,[::1],app}
+  SCOPESIGMA_SIGN_IN: ${SCOPESIGMA_SIGN_IN-unprotected-local}
+  SCOPESIGMA_PUBLIC_ORIGIN: ${SCOPESIGMA_PUBLIC_ORIGIN-}
+  SCOPESIGMA_ENTRA_TENANT_ID: ${SCOPESIGMA_ENTRA_TENANT_ID-}
+  SCOPESIGMA_ENTRA_CLIENT_ID: ${SCOPESIGMA_ENTRA_CLIENT_ID-}
+  SCOPESIGMA_ENTRA_CLIENT_SECRET: ${SCOPESIGMA_ENTRA_CLIENT_SECRET-}
+  SCOPESIGMA_ENTRA_AUTHORITY: ${SCOPESIGMA_ENTRA_AUTHORITY-}
+  SCOPESIGMA_ENTRA_ALLOW_GUESTS: ${SCOPESIGMA_ENTRA_ALLOW_GUESTS-}
+  # No default label: Compose omits this key when the optional variable is unset.
+  SCOPESIGMA_BACKUP_LABEL:
+  SCOPESIGMA_TIME_ZONE: ${SCOPESIGMA_TIME_ZONE-UTC}
+  NEXT_TELEMETRY_DISABLED: "1"
+  SOURCE_REVISION: ${SOURCE_REVISION:-UNRECORDED}
+  SOURCE_COMMITTED_AT: ${SOURCE_COMMITTED_AT:-UNRECORDED}
+  SOURCE_DIRTY: ${SOURCE_DIRTY:-UNKNOWN}
+
+services:
+  postgres:
+    image: postgres:19.0-alpine3.23@sha256:8b9e23fd0652e6857367455c41fd6624823995fa120a2f912222d29203ab1b6a
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-scopesigma}
+      POSTGRES_USER: ${POSTGRES_USER:-scopesigma}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-scopesigma_local_only}
+    volumes:
+      - scopesigma_postgres19_data:/var/lib/postgresql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}",
+        ]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+    stop_grace_period: 15s
+
+  migrate:
+    build:
+      context: .
+      target: migration
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-scopesigma}:${POSTGRES_PASSWORD:-scopesigma_local_only}@postgres:5432/${POSTGRES_DB:-scopesigma}
+      APPLICATION_DATABASE_URL: postgresql://${APP_DB_USER:-scopesigma_app}:${APP_DB_PASSWORD:-scopesigma_app_local_only}@postgres:5432/${POSTGRES_DB:-scopesigma}
+      PURGE_DB_USER: ${PURGE_DB_USER:-scopesigma_purge}
+      PURGE_DB_PASSWORD: ${PURGE_DB_PASSWORD:-scopesigma_purge_local_only}
+      NEXT_TELEMETRY_DISABLED: "1"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: development
+    init: true
+    command:
+      ["sh", "-c", "pnpm install --frozen-lockfile && exec pnpm dev"]
+    environment:
+      <<: *application-environment
+      SCOPESIGMA_ADMIN_PASSWORD_HASH: ${SCOPESIGMA_ADMIN_PASSWORD_HASH-}
+      PURGE_DATABASE_URL: ${PURGE_DATABASE_URL:-postgresql://${PURGE_DB_USER:-scopesigma_purge}:${PURGE_DB_PASSWORD:-scopesigma_purge_local_only}@postgres:5432/${POSTGRES_DB:-scopesigma}}
+      NODE_ENV: development
+      # Optional Next dev-asset hostnames; never passed to the built pilot.
+      SCOPESIGMA_DEV_ORIGINS: ${SCOPESIGMA_DEV_ORIGINS-}
+      BACKUP_DIRECTORY: /backups
+      # Report a bug (D-170 / ADR-091): no default here; unset or empty means the ScopeΣ GitHub new-issue page.
+      SCOPESIGMA_BUG_REPORT_URL:
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${SCOPESIGMA_PORT:-3000}:3000"
+    volumes:
+      - .:/app
+      - scopesigma_node_modules:/app/node_modules
+      - scopesigma_next_cache:/app/.next
+      - scopesigma_pnpm_store:/pnpm/store
+      - ./reports/private/backups:/backups
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+    restart: unless-stopped
+
+  database-check:
+    profiles: ["tools"]
+    build:
+      context: .
+      target: migration
+    command: ["pnpm", "db:migrate:clean"]
+    environment:
+      <<: *application-environment
+      DATABASE_ADMIN_URL: postgresql://${POSTGRES_USER:-scopesigma}:${POSTGRES_PASSWORD:-scopesigma_local_only}@postgres:5432/postgres
+      CLEAN_DATABASE_URL: postgresql://${POSTGRES_USER:-scopesigma}:${POSTGRES_PASSWORD:-scopesigma_local_only}@postgres:5432/scopesigma_m2b_verify
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  quality:
+    profiles: ["tools"]
+    build:
+      context: .
+      target: quality
+      args:
+        QUALITY_DEPENDENCIES: ${QUALITY_DEPENDENCIES:-quality-dependencies}
+    environment:
+      SCOPESIGMA_SIGN_IN: unprotected-local
+      SCOPESIGMA_ALLOW_LOCAL_DEFAULT_PASSWORDS: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+      DATABASE_ADMIN_URL: postgresql://${POSTGRES_USER:-scopesigma}:${POSTGRES_PASSWORD:-scopesigma_local_only}@postgres:5432/postgres
+      TEST_DATABASE_URL: postgresql://${POSTGRES_USER:-scopesigma}:${POSTGRES_PASSWORD:-scopesigma_local_only}@postgres:5432/scopesigma_m2b_test
+      APP_TEST_DATABASE_URL: postgresql://${APP_DB_USER:-scopesigma_app}:${APP_DB_PASSWORD:-scopesigma_app_local_only}@postgres:5432/scopesigma_m2b_test
+      E2E_DATABASE_URL: postgresql://${POSTGRES_USER:-scopesigma}:${POSTGRES_PASSWORD:-scopesigma_local_only}@postgres:5432/scopesigma_m4a_e2e
+      E2E_APP_DATABASE_URL: postgresql://${APP_DB_USER:-scopesigma_app}:${APP_DB_PASSWORD:-scopesigma_app_local_only}@postgres:5432/scopesigma_m4a_e2e
+      E2E_FRESH_DATABASE_URL: postgresql://${POSTGRES_USER:-scopesigma}:${POSTGRES_PASSWORD:-scopesigma_local_only}@postgres:5432/scopesigma_fresh_e2e
+      E2E_FRESH_APP_DATABASE_URL: postgresql://${APP_DB_USER:-scopesigma_app}:${APP_DB_PASSWORD:-scopesigma_app_local_only}@postgres:5432/scopesigma_fresh_e2e
+      CLEAN_DATABASE_URL: postgresql://${POSTGRES_USER:-scopesigma}:${POSTGRES_PASSWORD:-scopesigma_local_only}@postgres:5432/scopesigma_m2b_verify
+      SOURCE_REVISION: ${SOURCE_REVISION:-UNRECORDED}
+      SOURCE_COMMITTED_AT: ${SOURCE_COMMITTED_AT:-UNRECORDED}
+      SOURCE_DIRTY: ${SOURCE_DIRTY:-UNKNOWN}
+      PURGE_DB_USER: ${PURGE_DB_USER:-scopesigma_purge}
+      PURGE_DB_PASSWORD: ${PURGE_DB_PASSWORD:-scopesigma_purge_local_only}
+      VERIFICATION_MILESTONE: ${VERIFICATION_MILESTONE:-m7}
+      # Tests create synthetic captures inside their container, never in live backups.
+      BACKUP_DIRECTORY: /tmp/scopesigma-quality-backups
+      SCOPESIGMA_N9_TMPFS: /tmp/scopesigma-n9
+    # N9 fills this filesystem while the restore drill uses /dev/shm as its second device.
+    tmpfs:
+      - /tmp/scopesigma-n9:size=64m,mode=1777
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  operations:
+    profiles: ["tools"]
+    image: scopesigma-operations:local
+    build:
+      context: .
+      target: operations
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-scopesigma}:${POSTGRES_PASSWORD:-scopesigma_local_only}@postgres:5432/${POSTGRES_DB:-scopesigma}
+      DATABASE_ADMIN_URL: postgresql://${POSTGRES_USER:-scopesigma}:${POSTGRES_PASSWORD:-scopesigma_local_only}@postgres:5432/postgres
+      APPLICATION_DATABASE_URL: postgresql://${APP_DB_USER:-scopesigma_app}:${APP_DB_PASSWORD:-scopesigma_app_local_only}@postgres:5432/postgres
+      PURGE_DB_USER: ${PURGE_DB_USER:-scopesigma_purge}
+      PURGE_DB_PASSWORD: ${PURGE_DB_PASSWORD:-scopesigma_purge_local_only}
+      BACKUP_DIRECTORY: /backups
+      SOURCE_REVISION: ${SOURCE_REVISION:-UNRECORDED}
+      SOURCE_COMMITTED_AT: ${SOURCE_COMMITTED_AT:-UNRECORDED}
+      SOURCE_DIRTY: ${SOURCE_DIRTY:-UNKNOWN}
+    volumes:
+      - ./reports/private/backups:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  recovery-operations:
+    extends:
+      service: operations
+    profiles: ["recovery"]
+    command: ["pnpm", "db:restore"]
+    environment:
+      DATABASE_ADMIN_URL: postgresql://${POSTGRES_USER:-scopesigma}:${POSTGRES_PASSWORD:-scopesigma_local_only}@recovery-postgres:5432/postgres
+      APPLICATION_DATABASE_URL: postgresql://${APP_DB_USER:-scopesigma_app}:${APP_DB_PASSWORD:-scopesigma_app_local_only}@recovery-postgres:5432/postgres
+      RECOVERY_SOURCE_ADMIN_URL: postgresql://${POSTGRES_USER:-scopesigma}:${POSTGRES_PASSWORD:-scopesigma_local_only}@postgres:5432/postgres
+      RECOVERY_TARGET_ADMIN_URL: postgresql://${POSTGRES_USER:-scopesigma}:${POSTGRES_PASSWORD:-scopesigma_local_only}@recovery-postgres:5432/postgres
+      RECOVERY_APPLICATION_URL: postgresql://${APP_DB_USER:-scopesigma_app}:${APP_DB_PASSWORD:-scopesigma_app_local_only}@recovery-postgres:5432/postgres
+    depends_on:
+      recovery-postgres:
+        condition: service_healthy
+
+  recovery-postgres:
+    profiles: ["tools", "recovery"]
+    image: postgres:19.0-alpine3.23@sha256:8b9e23fd0652e6857367455c41fd6624823995fa120a2f912222d29203ab1b6a
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: ${POSTGRES_USER:-scopesigma}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-scopesigma_local_only}
+    volumes:
+      - scopesigma_recovery_postgres19_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    stop_grace_period: 15s
+    restart: "no"
+
+volumes:
+  scopesigma_postgres19_data:
+  scopesigma_node_modules:
+  scopesigma_next_cache:
+  scopesigma_pnpm_store:
+  scopesigma_recovery_postgres19_data:

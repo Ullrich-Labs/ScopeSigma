@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScopeΣ guided tour</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/manual.css">
+</head>
+<body>
+
+<section class="page cover">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Guided tour · v0.8.2</span></header>
+  <h1>Learn by <em>doing</em></h1>
+  <p class="lede">A practice project and the real controls</p>
+  <div class="cols wide-left" style="margin-top:7mm">
+    <div>
+      <h2 style="margin-top:0">Start</h2>
+      <ol class="steps">
+        <li>Open <span class="ui">Help (?) › Guided tour</span>.</li>
+        <li>If asked, type <b>Your name</b> and choose <b>Save name</b>.</li>
+        <li>Choose <b>Create practice project and start</b>.</li>
+        <li>Follow the outlined control and the text beside it.</li>
+      </ol>
+    </div>
+    <figure class="shot" style="margin-top:0"><img src="../../promotion/2026-11/manual/img/pm-20-tour-start.jpg" alt="The Start guided tour dialog with Cancel and Create practice project and start."></figure>
+  </div>
+  <h2>Five things you will do</h2>
+  <div class="cards">
+    <div class="card"><div class="k">1</div><h3>Scope and history</h3><p>Find a work package and read its history.</p></div>
+    <div class="card"><div class="k">2</div><h3>An estimate</h3><p>Enter 48 hours, preview, save.</p></div>
+    <div class="card"><div class="k">3</div><h3>Resource demand</h3><p>Add a 50 % PLC assignment (0.5 FTE) in Scope.</p></div>
+    <div class="card"><div class="k">4</div><h3>A baseline</h3><p>Save a second baseline and read its contributions.</p></div>
+    <div class="card"><div class="k">5</div><h3>A backup</h3><p>Open the backup dialog, or skip this step.</p></div>
+    <div class="card" style="background:none;border-style:dashed"><div class="k">Then</div><h3>Your own project</h3><p>The <a href="../pm-manual.html">project manager manual</a> (Help › User manual) takes it from here.</p></div>
+  </div>
+  <p class="small">The tour covers resource assignments. The read-only Staffing tab, calculated for every project from its estimates, is explained in the <a href="../pm-manual.html#staffing">PM manual</a>.</p>
+  <div class="note warn"><span class="lbl">The backup holds every project</span> on the installation, not just the practice one. Choose <b>Skip step</b> if you should not download it.</div>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ guided tour · v0.8.2 · December 2026</span><span>1</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Guided tour</span></header>
+  <h1>Moving through the tour</h1>
+  <table class="t w30">
+    <tr><th>Button</th><th>What it does</th></tr>
+    <tr><td>Next</td><td>Moves on from an explanation step.</td></tr>
+    <tr><td>Back</td><td>Shows earlier instructions. It does not undo saved work.</td></tr>
+    <tr><td>Skip step</td><td>Records a skip. A later step may need the skipped one.</td></tr>
+    <tr><td>Exit tour</td><td>Asks first, then stops. Escape closes an open menu first; otherwise it asks to exit.</td></tr>
+    <tr><td>Return to practice project</td><td>Continues after you switched to another project.</td></tr>
+  </table>
+  <p>Action steps wait for the real click and a successful save. Validation, conflict checks and history work exactly as in a real project.</p>
+
+  <h2>Find the practice project later</h2>
+  <p>Each run creates a new project, <b>Guided tour practice · synthetic</b>, with a <b>Tour start</b> baseline. It starts <b>hidden</b>: turn on <b>Show hidden projects</b> in the project switcher to see it. Your other projects are never reset.</p>
+  <figure class="shot w60"><img src="../../promotion/2026-11/manual/img/pm-21-hidden-projects.jpg" alt="The project switcher with Show hidden projects turned on and the practice project Guided tour practice · synthetic listed with a Hidden tag."></figure>
+
+  <h2>Reloads and the tour record</h2>
+  <ul class="dots">
+    <li>A reload resumes at a safe step. Unsaved drafts are not restored: type the values again. If the tour repeats a save step, check the saved values and History first, and skip the step if it already succeeded.</li>
+    <li>At the end, <b>Download tour record</b> saves your step results as a file in your browser only. Note the app revision from <span class="ui">Help (?) › About ScopeΣ</span> if you share it.</li>
+    <li>The record is your own walkthrough evidence, not a test result or release acceptance.</li>
+  </ul>
+  <div class="note"><span class="lbl">Screen size:</span> the tour is laid out for 1440 × 900 and 1280 × 720. On narrower windows, Details fills the workspace; use <b>Back to grid</b>.</div>
+  <p class="tip"><span>Practice edits stay. Start again any time for a fresh project.</span></p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ guided tour · synthetic practice data</span><span>2</span></footer>
+</section>
+
+</body>
+</html>

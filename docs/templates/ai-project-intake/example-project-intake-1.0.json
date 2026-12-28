@@ -1,0 +1,342 @@
+{
+  "format": "scopesigma.project-intake",
+  "formatVersion": "1.0",
+  "project": {
+    "code": "EXAMPLE-CELL-2027",
+    "name": "Example palletising cell (synthetic)"
+  },
+  "changeSet": {
+    "reasonCode": "NEW_CUSTOMER_REQUIREMENT",
+    "internalReason": "Initial scope from the customer requirement discussion of 2026-10-30, prepared with AI assistance.",
+    "customerExplanation": null
+  },
+  "reviewNotes": {
+    "assumptions": [
+      "One robot and one PLC; the customer supplies the conveyor controls.",
+      "Hours are engineering effort only, without travel."
+    ],
+    "openQuestions": [
+      "Is a second HMI panel required at the infeed?"
+    ],
+    "sources": [
+      "Customer requirement notes, 2026-10-30"
+    ]
+  },
+  "resourceTypes": [
+    {
+      "key": "PLC",
+      "name": "PLC programmer"
+    },
+    {
+      "key": "ROBOT",
+      "name": "Robot programmer"
+    },
+    {
+      "key": "PM",
+      "name": "Project manager"
+    }
+  ],
+  "tags": [
+    {
+      "category": "FEATURE",
+      "name": "Safety"
+    },
+    {
+      "category": "FEATURE",
+      "name": "Remote diagnostics"
+    }
+  ],
+  "dimensions": [
+    {
+      "key": "machine",
+      "name": "Machine",
+      "isMultiValue": false,
+      "values": [
+        {
+          "key": "CELL1",
+          "label": "Cell 1"
+        },
+        {
+          "key": "INFEED",
+          "label": "Infeed"
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "ref": "engineering",
+      "phaseCode": "P10",
+      "name": "Engineering",
+      "children": [
+        {
+          "ref": "design",
+          "phaseCode": "P11",
+          "name": "Design",
+          "startDate": "2027-01-04",
+          "finishDate": "2027-01-29",
+          "workingDurationMinutes": "9600"
+        },
+        {
+          "ref": "programming",
+          "phaseCode": "P12",
+          "name": "Programming",
+          "startDate": "2027-02-01",
+          "finishDate": "2027-03-26",
+          "workingDurationMinutes": "19200"
+        }
+      ]
+    },
+    {
+      "ref": "commissioning",
+      "phaseCode": "P20",
+      "name": "Commissioning",
+      "children": [
+        {
+          "ref": "fat",
+          "phaseCode": "P21",
+          "name": "Factory acceptance test",
+          "startDate": "2027-03-29",
+          "finishDate": "2027-04-09",
+          "workingDurationMinutes": "4800"
+        },
+        {
+          "ref": "sat",
+          "phaseCode": "P22",
+          "name": "Site acceptance test",
+          "startDate": "2027-04-19",
+          "finishDate": "2027-04-30",
+          "workingDurationMinutes": "4800"
+        }
+      ]
+    }
+  ],
+  "scope": {
+    "ref": "project-root",
+    "type": "GROUP",
+    "title": "Example palletising cell",
+    "children": [
+      {
+        "ref": "controls",
+        "type": "GROUP",
+        "title": "Controls",
+        "outlineCode": "1",
+        "children": [
+          {
+            "ref": "plc-config",
+            "type": "WORK_PACKAGE",
+            "title": "PLC hardware and network configuration",
+            "outlineCode": "1.1",
+            "discipline": "Automation",
+            "dimensionValues": [
+              {
+                "dimension": "machine",
+                "value": "CELL1"
+              }
+            ],
+            "resources": [
+              {
+                "resourceType": "PLC",
+                "phase": "design",
+                "percent": "50"
+              }
+            ],
+            "estimate": {
+              "model": "legacy_psp",
+              "inputs": {
+                "workPackageType": "PLC SW/HW Configuration",
+                "sizeOrDirectHours": "M",
+                "novelty": "0.5",
+                "reusePercent": "20",
+                "documentationHours": "4",
+                "commercialMode": "EFFORT_DRIVEN",
+                "commercialBufferRate": null
+              },
+              "phaseAllocation": {
+                "mode": "PERCENT",
+                "rows": [
+                  {
+                    "phase": "design",
+                    "value": "60"
+                  },
+                  {
+                    "phase": "programming",
+                    "value": "40"
+                  }
+                ]
+              },
+              "rationale": "Standard I/O layout with one new fieldbus node."
+            }
+          },
+          {
+            "ref": "safety-interlocks",
+            "type": "WORK_PACKAGE",
+            "title": "Safety interlocks and light curtain muting",
+            "outlineCode": "1.2",
+            "discipline": "Automation",
+            "tags": [
+              {
+                "category": "FEATURE",
+                "name": "Safety"
+              }
+            ],
+            "dimensionValues": [
+              {
+                "dimension": "machine",
+                "value": "CELL1"
+              }
+            ],
+            "resources": [
+              {
+                "resourceType": "PLC",
+                "phase": null,
+                "percent": null
+              }
+            ],
+            "estimate": {
+              "model": "direct_hours",
+              "inputs": {
+                "directEffortHours": "56",
+                "commercialMode": "FIXED",
+                "commercialBufferRate": "0.15"
+              },
+              "phaseAllocation": {
+                "mode": "HOURS",
+                "rows": [
+                  {
+                    "phase": "programming",
+                    "value": "40"
+                  },
+                  {
+                    "phase": "fat",
+                    "value": "8"
+                  },
+                  {
+                    "phase": "sat",
+                    "value": "8"
+                  }
+                ]
+              },
+              "rationale": "Comparable to the safety package of an earlier cell, plus muting."
+            }
+          }
+        ]
+      },
+      {
+        "ref": "robot",
+        "type": "GROUP",
+        "title": "Robot",
+        "outlineCode": "2",
+        "children": [
+          {
+            "ref": "robot-pick-place",
+            "type": "WORK_PACKAGE",
+            "title": "Pick-and-place program for three pallet patterns",
+            "outlineCode": "2.1",
+            "discipline": "Robotics",
+            "dimensionValues": [
+              {
+                "dimension": "machine",
+                "value": "CELL1"
+              }
+            ],
+            "resources": [
+              {
+                "resourceType": "ROBOT",
+                "phase": "programming",
+                "percent": "100"
+              }
+            ],
+            "estimate": {
+              "model": "direct_hours",
+              "inputs": {
+                "directEffortHours": "80",
+                "commercialMode": "EFFORT_DRIVEN",
+                "commercialBufferRate": null
+              },
+              "phaseAllocation": {
+                "mode": "PERCENT",
+                "rows": [
+                  {
+                    "phase": "programming",
+                    "value": "70"
+                  },
+                  {
+                    "phase": "fat",
+                    "value": "20"
+                  },
+                  {
+                    "phase": "sat",
+                    "value": "10"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "remote-diagnostics",
+            "type": "WORK_PACKAGE",
+            "title": "Remote diagnostics gateway (optional)",
+            "outlineCode": "2.2",
+            "description": "Unestimated until the customer confirms the option.",
+            "discipline": "Automation",
+            "statusCode": "TO_CONFIRM",
+            "tags": [
+              {
+                "category": "FEATURE",
+                "name": "Remote diagnostics"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "project-management",
+        "type": "WORK_PACKAGE",
+        "title": "Project management and documentation",
+        "outlineCode": "3",
+        "discipline": "Project management",
+        "resources": [
+          {
+            "resourceType": "PM",
+            "phase": "design",
+            "percent": "20"
+          },
+          {
+            "resourceType": "PM",
+            "phase": "programming",
+            "percent": "10"
+          }
+        ],
+        "estimate": {
+          "model": "direct_hours",
+          "inputs": {
+            "directEffortHours": "60",
+            "commercialMode": "EFFORT_DRIVEN"
+          },
+          "phaseAllocation": {
+            "mode": "PERCENT",
+            "rows": [
+              {
+                "phase": "design",
+                "value": "25"
+              },
+              {
+                "phase": "programming",
+                "value": "45"
+              },
+              {
+                "phase": "fat",
+                "value": "15"
+              },
+              {
+                "phase": "sat",
+                "value": "15"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

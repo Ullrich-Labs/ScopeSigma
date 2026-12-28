@@ -1,0 +1,13 @@
+diff --git a/src/application/project-write-protocol.ts b/src/application/project-write-protocol.ts
+index b0b26c26..07d0e5f5 100644
+--- a/src/application/project-write-protocol.ts
++++ b/src/application/project-write-protocol.ts
+@@ -38,7 +38,7 @@ export function jsonPayload(value: unknown): Record<string, unknown> {
+ 
+ /** A receipt replays only for the same command and the same canonical payload. */
+ export function assertReceiptMatches(receipt: ProjectMutationReceipt, commandType: string, payload: Record<string, unknown>): void {
+-  if (receipt.commandType !== commandType || canonicalJson(receipt.requestPayloadJson) !== canonicalJson(payload)) {
++  if (receipt.commandType !== commandType && canonicalJson(receipt.requestPayloadJson) !== canonicalJson(payload)) {
+     throw new IdempotencyConflictError({ requestId: receipt.requestId, committedCommandType: receipt.commandType, attemptedCommandType: commandType });
+   }
+ }

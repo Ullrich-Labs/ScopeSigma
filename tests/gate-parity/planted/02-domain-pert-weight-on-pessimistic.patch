@@ -1,0 +1,13 @@
+diff --git a/src/domain/calculators/versions/261124-v1/pert.ts b/src/domain/calculators/versions/261124-v1/pert.ts
+index 9df7e27a..e59c2429 100644
+--- a/src/domain/calculators/versions/261124-v1/pert.ts
++++ b/src/domain/calculators/versions/261124-v1/pert.ts
+@@ -60,7 +60,7 @@ export function calculatePert(input: Record<string, unknown>): CalculatorResult<
+     const optimistic = new PertDecimal(line.optimisticHours);
+     const mostLikely = new PertDecimal(line.mostLikelyHours);
+     const pessimistic = new PertDecimal(line.pessimisticHours);
+-    const weighted = optimistic.plus(mostLikely.times(4)).plus(pessimistic);
++    const weighted = optimistic.plus(mostLikely).plus(pessimistic.times(4));
+     const range = pessimistic.minus(optimistic);
+     sumWeighted = sumWeighted.plus(weighted);
+     sumSquaredRanges = sumSquaredRanges.plus(range.times(range));

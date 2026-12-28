@@ -1,0 +1,6 @@
+measurement_id,workflow,project_or_sanitized_reference,baseline_a_id,baseline_b_id,sample_date,operator,excel_minutes,scopesigma_minutes,exception_minutes,rework_minutes,exception_count,notes
+IMPORT_REVIEW,Review source import and placements,,,,,,,,,,,
+ESTIMATE_REVIEW,Check inputs and calculation trace,,,,,,,,,,,
+BRANCH_CHANGE,Explain customer branch change,,,,,,,,,,,
+CONFLICT_RECOVERY,Reload and reapply stale edit,,,,,,,,,,,
+RESTORE_PROOF,Restore and compare immutable baselines,,,,,,,,,,,

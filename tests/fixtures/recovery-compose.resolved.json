@@ -1,0 +1,514 @@
+{
+  "command": "docker compose --env-file /dev/null --project-name scopesigma-dev-shell-test -f compose.yaml -f compose.pilot.yaml --profile pilot --profile tools config --format json",
+  "sourceHashes": {
+    "compose.yaml": "c0ac25b086ab955ee50029bf147caf0c24a8ee620e69cbe0aa92d3bab2fd8db8",
+    "compose.pilot.yaml": "d8630d8d6c013a4787ab3651e5555e3eec87dfd34ccfe99a5fb56032547ce658"
+  },
+  "configuration": {
+    "name": "scopesigma-dev-shell-test",
+    "networks": {
+      "default": {
+        "name": "scopesigma-dev-shell-test_default",
+        "ipam": {}
+      }
+    },
+    "services": {
+      "app": {
+        "restart": "unless-stopped",
+        "command": [
+          "sh",
+          "-c",
+          "pnpm install --frozen-lockfile && exec pnpm dev"
+        ],
+        "entrypoint": null,
+        "environment": {
+          "BACKUP_DIRECTORY": "/backups",
+          "DATABASE_URL": "postgresql://scopesigma_app:scopesigma_app_local_only@postgres:5432/scopesigma",
+          "NEXT_TELEMETRY_DISABLED": "1",
+          "NODE_ENV": "development",
+          "PURGE_DATABASE_URL": "postgresql://scopesigma_purge:scopesigma_purge_local_only@postgres:5432/scopesigma",
+          "SCOPESIGMA_ADMIN_PASSWORD_HASH": "",
+          "SCOPESIGMA_ALLOWED_HOSTS": "localhost,127.0.0.1,[::1],app",
+          "SCOPESIGMA_BACKUP_LABEL": null,
+          "SCOPESIGMA_BUG_REPORT_URL": null,
+          "SCOPESIGMA_DEV_ORIGINS": "",
+          "SCOPESIGMA_ENTRA_ALLOW_GUESTS": "",
+          "SCOPESIGMA_ENTRA_AUTHORITY": "",
+          "SCOPESIGMA_ENTRA_CLIENT_ID": "",
+          "SCOPESIGMA_ENTRA_CLIENT_SECRET": "",
+          "SCOPESIGMA_ENTRA_TENANT_ID": "",
+          "SCOPESIGMA_PUBLIC_ORIGIN": "",
+          "SCOPESIGMA_SIGN_IN": "unprotected-local",
+          "SCOPESIGMA_TIME_ZONE": "UTC",
+          "SOURCE_COMMITTED_AT": "UNRECORDED",
+          "SOURCE_DIRTY": "UNKNOWN",
+          "SOURCE_REVISION": "UNRECORDED"
+        },
+        "init": true,
+        "networks": {
+          "default": null
+        },
+        "volumes": [
+          {
+            "type": "bind",
+            "source": ".",
+            "target": "/app",
+            "bind": {}
+          },
+          {
+            "type": "volume",
+            "source": "scopesigma_node_modules",
+            "target": "/app/node_modules",
+            "volume": {}
+          },
+          {
+            "type": "volume",
+            "source": "scopesigma_next_cache",
+            "target": "/app/.next",
+            "volume": {}
+          },
+          {
+            "type": "volume",
+            "source": "scopesigma_pnpm_store",
+            "target": "/pnpm/store",
+            "volume": {}
+          },
+          {
+            "type": "bind",
+            "source": "./reports/private/backups",
+            "target": "/backups",
+            "bind": {}
+          }
+        ],
+        "build": {
+          "context": ".",
+          "dockerfile": "Dockerfile",
+          "target": "development"
+        },
+        "depends_on": {
+          "migrate": {
+            "condition": "service_completed_successfully",
+            "required": true
+          },
+          "postgres": {
+            "condition": "service_healthy",
+            "required": true
+          }
+        },
+        "healthcheck": {
+          "test": [
+            "CMD",
+            "node",
+            "-e",
+            "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+          ],
+          "timeout": "5s",
+          "interval": "5s",
+          "retries": 30,
+          "start_period": "15s"
+        },
+        "ports": [
+          {
+            "mode": "ingress",
+            "host_ip": "127.0.0.1",
+            "target": 3000,
+            "published": "3000",
+            "protocol": "tcp"
+          }
+        ]
+      },
+      "database-check": {
+        "profiles": [
+          "tools"
+        ],
+        "restart": "no",
+        "command": [
+          "pnpm",
+          "db:migrate:clean"
+        ],
+        "entrypoint": null,
+        "environment": {
+          "CLEAN_DATABASE_URL": "postgresql://scopesigma:scopesigma_local_only@postgres:5432/scopesigma_m2b_verify",
+          "DATABASE_ADMIN_URL": "postgresql://scopesigma:scopesigma_local_only@postgres:5432/postgres",
+          "DATABASE_URL": "postgresql://scopesigma_app:scopesigma_app_local_only@postgres:5432/scopesigma",
+          "NEXT_TELEMETRY_DISABLED": "1",
+          "SCOPESIGMA_ALLOWED_HOSTS": "localhost,127.0.0.1,[::1],app",
+          "SCOPESIGMA_BACKUP_LABEL": null,
+          "SCOPESIGMA_ENTRA_ALLOW_GUESTS": "",
+          "SCOPESIGMA_ENTRA_AUTHORITY": "",
+          "SCOPESIGMA_ENTRA_CLIENT_ID": "",
+          "SCOPESIGMA_ENTRA_CLIENT_SECRET": "",
+          "SCOPESIGMA_ENTRA_TENANT_ID": "",
+          "SCOPESIGMA_PUBLIC_ORIGIN": "",
+          "SCOPESIGMA_SIGN_IN": "unprotected-local",
+          "SCOPESIGMA_TIME_ZONE": "UTC",
+          "SOURCE_COMMITTED_AT": "UNRECORDED",
+          "SOURCE_DIRTY": "UNKNOWN",
+          "SOURCE_REVISION": "UNRECORDED"
+        },
+        "networks": {
+          "default": null
+        },
+        "build": {
+          "context": ".",
+          "dockerfile": "Dockerfile",
+          "target": "migration"
+        },
+        "depends_on": {
+          "postgres": {
+            "condition": "service_healthy",
+            "required": true
+          }
+        }
+      },
+      "migrate": {
+        "restart": "no",
+        "command": null,
+        "entrypoint": null,
+        "environment": {
+          "APPLICATION_DATABASE_URL": "postgresql://scopesigma_app:scopesigma_app_local_only@postgres:5432/scopesigma",
+          "DATABASE_URL": "postgresql://scopesigma:scopesigma_local_only@postgres:5432/scopesigma",
+          "NEXT_TELEMETRY_DISABLED": "1",
+          "PURGE_DB_PASSWORD": "scopesigma_purge_local_only",
+          "PURGE_DB_USER": "scopesigma_purge"
+        },
+        "networks": {
+          "default": null
+        },
+        "build": {
+          "context": ".",
+          "dockerfile": "Dockerfile",
+          "target": "migration"
+        },
+        "depends_on": {
+          "postgres": {
+            "condition": "service_healthy",
+            "required": true
+          }
+        }
+      },
+      "operations": {
+        "profiles": [
+          "tools"
+        ],
+        "restart": "no",
+        "command": null,
+        "entrypoint": null,
+        "environment": {
+          "APPLICATION_DATABASE_URL": "postgresql://scopesigma_app:scopesigma_app_local_only@postgres:5432/postgres",
+          "BACKUP_DIRECTORY": "/backups",
+          "DATABASE_ADMIN_URL": "postgresql://scopesigma:scopesigma_local_only@postgres:5432/postgres",
+          "DATABASE_URL": "postgresql://scopesigma:scopesigma_local_only@postgres:5432/scopesigma",
+          "PURGE_DB_PASSWORD": "scopesigma_purge_local_only",
+          "PURGE_DB_USER": "scopesigma_purge",
+          "SOURCE_COMMITTED_AT": "UNRECORDED",
+          "SOURCE_DIRTY": "UNKNOWN",
+          "SOURCE_REVISION": "UNRECORDED"
+        },
+        "image": "scopesigma-operations:local",
+        "networks": {
+          "default": null
+        },
+        "volumes": [
+          {
+            "type": "bind",
+            "source": "./reports/private/backups",
+            "target": "/backups",
+            "bind": {}
+          }
+        ],
+        "build": {
+          "context": ".",
+          "dockerfile": "Dockerfile",
+          "target": "operations"
+        },
+        "depends_on": {
+          "postgres": {
+            "condition": "service_healthy",
+            "required": true
+          }
+        }
+      },
+      "pilot": {
+        "profiles": [
+          "pilot"
+        ],
+        "restart": "unless-stopped",
+        "command": null,
+        "entrypoint": null,
+        "environment": {
+          "BACKUP_DIRECTORY": "/backups",
+          "DATABASE_URL": "postgresql://scopesigma_app:scopesigma_app_local_only@postgres:5432/scopesigma",
+          "NEXT_TELEMETRY_DISABLED": "1",
+          "NODE_ENV": "production",
+          "PURGE_DATABASE_URL": "postgresql://scopesigma_purge:scopesigma_purge_local_only@postgres:5432/scopesigma",
+          "SCOPESIGMA_ADMIN_PASSWORD_HASH": "",
+          "SCOPESIGMA_ALLOWED_HOSTS": "localhost,127.0.0.1,[::1],app",
+          "SCOPESIGMA_BACKUP_LABEL": null,
+          "SCOPESIGMA_BUG_REPORT_URL": null,
+          "SCOPESIGMA_ENTRA_ALLOW_GUESTS": "",
+          "SCOPESIGMA_ENTRA_AUTHORITY": "",
+          "SCOPESIGMA_ENTRA_CLIENT_ID": "",
+          "SCOPESIGMA_ENTRA_CLIENT_SECRET": "",
+          "SCOPESIGMA_ENTRA_TENANT_ID": "",
+          "SCOPESIGMA_PUBLIC_ORIGIN": "",
+          "SCOPESIGMA_SIGN_IN": "unprotected-local",
+          "SCOPESIGMA_TIME_ZONE": "UTC",
+          "SCOPESIGMA_TRUSTED_PROXIES": "",
+          "SOURCE_COMMITTED_AT": "UNRECORDED",
+          "SOURCE_DIRTY": "UNKNOWN",
+          "SOURCE_REVISION": "UNRECORDED"
+        },
+        "init": true,
+        "networks": {
+          "default": null
+        },
+        "volumes": [
+          {
+            "type": "bind",
+            "source": "./reports/private/backups",
+            "target": "/backups",
+            "bind": {}
+          }
+        ],
+        "build": {
+          "context": ".",
+          "dockerfile": "Dockerfile",
+          "target": "runtime"
+        },
+        "depends_on": {
+          "postgres": {
+            "condition": "service_healthy",
+            "required": true
+          }
+        },
+        "healthcheck": {
+          "test": [
+            "CMD",
+            "node",
+            "-e",
+            "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+          ],
+          "timeout": "5s",
+          "interval": "5s",
+          "retries": 20,
+          "start_period": "10s"
+        },
+        "ports": [
+          {
+            "mode": "ingress",
+            "host_ip": "127.0.0.1",
+            "target": 3000,
+            "published": "3001",
+            "protocol": "tcp"
+          }
+        ]
+      },
+      "postgres": {
+        "restart": "unless-stopped",
+        "command": null,
+        "entrypoint": null,
+        "environment": {
+          "POSTGRES_DB": "scopesigma",
+          "POSTGRES_PASSWORD": "scopesigma_local_only",
+          "POSTGRES_USER": "scopesigma"
+        },
+        "image": "postgres:19.0-alpine3.23@sha256:8b9e23fd0652e6857367455c41fd6624823995fa120a2f912222d29203ab1b6a",
+        "networks": {
+          "default": null
+        },
+        "stop_grace_period": "15s",
+        "volumes": [
+          {
+            "type": "volume",
+            "source": "scopesigma_postgres19_data",
+            "target": "/var/lib/postgresql",
+            "volume": {}
+          }
+        ],
+        "healthcheck": {
+          "test": [
+            "CMD-SHELL",
+            "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"
+          ],
+          "timeout": "3s",
+          "interval": "2s",
+          "retries": 20,
+          "start_period": "5s"
+        }
+      },
+      "quality": {
+        "profiles": [
+          "tools"
+        ],
+        "restart": "no",
+        "command": null,
+        "entrypoint": null,
+        "environment": {
+          "APP_TEST_DATABASE_URL": "postgresql://scopesigma_app:scopesigma_app_local_only@postgres:5432/scopesigma_m2b_test",
+          "BACKUP_DIRECTORY": "/tmp/scopesigma-quality-backups",
+          "CLEAN_DATABASE_URL": "postgresql://scopesigma:scopesigma_local_only@postgres:5432/scopesigma_m2b_verify",
+          "DATABASE_ADMIN_URL": "postgresql://scopesigma:scopesigma_local_only@postgres:5432/postgres",
+          "E2E_APP_DATABASE_URL": "postgresql://scopesigma_app:scopesigma_app_local_only@postgres:5432/scopesigma_m4a_e2e",
+          "E2E_DATABASE_URL": "postgresql://scopesigma:scopesigma_local_only@postgres:5432/scopesigma_m4a_e2e",
+          "E2E_FRESH_APP_DATABASE_URL": "postgresql://scopesigma_app:scopesigma_app_local_only@postgres:5432/scopesigma_fresh_e2e",
+          "E2E_FRESH_DATABASE_URL": "postgresql://scopesigma:scopesigma_local_only@postgres:5432/scopesigma_fresh_e2e",
+          "NEXT_TELEMETRY_DISABLED": "1",
+          "PURGE_DB_PASSWORD": "scopesigma_purge_local_only",
+          "PURGE_DB_USER": "scopesigma_purge",
+          "SCOPESIGMA_ALLOW_LOCAL_DEFAULT_PASSWORDS": "true",
+          "SCOPESIGMA_N9_TMPFS": "/tmp/scopesigma-n9",
+          "SCOPESIGMA_SIGN_IN": "unprotected-local",
+          "SOURCE_COMMITTED_AT": "UNRECORDED",
+          "SOURCE_DIRTY": "UNKNOWN",
+          "SOURCE_REVISION": "UNRECORDED",
+          "TEST_DATABASE_URL": "postgresql://scopesigma:scopesigma_local_only@postgres:5432/scopesigma_m2b_test",
+          "VERIFICATION_MILESTONE": "m7"
+        },
+        "networks": {
+          "default": null
+        },
+        "tmpfs": [
+          "/tmp/scopesigma-n9:size=64m,mode=1777"
+        ],
+        "build": {
+          "context": ".",
+          "dockerfile": "Dockerfile",
+          "args": {
+            "QUALITY_DEPENDENCIES": "quality-dependencies"
+          },
+          "target": "quality"
+        },
+        "depends_on": {
+          "postgres": {
+            "condition": "service_healthy",
+            "required": true
+          }
+        }
+      },
+      "recovery-operations": {
+        "profiles": [
+          "tools",
+          "recovery"
+        ],
+        "restart": "no",
+        "command": [
+          "pnpm",
+          "db:restore"
+        ],
+        "entrypoint": null,
+        "environment": {
+          "APPLICATION_DATABASE_URL": "postgresql://scopesigma_app:scopesigma_app_local_only@recovery-postgres:5432/postgres",
+          "BACKUP_DIRECTORY": "/backups",
+          "DATABASE_ADMIN_URL": "postgresql://scopesigma:scopesigma_local_only@recovery-postgres:5432/postgres",
+          "DATABASE_URL": "postgresql://scopesigma:scopesigma_local_only@postgres:5432/scopesigma",
+          "PURGE_DB_PASSWORD": "scopesigma_purge_local_only",
+          "PURGE_DB_USER": "scopesigma_purge",
+          "RECOVERY_APPLICATION_URL": "postgresql://scopesigma_app:scopesigma_app_local_only@recovery-postgres:5432/postgres",
+          "RECOVERY_SOURCE_ADMIN_URL": "postgresql://scopesigma:scopesigma_local_only@postgres:5432/postgres",
+          "RECOVERY_TARGET_ADMIN_URL": "postgresql://scopesigma:scopesigma_local_only@recovery-postgres:5432/postgres",
+          "SOURCE_COMMITTED_AT": "UNRECORDED",
+          "SOURCE_DIRTY": "UNKNOWN",
+          "SOURCE_REVISION": "UNRECORDED"
+        },
+        "image": "scopesigma-operations:local",
+        "networks": {
+          "default": null
+        },
+        "volumes": [
+          {
+            "type": "bind",
+            "source": "./reports/private/backups",
+            "target": "/backups",
+            "bind": {}
+          }
+        ],
+        "build": {
+          "context": ".",
+          "dockerfile": "Dockerfile",
+          "target": "operations"
+        },
+        "depends_on": {
+          "postgres": {
+            "condition": "service_healthy",
+            "required": true
+          },
+          "recovery-postgres": {
+            "condition": "service_healthy",
+            "required": true
+          }
+        }
+      },
+      "recovery-postgres": {
+        "profiles": [
+          "tools",
+          "recovery"
+        ],
+        "restart": "no",
+        "command": null,
+        "entrypoint": null,
+        "environment": {
+          "POSTGRES_DB": "postgres",
+          "POSTGRES_PASSWORD": "scopesigma_local_only",
+          "POSTGRES_USER": "scopesigma"
+        },
+        "image": "postgres:19.0-alpine3.23@sha256:8b9e23fd0652e6857367455c41fd6624823995fa120a2f912222d29203ab1b6a",
+        "networks": {
+          "default": null
+        },
+        "stop_grace_period": "15s",
+        "volumes": [
+          {
+            "type": "volume",
+            "source": "scopesigma_recovery_postgres19_data",
+            "target": "/var/lib/postgresql",
+            "volume": {}
+          }
+        ],
+        "healthcheck": {
+          "test": [
+            "CMD-SHELL",
+            "pg_isready -U $${POSTGRES_USER} -d postgres"
+          ],
+          "timeout": "3s",
+          "interval": "2s",
+          "retries": 20
+        }
+      }
+    },
+    "volumes": {
+      "scopesigma_next_cache": {
+        "name": "scopesigma-dev-shell-test_scopesigma_next_cache"
+      },
+      "scopesigma_node_modules": {
+        "name": "scopesigma-dev-shell-test_scopesigma_node_modules"
+      },
+      "scopesigma_pnpm_store": {
+        "name": "scopesigma-dev-shell-test_scopesigma_pnpm_store"
+      },
+      "scopesigma_postgres19_data": {
+        "name": "scopesigma-dev-shell-test_scopesigma_postgres19_data"
+      },
+      "scopesigma_recovery_postgres19_data": {
+        "name": "scopesigma-dev-shell-test_scopesigma_recovery_postgres19_data"
+      }
+    },
+    "x-application-environment": {
+      "DATABASE_URL": "postgresql://scopesigma_app:scopesigma_app_local_only@postgres:5432/scopesigma",
+      "NEXT_TELEMETRY_DISABLED": "1",
+      "SCOPESIGMA_ALLOWED_HOSTS": "localhost,127.0.0.1,[::1],app",
+      "SCOPESIGMA_BACKUP_LABEL": null,
+      "SCOPESIGMA_ENTRA_ALLOW_GUESTS": "",
+      "SCOPESIGMA_ENTRA_AUTHORITY": "",
+      "SCOPESIGMA_ENTRA_CLIENT_ID": "",
+      "SCOPESIGMA_ENTRA_CLIENT_SECRET": "",
+      "SCOPESIGMA_ENTRA_TENANT_ID": "",
+      "SCOPESIGMA_PUBLIC_ORIGIN": "",
+      "SCOPESIGMA_SIGN_IN": "unprotected-local",
+      "SCOPESIGMA_TIME_ZONE": "UTC",
+      "SOURCE_COMMITTED_AT": "UNRECORDED",
+      "SOURCE_DIRTY": "UNKNOWN",
+      "SOURCE_REVISION": "UNRECORDED"
+    }
+  }
+}

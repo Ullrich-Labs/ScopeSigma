@@ -1,0 +1,110 @@
+/* Empty project in Edit (ADR-075 §2): Add group / Add work package, then New project / Import project. */
+.empty-project-actions { display:flex; flex-direction:column; align-items:center; gap:4px }
+.empty-project-actions .editing-actions { justify-content:center }
+.empty-project-reason { color:var(--muted); font-size:var(--type-caption) }
+
+/* Compact shell (D-137 / ADR-075 amendment 2026-11-06, slice 9): usable details-pane editors on small windows such as
+   640×360 (1280×720 at 200 % zoom). Below 900 px window width the app bar stays one row: the wordmark keeps its text,
+   size and colours (D-150: there is no attribution line), the project switcher
+   keeps at least 120 px with its secondary metadata visually hidden, and the mode reason wraps; at ≤ 480 px the status
+   group takes a second row. At ≤ 560 px window height the tabs, the amber bar and the status bar are slimmer. The
+   shell (app bar, tabs, amber bar, status bar) at 900 px and wider and taller than 560 px is unchanged. */
+@media (width < 900px) {
+  /* The switcher keeps at least 120 px; the status group gives way first (the mode reason wraps). */
+  .app-header { height:56px; min-height:0; padding:0 16px; grid-template-columns:auto minmax(120px,1fr) auto; gap:12px }
+  .header-status { grid-column:auto; justify-content:flex-end; min-width:0 }
+  .mode-menu { margin-right:0 }
+  /* #764: the reason is 12px now; the status group gives it room with 4px gaps and a 12px mode label (the wide
+     shell keeps 13px), so "Baselines are read-only" still fits the 56px bar at 640px. */
+  .header-status { gap:4px }
+  .mode-trigger { font-size:var(--type-caption) }
+  .mode-menu__reason { max-width:124px; font-size:var(--type-hint); line-height:1.1 }
+  /* Secondary switcher metadata stays available to assistive technology (the trigger's accessible name). The project
+     code is visually hidden here; Hidden and Archived also show as text in the status bar. */
+  .project-switcher__trigger .project-switcher__code { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0 }
+}
+@media (width < 720px) {
+  .project-switcher__trigger .project-tag { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0 }
+}
+/* All eight tabs stay reachable (#792): below 760 px they tighten, and the tab row scrolls sideways as a last resort. */
+@media (width < 760px) {
+  .primary-nav { padding:0 8px; overflow-x:auto; scrollbar-width:none }
+  .primary-nav>button { flex-shrink:0; padding:3px 10px 0 }
+}
+/* Narrow windows below 640 px (for example 320–480 px phones): one row no longer fits, so the status group goes back
+   to a second row and the mode reason sits under the mode button. */
+@media (width < 640px) {
+  .app-header { height:auto; padding:8px 12px; grid-template-columns:auto minmax(0,1fr); row-gap:8px; gap:8px 10px }
+  .header-status { grid-column:1 / -1; justify-content:flex-end }
+  .header-status>.mode-menu { flex:1 1 auto; flex-wrap:wrap; row-gap:4px }
+  .mode-menu__reason { max-width:none; flex:1 1 100% }
+  /* The status bar never widens the page (R3 follow-up e): when the view summary, snapshot, mode and build version do
+     not fit on one line, the items wrap to a second line, each still whole. */
+  .status-bar { flex-wrap:wrap; column-gap:12px; padding-inline:12px }
+  .status-bar__items { flex-shrink:1; flex-wrap:wrap; justify-content:flex-end; gap:0 12px; min-width:0; margin-left:auto }
+  /* The amber bar's Change Set part takes its own line under "Editing as …", so its name and Choose/Change never
+     squeeze into a sliver and push past the window (R3 follow-up e). On its own line it needs no "·" separator. */
+  .editing-bar__change-set { flex-basis:100% }
+  .editing-bar__change-set:not(:empty)::before { content:none }
+  /* Messages (slice 11 review 6): the short-height rule that puts the pinned warning beside the scrolling messages at
+     60 % width would squeeze its text into word fragments; below 640 px they stack, each full width. Within a bar the
+     text keeps a readable width and the actions (Show missing, Retry…) wrap under it when they do not fit beside it. */
+  .message-stack__row { flex-direction:column }
+  .message-stack__pinned { max-width:none }
+  .message-stack__pinned .message-bar:not(.message-bar--empty) { margin-right:0 }
+  /* A bar wraps to two or three lines on a phone: the short-height 38 px cap would cut its second line, so the capped
+     area here holds up to about four lines (less on short windows) before it scrolls (13b/13c integration review). */
+  .message-stack__scroll { flex:0 1 auto; max-height:min(116px,22vh) }
+  .message-bar { flex-wrap:wrap }
+  .message-bar__text { flex:1 1 12em }
+}
+@media (max-height:560px) {
+  .primary-nav { height:32px }
+  .primary-nav>button { padding:2px 12px 0 }
+  .editing-bar { margin-top:4px; padding:1px 8px 1px 10px }
+  .editing-bar .editing-bar__change { height:22px }
+  /* The slim amber bar keeps one row at 640×360 with the #766 reason prompt: 12px caption text here (13px elsewhere, #764). */
+  .editing-bar,.editing-bar .editing-bar__change { font-size:var(--type-caption) }
+  .status-bar { min-height:18px; padding-block:1px; line-height:14px }
+}
+
+/* Short windows (slice 12, ADR-075 amendment (e)): at ≤ 560 px height, for example 640×360 (1280×720 at 200 % zoom),
+   the message stack, summary bar, toolbar and grid heading used to fill the whole height, so Scope showed no grid row
+   without an open pane. The Scope/Estimates summary becomes one compact line (label and value side by side; the
+   coverage bar only repeated the percentage and "n of m", so it is hidden), and the content column scrolls vertically
+   with the grid kept at a header plus at least three rows. When the grid takes focus it is scrolled fully into view
+   (`daily-grid.tsx`). Phone widths below 640 px use the same rules (slice 13a: at 320×640 the wrapped Estimates
+   toolbar and note left one grid row). Windows taller than 560 px and at least 640 px wide are unchanged. Baselines
+   deliberately uses the same column scroll (R3 release review, UI lead decision): its card grows to its content and the
+   column scrolls once, instead of a 55–100 px inner scroll window under the summary and toolbar (measured at 640×360
+   and 320×640). The `.grid-frame` rule only touches the Scope/Estimates grid. */
+@media (max-height:560px), (max-width:639px) {
+  .workspace:has(>.grid-card) { padding-top:8px; padding-bottom:6px; overflow-y:auto; scrollbar-width:thin }
+  .message-stack:has(.message-bar:not(.message-bar--empty),.editing-bar)+.workspace:has(>.grid-card) { padding-top:6px }
+  .summary-bar.scope-summary { min-height:0; margin-bottom:6px }
+  .scope-summary .summary-tile { flex-direction:row; align-items:baseline; gap:6px; min-width:0; padding:4px 12px; white-space:nowrap }
+  .scope-summary .summary-tile strong { font-size:14px }
+  .scope-summary .coverage-bar { display:none }
+  .scope-summary .demand-summary>summary { flex-direction:row; align-items:baseline; gap:6px; white-space:nowrap }
+  .scope-summary .demand-summary>summary strong { line-height:16px }
+  .workspace>.grid-card { flex:1 0 auto }
+  .grid-card>.grid-frame { flex:1 0 auto; height:153px }
+}
+
+/* Very short windows (#122, WCAG 1.4.10 reflow): 400 % zoom at 320×180, 320×256, 341×192, 360×225,
+   480×270 and 480×300. Chrome scrolls away so the content gets a whole viewport. */
+@media (max-height:320px) {
+  /* The page scrolls instead of the column: app bar, tabs and status bar scroll away. */
+  .app-shell { height:auto; min-height:100dvh }
+  /* Messages and content, with a docked pane beside them, get exactly one viewport. */
+  .workspace-body { flex:none; height:100dvh }
+  /* Messages, summary, toolbar and grid scroll together without squeezed inner scroll areas. */
+  .workspace-column { overflow-y:auto; scrollbar-width:thin }
+  .workspace-column>.workspace,
+  .workspace-column>.workspace:has(>.grid-card) { flex:none; min-height:auto; overflow-y:visible }
+  .message-stack__scroll { max-height:none; overflow-y:visible }
+  /* The full-width pane gets its own viewport below the messages instead of what they leave over, so its D-135 bar
+     and footer keep a usable body between them; a keyboard-opened pane scrolls itself into view (item-details.tsx). */
+  .workspace-body:has(.details-pane[data-full]) { height:auto; min-height:100dvh }
+  .workspace-body:has(.details-pane[data-full]) .details-pane[data-full] { flex:none; height:100dvh }
+}

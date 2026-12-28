@@ -1,0 +1,1 @@
+CREATE INDEX "estimates_scope_item_index" ON "estimates" USING btree ("project_id","scope_item_id");

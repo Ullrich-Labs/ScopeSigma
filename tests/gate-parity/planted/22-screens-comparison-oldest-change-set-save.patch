@@ -1,0 +1,13 @@
+diff --git a/src/features/baselines/presentation.ts b/src/features/baselines/presentation.ts
+index 537eb0df..927b9735 100644
+--- a/src/features/baselines/presentation.ts
++++ b/src/features/baselines/presentation.ts
+@@ -13,7 +13,7 @@ export function summaryPresentations(comparison: BaselineComparison): Map<DeltaS
+   // Identify each Change Set by its latest save in this comparison, regardless of context order.
+   for (const change of comparison.changeContext) {
+     const previous = changes.get(change.changeSetId);
+-    if (!previous || change.sequence > previous.sequence) changes.set(change.changeSetId, change);
++    if (!previous || change.sequence < previous.sequence) changes.set(change.changeSetId, change);
+   }
+   const phaseLegs = new Map(comparison.phaseLedger.legs.map(leg => [leg.id, leg]));
+   const result = new Map<DeltaSummary, SummaryPresentation>();

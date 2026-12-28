@@ -1,0 +1,61 @@
+/* Multi-select filters (D-137 / ADR-075 §6): Filters ▾, chips, header funnels and the checklist panel. */
+.grid-toolbar .filters-menu__label { flex:1 }
+.filters-menu__count { color:var(--muted); font-size:var(--type-caption); white-space:nowrap }
+.filter-count { display:inline-flex; align-items:center; justify-content:center; min-width:16px; height:16px; padding:0 4px; border-radius:8px; background:var(--accent-fill); color:var(--on-accent); font-size:var(--type-hint); font-weight:700 }
+.grid-toolbar .app-menu__trigger.has-active-filters { border-color:var(--accent); color:var(--accent) }
+/* The chip area takes the free toolbar space without forcing the toolbar to wrap; the empty hint truncates. */
+/* One line: chips shrink with an ellipsis (full text in the title and the accessible name), then scroll sideways;
+   Clear all stays visible. */
+.filter-chips { display:flex; align-items:center; gap:6px; flex:3 1 160px; min-width:0; margin:0 }
+.filter-chips__list { display:flex; align-items:center; gap:6px; flex:0 1 auto; min-width:0; overflow-x:auto; padding:2px 0; scrollbar-width:thin }
+/* The no-filters hint shows its full text, else "No filters.", else nothing: never a clipped fragment. */
+.filter-chips--empty { display:block; flex:1 1 0; container:filter-hint / inline-size; overflow:hidden; color:var(--muted); font-size:var(--type-control); white-space:nowrap }
+.filter-hint__short { display:none }
+@container filter-hint (max-width:232px) { .filter-chips--empty[data-hint="long"] .filter-hint__full { display:none } .filter-chips--empty[data-hint="long"] .filter-hint__short { display:inline } }
+@container filter-hint (max-width:160px) { .filter-chips--empty[data-hint="short"] .filter-hint__full { display:none } .filter-chips--empty[data-hint="short"] .filter-hint__short { display:inline } }
+@container filter-hint (max-width:56px) { .filter-chips--empty[data-hint] .filter-hint__short { display:none } }
+.filter-chip { display:inline-flex; flex:0 1 auto; align-items:stretch; min-width:128px; max-width:280px; height:26px; border:1px solid var(--control-border); border-radius:13px; background:var(--accent-subtle); color:var(--text); font-size:var(--type-control) }
+.filter-chip.is-stale { border-style:dashed; background:var(--warning-subtle) }
+.filter-chip__edit { min-width:0; overflow:hidden; padding:0 4px 0 10px; border:0; border-radius:13px 0 0 13px; background:none; color:inherit; font:inherit; text-overflow:ellipsis; white-space:nowrap; cursor:pointer }
+.filter-chip__remove { display:inline-flex; align-items:center; justify-content:center; flex:none; width:24px; padding:0; border:0; border-radius:0 13px 13px 0; background:none; color:var(--text-secondary); cursor:pointer }
+.filter-chip__edit:hover,.filter-chip__remove:hover { background:var(--surface-hover) }
+.filter-chip__edit:focus-visible,.filter-chip__remove:focus-visible,.filter-chips__clear:focus-visible,.column-filter:focus-visible { outline:2px solid var(--focus); outline-offset:-2px }
+.filter-chips__clear { flex:none; padding:4px 6px; border:0; background:none; color:var(--accent); font:inherit; font-size:var(--type-control); white-space:nowrap; cursor:pointer }
+.filter-chips__clear:hover { text-decoration:underline }
+.column-filter { position:relative; display:inline-flex; align-items:center; justify-content:center; gap:1px; flex:none; min-width:24px; height:24px; margin-left:auto; padding:0 3px; border:1px solid transparent; border-radius:4px; background:none; color:var(--text-secondary); cursor:pointer }
+.column-filter:hover { border-color:var(--control-border); background:var(--surface-hover); color:var(--text) }
+.column-filter.is-active { border-color:var(--accent); background:var(--accent-subtle); color:var(--accent) }
+.column-filter.is-active svg { fill:currentColor }
+.column-filter[aria-expanded="true"] { border-color:var(--control-hover); background:var(--surface-hover) }
+/* Counts are generated content: the accessible names ("Filter Discipline (2 active)") state them. */
+.column-filter__count::after,.filter-count::after { content:attr(data-count) }
+.column-filter__count { font-size:var(--type-hint); font-weight:700; line-height:1 }
+.grid-heading .grid-cell:has(.column-filter) .column-heading-content { flex:0 1 auto }
+/* Header help and funnels each meet the 24px target size (#124). */
+.grid-heading .grid-cell:has(.column-filter) { gap:6px }
+/* Header help shows on hover or keyboard focus within the header cell and stays in the Tab order (ADR-075 §5.7);
+   devices without hover always show it. */
+@media (hover:hover) {
+  .grid-heading .grid-cell .field-help-trigger { opacity:0 }
+  .grid-heading .grid-cell:hover .field-help-trigger,.grid-heading .grid-cell:focus-within .field-help-trigger,.grid-heading .field-help-trigger[aria-describedby] { opacity:1 }
+}
+.filter-panel { position:fixed; inset:auto; margin:0; width:min(300px,calc(100vw - 16px)); max-height:min(440px,calc(100vh - 16px)); box-sizing:border-box; display:flex; flex-direction:column; gap:6px; padding:10px; border:1px solid var(--control-line); border-radius:8px; background:var(--surface); color:var(--text); box-shadow:0 12px 35px var(--shadow-popover); font-size:var(--type-control); overflow:hidden }
+.filter-panel__heading { margin:0 0 2px; font-size:var(--type-body); font-weight:700 }
+.filter-panel__note { margin:0; color:var(--muted); font-size:var(--type-caption); line-height:1.4 }
+.filter-panel__list { display:flex; flex-direction:column; min-height:0; overflow:auto; max-height:260px; border-top:1px solid var(--line); padding-top:4px; scrollbar-width:thin }
+.filter-panel__option { display:flex; align-items:center; gap:8px; min-height:28px; padding:2px 6px; border-radius:4px; cursor:pointer; overflow-wrap:anywhere }
+.filter-panel__option:hover { background:var(--surface-hover) }
+.filter-panel__option:has(input:focus-visible) { outline:2px solid var(--focus); outline-offset:-2px }
+.filter-panel__option input { flex:none; width:15px; height:15px; margin:0; accent-color:var(--accent-fill) }
+.filter-panel__option.is-stale { color:var(--text-secondary); font-style:italic }
+.filter-panel__all { font-weight:600 }
+.filter-panel__hint { margin:0; color:var(--warning); font-size:var(--type-caption) }
+.filter-panel__hint:empty { margin-top:-6px }
+.filter-panel__footer { display:flex; justify-content:flex-end; gap:9px; padding-top:8px; border-top:1px solid var(--line) }
+.filter-panel__footer .tool-button { height:30px; font-size:var(--type-control) }
+/* Narrow filtered columns (below 104 px): label and count hidden, help and funnel keep distinct targets to 56 px. */
+.grid-heading .grid-cell[data-narrow] { gap:0; padding-left:0; padding-right:8px }
+.grid-heading .grid-cell[data-narrow] .column-label { display:none }
+/* Help sits at the cell's left edge here: an inset ring, like the funnel's, so the clipping cell keeps all four sides. */
+.grid-heading .grid-cell[data-narrow] .field-help-trigger:focus-visible { outline-offset:-2px }
+.grid-heading .grid-cell[data-narrow] .column-filter__count { display:none }

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$title</title>
+<style>
+  :root { color-scheme: light dark; }
+  .tl {
+    --track-line: var(--border, light-dark(#8a96a7, #71819a));
+    --caption: var(--muted-foreground, light-dark(#526175, #a4b3cc));
+    --focus: var(--ring, light-dark(#2458b8, #92bbff));
+    font: 13px/1.35 var(--font-sans, system-ui, sans-serif);
+    color: var(--foreground, light-dark(#1f2733, #e6edf8));
+    margin: 12px 6px;
+    overflow-wrap: anywhere;
+  }
+  h1 { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
+  .sub, .note, .unknown { color: var(--caption); font-size: 12px; margin: 0 0 12px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 14px; font-size: 12px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 14px; height: 10px; border-radius: 3px; display: inline-block; }
+  .build, .estimate-key { background-color: var(--chart-1, light-dark(#2458b8, #92bbff)); }
+  .merge { background: var(--chart-2, light-dark(#634a93, #c3adff)); }
+  .live { background: var(--chart-3, light-dark(#136857, #72ccb6)); }
+  .work { background: var(--muted-foreground, light-dark(#526175, #a4b3cc)); }
+  .wait {
+    background: repeating-linear-gradient(135deg, var(--track-line) 0 2px, transparent 2px 6px);
+    border: 1px solid var(--track-line);
+    box-sizing: border-box;
+  }
+  .actual-key { background: currentColor; }
+  .row { margin-bottom: 12px; }
+  .head {
+    display: flex; flex-wrap: wrap; justify-content: space-between;
+    gap: 1px 8px; align-items: baseline; margin-bottom: 4px;
+  }
+  .head b { font-weight: 600; }
+  .who, .end { color: var(--caption); }
+  .end { font-size: 12px; font-variant-numeric: tabular-nums; }
+  .unknown { margin: 3px 0 0; }
+  .track { position: relative; height: 16px; }
+  .track::before { content: ""; position: absolute; inset: 7px 0 auto; border-top: 1px solid var(--track-line); }
+  .seg {
+    position: absolute; top: 0; left: var(--from);
+    width: calc(var(--to) - var(--from) - 1px); min-width: 1px;
+    height: 16px; box-sizing: border-box; border-radius: 4px; cursor: default;
+  }
+  .seg.estimate:not(.wait), .estimate-key {
+    background-image: repeating-linear-gradient(135deg, transparent 0 4px, var(--background, Canvas) 4px 5px);
+  }
+  .seg.actual.wait { background: var(--track-line); }
+  .seg:hover, .seg:focus-visible { z-index: 3; outline: 2px solid var(--focus); outline-offset: 1px; }
+  .grid, #rows { position: relative; }
+  .tick, .now-line {
+    position: absolute; top: 0; bottom: 20px; border-left: 1px solid var(--track-line);
+    opacity: .55; pointer-events: none;
+  }
+  .tick.midnight { border-left-style: dashed; }
+  .now-line, .now-key { border-left: 2px dashed var(--foreground, CanvasText); opacity: 1; }
+  .now-line { z-index: 1; opacity: .75; }
+  .now-key { height: 12px; }
+  .axis { position: relative; height: 20px; font-size: 12px; color: var(--caption); font-variant-numeric: tabular-nums; }
+  .axis span { position: absolute; transform: translateX(-50%); top: 2px; white-space: nowrap; }
+  .axis span:first-child { transform: none; }
+  .axis span:last-child { transform: translateX(-100%); }
+  #tip {
+    position: fixed; z-index: 5; pointer-events: none; box-sizing: border-box;
+    color: var(--popover-foreground, CanvasText); background: var(--popover, Canvas);
+    border: 1px solid var(--track-line); border-radius: 6px; padding: 6px 8px;
+    font-size: 12px; max-width: min(240px, calc(100vw - 16px));
+  }
+  table { border-top: 1px solid var(--track-line); width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 5px 8px 5px 0; vertical-align: top; }
+  th { font-weight: 600; color: var(--caption); padding-top: 12px; }
+  td { border-top: 1px solid var(--track-line); }
+  th:last-child, td:last-child { padding-right: 0; white-space: nowrap; }
+  .note { margin: 10px 0 0; }
+</style>
+</head>
+<body>
+<main class="tl">
+  <h1>$title</h1>
+  <p class="sub">$subtitle</p>
+  <div class="legend" role="group" aria-label="Legend">
+    $legend
+    <span><i class="sw estimate-key"></i>Estimate</span>
+    $actual_key
+    $now_key
+  </div>
+  <div class="grid">
+    <div aria-hidden="true">$grid</div>
+    <div id="rows">$rows</div>
+    <div class="axis" aria-label="Hours in UTC">$axis</div>
+    <div aria-hidden="true">$now_line</div>
+  </div>
+  $after
+  <p class="note">$note</p>
+  <div id="tip" aria-hidden="true" hidden></div>
+</main>
+<script>
+  const tip = document.querySelector("#tip");
+  const hide = () => { tip.hidden = true; };
+  function show(segment) {
+    tip.textContent = segment.getAttribute("aria-label");
+    tip.hidden = false;
+    const bar = segment.getBoundingClientRect();
+    tip.style.left = Math.max(8, Math.min(bar.left, innerWidth - tip.offsetWidth - 8)) + "px";
+    tip.style.top = (bar.bottom + 8 + tip.offsetHeight <= innerHeight
+      ? bar.bottom + 8
+      : Math.max(8, bar.top - tip.offsetHeight - 8)) + "px";
+  }
+  for (const segment of document.querySelectorAll(".seg")) {
+    segment.addEventListener("focus", () => show(segment));
+    segment.addEventListener("mouseenter", () => show(segment));
+    segment.addEventListener("blur", hide);
+    segment.addEventListener("mouseleave", () => {
+      if (document.activeElement !== segment) hide();
+    });
+  }
+  document.addEventListener("keydown", event => { if (event.key === "Escape") hide(); });
+  window.addEventListener("scroll", hide, { passive: true });
+  window.addEventListener("resize", hide);
+</script>
+</body>
+</html>

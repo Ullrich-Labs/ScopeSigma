@@ -1,0 +1,46 @@
+name: Linux application gate
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    if: github.event.repository.visibility == 'public' && vars.SCOPESIGMA_CI_ENABLED == 'true'
+    name: Full application gate (linux/${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            machine: x86_64
+            runner: ubuntu-24.04
+          - arch: arm64
+            machine: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Install verified Node
+        run: scripts/dev/ci-install-node.sh
+      - name: Run one full gate on the checked-out revision
+        env:
+          EXPECTED_MACHINE: ${{ matrix.machine }}
+        run: |
+          test "$(uname -s)/$(uname -m)" = "Linux/$EXPECTED_MACHINE"
+          test "$(docker info --format '{{.OSType}}/{{.Architecture}}')" = "linux/$EXPECTED_MACHINE"
+          worktree="$RUNNER_TEMP/ci-app-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git worktree add --detach "$worktree" HEAD
+          cd "$worktree"
+          scripts/isolated-dev-env.sh init
+          trap 'scripts/isolated-dev-env.sh destroy --keep-build-cache' EXIT
+          # Compose and the evidence backend are shared with the local gate.
+          # No GitHub credential is passed for the separate scopesigma/gate status.
+          node scripts/dev/gate.mjs --base HEAD --full

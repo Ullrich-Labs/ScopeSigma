@@ -1,0 +1,138 @@
+{"$comment": "Retirements cite a removal commit already on main, or use retired.removedBy = this-change while the PR is open. For this-change, use a literal test title as declared at the merge base. After the PR merges, replace each removedBy field once with retired.commit naming the landed removal revision, an ancestor of the merge base with origin/main.", "mappings": [
+  {
+    "file": "src/application/auth/project-access.integration.test.ts",
+    "case": "T15: the report page renders the same not-found state for missing and inaccessible projects",
+    "current": {
+      "file": "tests/e2e/entra-auth.spec.ts",
+      "case": "T15: a private report and a missing project render the same not-found state"
+    }
+  },
+  {
+    "file": "src/verification/deploy-scripts.test.ts",
+    "case": "Entra deployment and rollback > first cutover failure after switch shuts access down and never restores the unprotected env",
+    "current": {
+      "file": "src/verification/deploy-cutover.test.ts",
+      "case": "Entra deployment and rollback > first cutover failure after switch shuts access down and never restores the unprotected env"
+    }
+  },
+  {
+    "file": "src/verification/deploy-scripts.test.ts",
+    "case": "Entra deployment and rollback > force-removes the forward-deploy pilot when Compose stop fails during cutover shutdown",
+    "current": {
+      "file": "src/verification/deploy-cutover.test.ts",
+      "case": "Entra deployment and rollback > force-removes the forward-deploy pilot when Compose stop fails during cutover shutdown"
+    }
+  },
+  {
+    "file": "src/verification/deploy-scripts.test.ts",
+    "case": "Entra deployment and rollback > later entra deploy failure rolls back to the recorded enforcing target and re-verifies signed-out refusal",
+    "current": {
+      "file": "src/verification/deploy-cutover.test.ts",
+      "case": "Entra deployment and rollback > later entra deploy failure rolls back to the recorded enforcing target and re-verifies signed-out refusal"
+    }
+  },
+  {
+    "file": "src/verification/deploy-scripts.test.ts",
+    "case": "Entra deployment and rollback > rollback verification failure while latched escalates to shutdown",
+    "current": {
+      "file": "src/verification/deploy-cutover.test.ts",
+      "case": "Entra deployment and rollback > rollback verification failure while latched escalates to shutdown"
+    }
+  },
+  {
+    "file": "src/verification/deploy-scripts.test.ts",
+    "case": "Entra deployment and rollback > shut-down state: rollback.sh refuses; deploy forward from a stopped pilot passes to enforcing",
+    "current": {
+      "file": "src/verification/deploy-cutover.test.ts",
+      "case": "Entra deployment and rollback > shut-down state: rollback.sh refuses; deploy forward from a stopped pilot passes to enforcing"
+    }
+  },
+  {
+    "file": "src/verification/deploy-scripts.test.ts",
+    "case": "Entra deployment review regressions > leaves a healthy verified Entra runtime running when USB preparation fails before the switch",
+    "current": {
+      "file": "src/verification/deploy-entra.test.ts",
+      "case": "Entra deployment review regressions > leaves a healthy verified Entra runtime running when USB preparation fails before the switch"
+    }
+  },
+  {
+    "file": "src/verification/gate-slow-list.test.ts",
+    "case": "the tracked fast classes > contain no file that executes server-side services, database access or server actions",
+    "current": {
+      "file": "src/verification/gate-slow-list.test.ts",
+      "case": "the tracked client-only rules > contain no file that executes server-side services, database access or server actions"
+    }
+  },
+  {
+    "file": "src/verification/gate-slow-list.test.ts",
+    "case": "the tracked slow list > lists only unit test files whose protected areas are full-gate classes and cover everything they reference",
+    "retired": {
+      "commit": "eea166f6",
+      "reason": "The per-change selector removed the tracked slow list and its protected-area rules."
+    }
+  },
+  {
+    "file": "src/verification/gate-tier.test.ts",
+    "case": "selectGate with the tracked map > requires the full gate for every serial group's hash-bound fixtures",
+    "retired": {
+      "commit": "eea166f6",
+      "reason": "Hash-bound fixtures now require a gate, with the tier selected by path. The old full-only rule was removed."
+    }
+  },
+  {
+    "file": "src/verification/gate-tier.test.ts",
+    "case": "the tracked gate map > selects browser specs only from the independent Playwright project and sends every isolated spec to the full gate",
+    "retired": {
+      "commit": "eea166f6",
+      "reason": "The change gate can run isolated Playwright specs. The old independent-project and full-gate partition was removed."
+    }
+  },
+  {
+    "file": "src/verification/nightly-gate.test.ts",
+    "case": "reports the wrapper cause when tee fails with absolute evidence",
+    "current": {
+      "file": "src/verification/nightly-gate.test.ts",
+      "case": "reports the wrapper cause when gate.log fails with absolute evidence"
+    }
+  },
+  {
+    "file": "src/verification/nightly-gate.test.ts",
+    "case": "reports the wrapper cause when tee fails with default evidence",
+    "current": {
+      "file": "src/verification/nightly-gate.test.ts",
+      "case": "reports the wrapper cause when gate.log fails with default evidence"
+    }
+  },
+  {
+    "file": "src/verification/performance-lane.test.ts",
+    "case": "lists every budget importer, no stale files, and triggers on its complete import closure and lane definition",
+    "retired": {
+      "commit": "59e066ba",
+      "reason": "Performance selection now only requires the tested product paths, tooling and fixtures. It no longer requires the complete product import closure."
+    }
+  },
+  {
+    "file": "src/verification/unit-test-groups.test.ts",
+    "case": "keeps database test support out of the parallel group's import closure",
+    "retired": {
+      "commit": "52019d14",
+      "reason": "The repository-wide parallel import check moved from this test to the unit runner's preflight guard."
+    }
+  },
+  {
+    "file": "src/verification/verify.test.ts",
+    "case": "runs all nine commands sequentially on four CPUs and records the decision in the M7 manifest",
+    "current": {
+      "file": "src/verification/verify.test.ts",
+      "case": "runs all commands sequentially on four CPUs and records the decision in the M7 manifest"
+    }
+  },
+  {
+    "file": "tests/e2e/staffing-overview.spec.ts",
+    "case": "Staffing uses the isolated project and file-backed evidence throughout the presenter flow > Dense timeline keeps bars, callouts and milestone labels readable",
+    "current": {
+      "file": "tests/e2e/staffing-overview.spec.ts",
+      "case": "Staffing uses the isolated project and file-backed evidence throughout the presenter flow"
+    }
+  }
+]}

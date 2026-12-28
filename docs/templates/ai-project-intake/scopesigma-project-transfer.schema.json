@@ -1,0 +1,1678 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "scopesigma.project-transfer"
+    },
+    "formatVersion": {
+      "type": "string",
+      "const": "1.8"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "EXPORT",
+            "DRAFT"
+          ]
+        },
+        "application": {
+          "type": "string",
+          "const": "ScopeSigma"
+        },
+        "applicationRevision": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "exportedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        },
+        "projectCode": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 100,
+              "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "changeSequence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "project": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        }
+      },
+      "required": [
+        "code",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "changeSet": {
+      "type": "object",
+      "properties": {
+        "reasonCode": {
+          "type": "string",
+          "enum": [
+            "NEW_CUSTOMER_REQUIREMENT",
+            "CLARIFIED_SCOPE",
+            "MISSING_SCOPE_ADDED",
+            "SCOPE_REMOVED",
+            "ARCHITECTURE_CHANGE",
+            "ADDITIONAL_INTERFACE",
+            "SAFETY_REQUIREMENT",
+            "REUSE_ASSUMPTION_CHANGED",
+            "TESTING_STRATEGY_CHANGED",
+            "DOCUMENTATION_REQUIREMENT",
+            "ESTIMATION_CORRECTION",
+            "MODEL_OR_LOOKUP_CHANGE",
+            "PHASE_ALLOCATION_CHANGED",
+            "STRUCTURAL_REORGANISATION",
+            "OTHER"
+          ]
+        },
+        "internalReason": {
+          "type": "string",
+          "maxLength": 2000,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        },
+        "customerExplanation": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "reasonCode",
+        "internalReason"
+      ],
+      "additionalProperties": false
+    },
+    "reviewNotes": {
+      "type": "object",
+      "properties": {
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          }
+        },
+        "openQuestions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "resourceTypes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "retired": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "departments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "retired": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "retired": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "category",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "dimensions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "isMultiValue": {
+            "type": "boolean"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                },
+                "label": {
+                  "type": "string",
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                },
+                "retired": {
+                  "type": "boolean",
+                  "const": true
+                }
+              },
+              "required": [
+                "key",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "isMultiValue",
+          "values"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "phases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/phase"
+      }
+    },
+    "scope": {
+      "$ref": "#/$defs/rootGroup"
+    }
+  },
+  "required": [
+    "format",
+    "formatVersion",
+    "project"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "phase": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        },
+        "phaseCode": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "externalSource": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "externalId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "startDate": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "finishDate": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "workingDurationMinutes": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "calendarName": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "endsWithMilestone": {
+          "type": "boolean"
+        },
+        "milestoneLabel": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 12,
+              "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/phase"
+          }
+        }
+      },
+      "required": [
+        "ref",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "rootGroup": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"
+        },
+        "title": {
+          "type": "string",
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        },
+        "outlineCode": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "discipline": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "statusCode": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "category": {
+                "type": "string",
+                "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+              },
+              "name": {
+                "type": "string",
+                "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+              }
+            },
+            "required": [
+              "category",
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "dimensionValues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "dimension": {
+                "type": "string",
+                "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+              },
+              "value": {
+                "type": "string",
+                "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+              }
+            },
+            "required": [
+              "dimension",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "type": {
+          "type": "string",
+          "const": "GROUP"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/scopeItem"
+          }
+        }
+      },
+      "required": [
+        "ref",
+        "title",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "scopeItem": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"
+            },
+            "title": {
+              "type": "string",
+              "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+            },
+            "outlineCode": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "discipline": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "statusCode": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "category": {
+                    "type": "string",
+                    "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                  }
+                },
+                "required": [
+                  "category",
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "dimensionValues": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "dimension": {
+                    "type": "string",
+                    "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                  },
+                  "value": {
+                    "type": "string",
+                    "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                  }
+                },
+                "required": [
+                  "dimension",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "type": {
+              "type": "string",
+              "const": "GROUP"
+            },
+            "children": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/scopeItem"
+              }
+            }
+          },
+          "required": [
+            "ref",
+            "title",
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"
+            },
+            "title": {
+              "type": "string",
+              "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+            },
+            "outlineCode": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "discipline": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "statusCode": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "category": {
+                    "type": "string",
+                    "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                  }
+                },
+                "required": [
+                  "category",
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "dimensionValues": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "dimension": {
+                    "type": "string",
+                    "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                  },
+                  "value": {
+                    "type": "string",
+                    "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                  }
+                },
+                "required": [
+                  "dimension",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "type": {
+              "type": "string",
+              "const": "WORK_PACKAGE"
+            },
+            "actualEffortHours": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "completionPercent": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(?:100(?:\\.0{1,2})?|\\d{1,2}(?:\\.\\d{1,2})?)$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "contractType": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "FIXED_PRICE",
+                    "EFFORT_BASED"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "resources": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "resourceType": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                  },
+                  "phase": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "percent": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^(?!0+(?:\\.0+)?$)\\d{1,7}(?:\\.\\d{1,2})?$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "resourceType"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "estimate": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string",
+                      "const": "direct_hours"
+                    },
+                    "inputs": {
+                      "type": "object",
+                      "properties": {
+                        "directEffortHours": {
+                          "type": "string",
+                          "pattern": "^\\d+(?:\\.\\d+)?$"
+                        },
+                        "commercialMode": {
+                          "type": "string",
+                          "enum": [
+                            "EFFORT_DRIVEN",
+                            "FIXED"
+                          ]
+                        },
+                        "commercialBufferRate": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^\\d+(?:\\.\\d+)?$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "sourceKind": {
+                          "type": "string",
+                          "enum": [
+                            "DIRECT",
+                            "DIRECT_FORMULA"
+                          ]
+                        },
+                        "sourceFormula": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "directEffortHours",
+                        "commercialMode"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "calculatorVersion": {
+                      "type": "string",
+                      "maxLength": 100,
+                      "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                    },
+                    "phaseAllocation": {
+                      "type": "object",
+                      "properties": {
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "PERCENT",
+                            "HOURS"
+                          ]
+                        },
+                        "rows": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "phase": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"
+                              },
+                              "value": {
+                                "type": "string",
+                                "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                              }
+                            },
+                            "required": [
+                              "phase",
+                              "value"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "mode",
+                        "rows"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "calculated": {
+                      "type": "object",
+                      "properties": {
+                        "expectedEffortHours": {
+                          "type": "string",
+                          "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                        },
+                        "contingencyHours": {
+                          "type": "string",
+                          "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                        },
+                        "commercialBufferHours": {
+                          "type": "string",
+                          "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                        },
+                        "quotedEffortHours": {
+                          "type": "string",
+                          "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                        }
+                      },
+                      "required": [
+                        "expectedEffortHours",
+                        "contingencyHours",
+                        "commercialBufferHours",
+                        "quotedEffortHours"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "rationale": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "inputs",
+                    "phaseAllocation"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string",
+                      "const": "legacy_psp"
+                    },
+                    "inputs": {
+                      "type": "object",
+                      "properties": {
+                        "workPackageType": {
+                          "type": "string"
+                        },
+                        "sizeOrDirectHours": {
+                          "type": "string"
+                        },
+                        "novelty": {
+                          "type": "string",
+                          "pattern": "^\\d+(?:\\.\\d+)?$"
+                        },
+                        "integration": {
+                          "type": "string",
+                          "pattern": "^\\d+(?:\\.\\d+)?$"
+                        },
+                        "safety": {
+                          "type": "string",
+                          "pattern": "^\\d+(?:\\.\\d+)?$"
+                        },
+                        "reusePercent": {
+                          "type": "string",
+                          "pattern": "^\\d+(?:\\.\\d+)?$"
+                        },
+                        "overheadHours": {
+                          "type": "string",
+                          "pattern": "^\\d+(?:\\.\\d+)?$"
+                        },
+                        "documentationHours": {
+                          "type": "string",
+                          "pattern": "^\\d+(?:\\.\\d+)?$"
+                        },
+                        "officeTestingHours": {
+                          "type": "string",
+                          "pattern": "^\\d+(?:\\.\\d+)?$"
+                        },
+                        "machineTestingHours": {
+                          "type": "string",
+                          "pattern": "^\\d+(?:\\.\\d+)?$"
+                        },
+                        "riskLikelihood": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^\\d+(?:\\.\\d+)?$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "riskImpact": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^\\d+(?:\\.\\d+)?$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "commercialMode": {
+                          "type": "string",
+                          "enum": [
+                            "EFFORT_DRIVEN",
+                            "FIXED"
+                          ]
+                        },
+                        "commercialBufferRate": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^\\d+(?:\\.\\d+)?$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "selectedEffortOverride": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "hours": {
+                                  "type": "string"
+                                },
+                                "reason": {
+                                  "type": "string"
+                                },
+                                "sourceFormula": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "hours",
+                                "reason",
+                                "sourceFormula"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "workPackageType",
+                        "sizeOrDirectHours",
+                        "commercialMode"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "calculatorVersion": {
+                      "type": "string",
+                      "maxLength": 100,
+                      "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                    },
+                    "phaseAllocation": {
+                      "type": "object",
+                      "properties": {
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "PERCENT",
+                            "HOURS"
+                          ]
+                        },
+                        "rows": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "phase": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"
+                              },
+                              "value": {
+                                "type": "string",
+                                "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                              }
+                            },
+                            "required": [
+                              "phase",
+                              "value"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "mode",
+                        "rows"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "calculated": {
+                      "type": "object",
+                      "properties": {
+                        "expectedEffortHours": {
+                          "type": "string",
+                          "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                        },
+                        "contingencyHours": {
+                          "type": "string",
+                          "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                        },
+                        "commercialBufferHours": {
+                          "type": "string",
+                          "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                        },
+                        "quotedEffortHours": {
+                          "type": "string",
+                          "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                        }
+                      },
+                      "required": [
+                        "expectedEffortHours",
+                        "contingencyHours",
+                        "commercialBufferHours",
+                        "quotedEffortHours"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "rationale": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "inputs",
+                    "phaseAllocation"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string",
+                      "const": "pert"
+                    },
+                    "inputs": {
+                      "type": "object",
+                      "properties": {
+                        "confidenceLevel": {
+                          "default": "P80",
+                          "type": "string",
+                          "enum": [
+                            "P50",
+                            "P80",
+                            "P90"
+                          ]
+                        },
+                        "lines": {
+                          "minItems": 1,
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              },
+                              "optimisticHours": {
+                                "type": "string",
+                                "allOf": [
+                                  {
+                                    "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                                  },
+                                  {
+                                    "pattern": "^(?:0*\\d{1,5}(?:\\.\\d{1,6})?|0*100000(?:\\.0{1,6})?)$"
+                                  }
+                                ]
+                              },
+                              "mostLikelyHours": {
+                                "type": "string",
+                                "allOf": [
+                                  {
+                                    "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                                  },
+                                  {
+                                    "pattern": "^(?:0*\\d{1,5}(?:\\.\\d{1,6})?|0*100000(?:\\.0{1,6})?)$"
+                                  }
+                                ]
+                              },
+                              "pessimisticHours": {
+                                "type": "string",
+                                "allOf": [
+                                  {
+                                    "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                                  },
+                                  {
+                                    "pattern": "^(?:0*\\d{1,5}(?:\\.\\d{1,6})?|0*100000(?:\\.0{1,6})?)$"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "optimisticHours",
+                              "mostLikelyHours",
+                              "pessimisticHours"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "lines"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "calculatorVersion": {
+                      "type": "string",
+                      "maxLength": 100,
+                      "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                    },
+                    "phaseAllocation": {
+                      "type": "object",
+                      "properties": {
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "PERCENT",
+                            "HOURS"
+                          ]
+                        },
+                        "rows": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "phase": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"
+                              },
+                              "value": {
+                                "type": "string",
+                                "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                              }
+                            },
+                            "required": [
+                              "phase",
+                              "value"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "mode",
+                        "rows"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "calculated": {
+                      "type": "object",
+                      "properties": {
+                        "expectedEffortHours": {
+                          "type": "string",
+                          "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                        },
+                        "contingencyHours": {
+                          "type": "string",
+                          "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                        },
+                        "commercialBufferHours": {
+                          "type": "string",
+                          "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                        },
+                        "quotedEffortHours": {
+                          "type": "string",
+                          "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                        }
+                      },
+                      "required": [
+                        "expectedEffortHours",
+                        "contingencyHours",
+                        "commercialBufferHours",
+                        "quotedEffortHours"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "rationale": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "inputs",
+                    "phaseAllocation"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string",
+                      "const": "service"
+                    },
+                    "inputs": {
+                      "type": "object",
+                      "properties": {
+                        "baseHours": {
+                          "type": "string",
+                          "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                        },
+                        "complexity": {
+                          "type": "string",
+                          "enum": [
+                            "HIGH",
+                            "MEDIUM",
+                            "LOW"
+                          ]
+                        },
+                        "experienced": {
+                          "type": "boolean"
+                        },
+                        "fteCount": {
+                          "type": "string",
+                          "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                        },
+                        "machineTimeNeeded": {
+                          "type": "boolean"
+                        },
+                        "commercialMode": {
+                          "type": "string",
+                          "enum": [
+                            "EFFORT_DRIVEN",
+                            "FIXED"
+                          ]
+                        },
+                        "commercialBufferRate": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "baseHours",
+                        "complexity",
+                        "experienced",
+                        "fteCount",
+                        "machineTimeNeeded",
+                        "commercialMode"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "calculatorVersion": {
+                      "type": "string",
+                      "maxLength": 100,
+                      "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                    },
+                    "phaseAllocation": {
+                      "type": "object",
+                      "properties": {
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "PERCENT",
+                            "HOURS"
+                          ]
+                        },
+                        "rows": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "phase": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"
+                              },
+                              "value": {
+                                "type": "string",
+                                "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                              }
+                            },
+                            "required": [
+                              "phase",
+                              "value"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "mode",
+                        "rows"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "calculated": {
+                      "type": "object",
+                      "properties": {
+                        "expectedEffortHours": {
+                          "type": "string",
+                          "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                        },
+                        "contingencyHours": {
+                          "type": "string",
+                          "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                        },
+                        "commercialBufferHours": {
+                          "type": "string",
+                          "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                        },
+                        "quotedEffortHours": {
+                          "type": "string",
+                          "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                        }
+                      },
+                      "required": [
+                        "expectedEffortHours",
+                        "contingencyHours",
+                        "commercialBufferHours",
+                        "quotedEffortHours"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "rationale": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "inputs",
+                    "phaseAllocation"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string",
+                      "const": "admin_duration"
+                    },
+                    "inputs": {
+                      "type": "object",
+                      "properties": {
+                        "hoursPerWeek": {
+                          "type": "string",
+                          "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                        },
+                        "durationWorkingDays": {
+                          "type": "string",
+                          "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                        },
+                        "fteCount": {
+                          "type": "string",
+                          "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                        },
+                        "shareRatio": {
+                          "type": "string",
+                          "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                        },
+                        "commercialMode": {
+                          "type": "string",
+                          "enum": [
+                            "EFFORT_DRIVEN",
+                            "FIXED"
+                          ]
+                        },
+                        "commercialBufferRate": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "hoursPerWeek",
+                        "durationWorkingDays",
+                        "fteCount",
+                        "shareRatio",
+                        "commercialMode"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "calculatorVersion": {
+                      "type": "string",
+                      "maxLength": 100,
+                      "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                    },
+                    "phaseAllocation": {
+                      "type": "object",
+                      "properties": {
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "PERCENT",
+                            "HOURS"
+                          ]
+                        },
+                        "rows": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "phase": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"
+                              },
+                              "value": {
+                                "type": "string",
+                                "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                              }
+                            },
+                            "required": [
+                              "phase",
+                              "value"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "mode",
+                        "rows"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "calculated": {
+                      "type": "object",
+                      "properties": {
+                        "expectedEffortHours": {
+                          "type": "string",
+                          "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                        },
+                        "contingencyHours": {
+                          "type": "string",
+                          "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                        },
+                        "commercialBufferHours": {
+                          "type": "string",
+                          "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                        },
+                        "quotedEffortHours": {
+                          "type": "string",
+                          "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+                        }
+                      },
+                      "required": [
+                        "expectedEffortHours",
+                        "contingencyHours",
+                        "commercialBufferHours",
+                        "quotedEffortHours"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "rationale": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "inputs",
+                    "phaseAllocation"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": [
+            "ref",
+            "title",
+            "type"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

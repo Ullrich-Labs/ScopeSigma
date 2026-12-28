@@ -1,0 +1,27 @@
+{
+  "@next/env@16.4.6": {
+    "file": "@next__env@16.4.6.txt",
+    "source": "https://raw.githubusercontent.com/vercel/next.js/v16.4.6/license.md"
+  },
+  "@next/swc-linux-x64-gnu@16.4.6": {
+    "file": "@next__swc-linux-x64-gnu@16.4.6.txt",
+    "source": "https://raw.githubusercontent.com/vercel/next.js/v16.4.6/license.md"
+  },
+  "drizzle-orm@0.45.4": {
+    "file": "drizzle-orm@0.45.4.txt",
+    "source": "https://raw.githubusercontent.com/drizzle-team/drizzle-orm/0.45.4/LICENSE"
+  },
+  "pg-types@2.2.0": {
+    "file": "pg-types@2.2.0.txt",
+    "source": "https://raw.githubusercontent.com/brianc/node-pg-types/v2.2.0/README.md"
+  },
+  "pgpass@1.0.5": {
+    "file": "pgpass@1.0.5.txt",
+    "source": "https://raw.githubusercontent.com/hoegaarden/pgpass/v1.0.5/README.md"
+  },
+  "client-only@0.0.1": {
+    "file": "client-only@0.0.1.txt",
+    "source": "https://raw.githubusercontent.com/facebook/react/f0efa1164b7ca8523b081223954d05c88e92053b/LICENSE",
+    "note": "client-only 0.0.1 declares MIT and https://reactjs.org/ as its homepage (https://registry.npmjs.org/client-only/0.0.1). The publishing author documents the actual marker package in https://github.com/reactjs/rfcs/blob/c15bc9df5afa8fd1dca6e5fd1c2ed073f7a9bd79/text/0227-server-module-conventions.md. No package-specific licence file is published in the package or React source tree; this is the React repository MIT licence at the last commit before the 2022-09-03 npm publication, with its upstream copyright line reproduced verbatim, not a claimed package-specific copyright attribution."
+  }
+}

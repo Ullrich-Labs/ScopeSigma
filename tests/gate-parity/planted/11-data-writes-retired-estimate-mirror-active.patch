@@ -1,0 +1,13 @@
+diff --git a/src/application/project-retirement-write.ts b/src/application/project-retirement-write.ts
+index 2b4f38a1..dc31c9f8 100644
+--- a/src/application/project-retirement-write.ts
++++ b/src/application/project-retirement-write.ts
+@@ -66,7 +66,7 @@ export async function writeSubtreeRetirement(tx: ScopeSigmaTransaction, input: S
+   })), rows => tx.insert(estimateRevisionLookupVersions).values(rows));
+   // The pointer update is conditional on the base revision locked above; a miss rolls back.
+   await refreshPointers(tx, projectId, "estimates", input.estimates.map(revision => ({
+-    id: revision.estimateId, base: revision.id, revision: newEstimateRevisionId(revision.id), lifecycleState: "RETIRED",
++    id: revision.estimateId, base: revision.id, revision: newEstimateRevisionId(revision.id), lifecycleState: "ACTIVE",
+   })));
+   await insertBatched(input.estimates.map(revision => audit("ESTIMATE_RETIRED", "ESTIMATE", revision.estimateId,
+     newEstimateRevisionId(revision.id), { retiredReason, rootScopeItemId: input.rootScopeItemId })),

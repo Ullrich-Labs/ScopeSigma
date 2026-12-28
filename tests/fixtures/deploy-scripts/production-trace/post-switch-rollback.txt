@@ -1,0 +1,120 @@
+compose ps -q postgres
+compose ps -q pilot
+compose --profile pilot exec -T pilot printenv SCOPESIGMA_SIGN_IN
+compose exec -T postgres sh -c psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At -F "|" -f -
+image inspect --format pilot {{.Id}} {{.Size}} <image-prefix>-pilot:candidate-<target-short>
+image inspect --format operations {{.Id}} {{.Size}} <image-prefix>-operations:candidate-<target-short>
+image inspect --format main-migrate {{.Id}} {{.Size}} <image-prefix>-main-migrate:candidate-<target-short>
+compose ps -q postgres
+inspect -f {{.State.Running}} postgres-cid
+compose config --hash postgres
+inspect -f {{index .Config.Labels "com.docker.compose.config-hash"}} postgres-cid
+compose config --images postgres
+image inspect -f {{.Id}} postgres:18
+inspect -f {{.Image}} postgres-cid
+inspect -f {{.State.StartedAt}} postgres-cid
+compose exec -T postgres sh -c psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At -F "|" -f -
+compose exec -T postgres sh -c psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At -F "|" -f -
+compose exec -T postgres sh -c psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At -F "|" -f -
+compose exec -T postgres sh -c psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At -F "|" -f -
+image inspect -f {{.Id}} <image-prefix>-pilot:dell
+image inspect -f {{.Id}} <image-prefix>-operations:dell
+image inspect -f {{.Id}} <image-prefix>-main-migrate:latest
+compose ps -q pilot
+inspect -f {{.Image}} pilot-cid
+compose --profile pilot exec -T pilot printenv SOURCE_REVISION
+compose --profile pilot exec -T pilot printenv SCOPESIGMA_SIGN_IN
+compose --profile pilot exec -T pilot printenv SCOPESIGMA_TRUSTED_PROXIES
+image inspect <image-prefix>-pilot:dell-rollback-<previous-short>
+image inspect <image-prefix>-operations:dell-rollback-<previous-short>
+image inspect <image-prefix>-main-migrate:dell-rollback-<previous-short>
+image tag sha256:pilot-old <image-prefix>-pilot:dell-rollback-<previous-short>
+image tag sha256:ops-old <image-prefix>-operations:dell-rollback-<previous-short>
+image tag sha256:mig-old <image-prefix>-main-migrate:dell-rollback-<previous-short>
+image inspect -f {{.Id}} <image-prefix>-pilot:dell-rollback-<previous-short>
+image inspect -f {{.Id}} <image-prefix>-operations:dell-rollback-<previous-short>
+image inspect -f {{.Id}} <image-prefix>-main-migrate:dell-rollback-<previous-short>
+create --network none <image-prefix>-pilot:dell
+export c-sha256:pilot-old
+rm c-sha256:pilot-old
+create --network none <image-prefix>-pilot:candidate-<target-short>
+export c-sha256:pilot-new
+rm c-sha256:pilot-new
+image inspect -f {{.Id}} <image-prefix>-operations:dell
+compose ps -q postgres
+inspect -f {{.State.Running}} postgres-cid
+compose config --hash postgres
+inspect -f {{index .Config.Labels "com.docker.compose.config-hash"}} postgres-cid
+compose config --images postgres
+image inspect -f {{.Id}} postgres:18
+inspect -f {{.Image}} postgres-cid
+inspect -f {{.State.StartedAt}} postgres-cid
+compose --profile tools run --rm --no-deps --pull never operations node node_modules/tsx/dist/cli.mjs scripts/ops/db-backup.ts
+image tag <image-prefix>-pilot:candidate-<target-short> <image-prefix>-pilot:dell
+image tag <image-prefix>-operations:candidate-<target-short> <image-prefix>-operations:dell
+image tag <image-prefix>-main-migrate:candidate-<target-short> <image-prefix>-main-migrate:latest
+compose ps -q postgres
+inspect -f {{.State.Running}} postgres-cid
+compose config --hash postgres
+inspect -f {{index .Config.Labels "com.docker.compose.config-hash"}} postgres-cid
+compose config --images postgres
+image inspect -f {{.Id}} postgres:18
+inspect -f {{.Image}} postgres-cid
+inspect -f {{.State.StartedAt}} postgres-cid
+compose run --rm --no-deps --pull never migrate
+compose exec -T postgres sh -c psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At -F "|" -f -
+compose ps -q postgres
+inspect -f {{.State.Running}} postgres-cid
+compose config --hash postgres
+inspect -f {{index .Config.Labels "com.docker.compose.config-hash"}} postgres-cid
+compose config --images postgres
+image inspect -f {{.Id}} postgres:18
+inspect -f {{.Image}} postgres-cid
+inspect -f {{.State.StartedAt}} postgres-cid
+compose up -d --no-deps --no-build --pull never --wait --wait-timeout 300 pilot
+compose ps -q pilot
+inspect -f {{.Image}} pilot-cid
+compose --profile pilot exec -T pilot printenv SOURCE_REVISION
+compose --profile pilot exec -T pilot printenv SCOPESIGMA_SIGN_IN
+compose --profile pilot exec -T pilot printenv SOURCE_DIRTY
+compose --profile pilot exec -T pilot printenv SCOPESIGMA_TRUSTED_PROXIES
+compose exec -T postgres sh -c psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At -F "|" -f -
+compose exec -T postgres sh -c psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At -F "|" -f -
+image tag <image-prefix>-pilot:dell-rollback-<previous-short> <image-prefix>-pilot:dell
+image tag <image-prefix>-operations:dell-rollback-<previous-short> <image-prefix>-operations:dell
+image tag <image-prefix>-main-migrate:dell-rollback-<previous-short> <image-prefix>-main-migrate:latest
+compose ps -q postgres
+inspect -f {{.State.Running}} postgres-cid
+compose config --hash postgres
+inspect -f {{index .Config.Labels "com.docker.compose.config-hash"}} postgres-cid
+compose config --images postgres
+image inspect -f {{.Id}} postgres:18
+inspect -f {{.Image}} postgres-cid
+inspect -f {{.State.StartedAt}} postgres-cid
+compose up -d --no-deps --no-build --pull never --wait --wait-timeout 300 pilot
+image inspect -f {{.Id}} <image-prefix>-pilot:dell-rollback-<previous-short>
+compose ps -q pilot
+inspect -f {{.Image}} pilot-cid
+compose --profile pilot exec -T pilot printenv SOURCE_REVISION
+compose --profile pilot exec -T pilot printenv SCOPESIGMA_SIGN_IN
+--- curl argv ---
+["-fsS", "--max-time", "30", "-H", "Host: scopesigma.test.invalid", "http://127.0.0.1:3499/api/about"]
+["-fsS", "--max-time", "30", "-H", "Host: scopesigma.test.invalid", "http://127.0.0.1:3499/api/projects"]
+["-fsS", "--max-time", "30", "-H", "Host: scopesigma.test.invalid", "http://127.0.0.1:3499/api/health"]
+["-sS", "--max-time", "30", "-w", "\\n%{http_code}", "-H", "Host: evil.example", "http://127.0.0.1:3499/api/health"]
+["-sSk", "--max-time", "30", "--resolve", "scopesigma.test.invalid:443:127.0.0.1", "-H", "Host: evil.example", "-D", "-", "-o", "/dev/null", "-w", "size=%{size_download}\\n", "https://scopesigma.test.invalid/api/health"]
+["-sSk", "--max-time", "30", "-w", "\\n%{http_code}", "--resolve", "scopesigma.test.invalid:443:127.0.0.1", "-H", "Host: scopesigma.test.invalid:0", "https://scopesigma.test.invalid/api/health"]
+["-fsS", "--max-time", "30", "-H", "Host: scopesigma.test.invalid", "http://127.0.0.1:3499/api/about"]
+["-sS", "--max-time", "30", "-H", "Host: scopesigma.test.invalid", "-D", "-", "-w", "\n%{http_code}", "http://127.0.0.1:3499/"]
+["-sS", "--max-time", "30", "-H", "Host: scopesigma.test.invalid", "-D", "-", "-w", "\n%{http_code}", "http://127.0.0.1:3499/admin"]
+["-sS", "--max-time", "30", "-H", "Host: scopesigma.test.invalid", "-D", "-", "-w", "\n%{http_code}", "http://127.0.0.1:3499/api/health"]
+["-sS", "--max-time", "30", "-H", "Host: scopesigma.test.invalid", "-D", "-", "-w", "\n%{http_code}", "http://127.0.0.1:3499/_next/static/app.js"]
+["-sS", "--max-time", "30", "-H", "Host: scopesigma.test.invalid", "-D", "-", "-w", "\n%{http_code}", "http://127.0.0.1:3499/api/auth/sign-in"]
+["-sS", "--max-time", "30", "-H", "Host: scopesigma.test.invalid", "-D", "-", "-w", "\n%{http_code}", "-H", "Content-Type: application/json", "-H", "X-ScopeSigma-Actor-Key: 1b377cb6-3e49-44e5-a084-a5363288bc53", "-H", "X-ScopeSigma-Actor-Name: Deploy%20probe", "--data", "{}", "http://127.0.0.1:3499/api/projects/p1/baselines/preflight"]
+["-sS", "--max-time", "30", "-H", "Host: scopesigma.test.invalid", "-D", "-", "-w", "\n%{http_code}", "http://127.0.0.1:3499/api/projects/p1/calculators"]
+["-fsS", "--max-time", "30", "-H", "Host: scopesigma.test.invalid", "http://127.0.0.1:3499/api/projects"]
+["-sS", "--max-time", "30", "-w", "\\n%{http_code}", "-H", "Host: evil.example", "http://127.0.0.1:3499/api/health"]
+["-sSk", "--max-time", "30", "--resolve", "scopesigma.test.invalid:443:127.0.0.1", "-H", "Host: evil.example", "-D", "-", "-o", "/dev/null", "-w", "size=%{size_download}\\n", "https://scopesigma.test.invalid/api/health"]
+["-sSk", "--max-time", "30", "-w", "\\n%{http_code}", "--resolve", "scopesigma.test.invalid:443:127.0.0.1", "-H", "Host: scopesigma.test.invalid:0", "https://scopesigma.test.invalid/api/health"]
+["-fsS", "--max-time", "30", "-H", "Host: scopesigma.test.invalid", "http://127.0.0.1:3499/api/health"]
+["-fsS", "--max-time", "30", "-H", "Host: scopesigma.test.invalid", "http://127.0.0.1:3499/api/about"]

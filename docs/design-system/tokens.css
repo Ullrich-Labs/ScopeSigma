@@ -1,0 +1,193 @@
+/* ScopeΣ Design System — generated from tokens.json.
+   Mirror for non-app consumers. The app's source of truth is src/app/styles/01-theme.css;
+   update that file first, then tokens.json and this file (see docs/DESIGN.md, "Keeping it current"). */
+:root, [data-theme="light"] {
+  --text: #1f2733;
+  --text-secondary: #3f4a5a;
+  --muted: #526175;
+  --line: #bec6d1;
+  --line-subtle: #d3d8e0;
+  --control-line: #bec6d1;
+  --control-border: #66758a;
+  --control-hover: #4f6687;
+  --accent: #2458b8;
+  --accent-fill: #2458b8;
+  --accent-fill-hover: #1d4a9c;
+  --on-accent: #ffffff;
+  --accent-subtle: #dde6f5;
+  --accent-hover: #d0dcf2;
+  --secondary: #634a93;
+  --secondary-subtle: #e6e0f2;
+  --secondary-line: #cfc2e6;
+  --brand-accent: #235ac7;
+  --workspace: #dfe3e9;
+  --editing-bg: #fff0a8;
+  --editing-border: #946700;
+  --editing-text: #352500;
+  --surface: #f3f4f6;
+  --surface-subtle: #eaedf1;
+  --surface-heading: #e6e9ee;
+  --surface-group: #dfe3e9;
+  --surface-alternate: #f0f2f5;
+  --surface-code: #e9ecf0;
+  --surface-hover: #e5ebf5;
+  --surface-selected: #d5e1f5;
+  --warning: #714f17;
+  --warning-subtle: #f4e8cf;
+  --warning-line: #d9b46a;
+  --success: #2d5a47;
+  --success-subtle: #dfece4;
+  --success-line: #b5d2c0;
+  --error: #9c2424;
+  --error-subtle: #f5e0e0;
+  --error-line: #dfb1b1;
+  --focus: #3a63b3;
+  --scrollbar-thumb: #727f95;
+  --scrollbar-track: #e6e9ee;
+  --resize-handle: #718097;
+  --shadow-dialog: #17294355;
+  --shadow-popover: #1c2c3f22;
+  --shadow-sticky: #23395305;
+  --backdrop: #17294366;
+  --app-bar: #e9ecf0;
+  --tab-active-bg: #d5e1f5;
+  --status-bar-bg: #e9ecf0;
+  --attention-stripe: #a86d14;
+  --indent-guide: #c3cbd6;
+  --message-info-line: #a9bfe3;
+  --app-bar-line: var(--line);
+  --tab-active-text: var(--accent);
+  --tab-active-line: var(--accent);
+  --status-bar-text: var(--muted);
+  --status-bar-line: var(--line);
+  --message-info-bg: var(--accent-subtle);
+  --message-info-text: var(--text);
+  --message-info-icon: var(--accent);
+  --message-warning-bg: var(--warning-subtle);
+  --message-warning-line: var(--warning-line);
+  --message-warning-text: var(--text);
+  --message-warning-icon: var(--warning);
+  --message-error-bg: var(--error-subtle);
+  --message-error-line: var(--error-line);
+  --message-error-text: var(--text);
+  --message-error-icon: var(--error);
+  --selection-bar: var(--accent);
+  --splitter: var(--line);
+  --splitter-grip: var(--control-border);
+  --splitter-active: var(--accent);
+  --editing-bar-bg: var(--editing-bg);
+  --editing-bar-border: var(--editing-border);
+  --editing-bar-text: var(--editing-text);
+  --editing-bar-focus: var(--editing-text);
+  --elevation-dialog: 0 18px 80px #17294355;
+  --elevation-popover: 0 12px 35px #1c2c3f22;
+  --elevation-sticky: 3px 0 5px #23395305;
+}
+[data-theme="dark"] {
+  --text: #e6edf8;
+  --text-secondary: #c3cfe2;
+  --muted: #a4b3cc;
+  --line: #2d3c55;
+  --line-subtle: #223049;
+  --control-line: #445571;
+  --control-border: #788cac;
+  --control-hover: #819ecc;
+  --accent: #92bbff;
+  --accent-fill: #3564b8;
+  --accent-fill-hover: #3f70c4;
+  --on-accent: #ffffff;
+  --accent-subtle: #1a2e4e;
+  --accent-hover: #233c62;
+  --secondary: #c3adff;
+  --secondary-subtle: #2b2544;
+  --secondary-line: #554572;
+  --brand-accent: var(--secondary);
+  --workspace: #0d1424;
+  --editing-bg: #ffdf70;
+  --editing-border: #e1af25;
+  --editing-text: #352500;
+  --surface: #141e31;
+  --surface-subtle: #18243a;
+  --surface-heading: #202d44;
+  --surface-group: #1f2b40;
+  --surface-alternate: #172238;
+  --surface-code: #101a2d;
+  --surface-hover: #21334f;
+  --surface-selected: #263e61;
+  --warning: #f1c477;
+  --warning-subtle: #32291d;
+  --warning-line: #615034;
+  --success: #94d8b7;
+  --success-subtle: #182f2c;
+  --success-line: #31524a;
+  --error: #ffaaa6;
+  --error-subtle: #372328;
+  --error-line: #68414a;
+  --focus: #b9a0ff;
+  --scrollbar-thumb: #62789a;
+  --scrollbar-track: #141e31;
+  --resize-handle: #788dae;
+  --shadow-dialog: #00000080;
+  --shadow-popover: #00000055;
+  --shadow-sticky: #00000025;
+  --backdrop: #060b16b3;
+  --app-bar: #141e31;
+  --tab-active-bg: #1a2e4e;
+  --status-bar-bg: #141e31;
+  --attention-stripe: #f2b544;
+  --indent-guide: #34445f;
+  --message-info-line: #34507c;
+  --elevation-dialog: 0 18px 80px #00000080;
+  --elevation-popover: 0 12px 35px #00000055;
+  --elevation-sticky: 3px 0 5px #00000025;
+}
+:root {
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-18: 18px;
+  --space-20: 20px;
+  --space-22: 22px;
+  --space-24: 24px;
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 5px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
+  --radius-pill: 999px;
+  --app-bar-height: 72px;
+  --tabs-height: 42px;
+  --status-bar-height: 22px;
+  --row-height: 38px;
+  --control-height: 32px;
+  --control-height-lg: 34px;
+  --control-height-sm: 26px;
+  --target-min: 24px;
+  --z-sticky-cell: 2;
+  --z-grid-heading: 5;
+  --z-popover: 20;
+  --z-menu: 60;
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-mono: ui-monospace, Consolas, monospace;
+}
+.type-wordmark { font-family: var(--font-sans); font-size: 25px; line-height: 1.05; font-weight: 750; letter-spacing: -1px; }
+.type-page-title { font-family: var(--font-sans); font-size: 23px; line-height: 1.15; font-weight: 700; letter-spacing: -0.6px; }
+.type-dialog-title { font-family: var(--font-sans); font-size: 19px; line-height: 1.3; font-weight: 700; }
+.type-summary-value { font-family: var(--font-sans); font-size: 19px; line-height: 1; font-weight: 650; }
+.type-state-heading { font-family: var(--font-sans); font-size: 18px; line-height: 1.3; font-weight: 600; }
+.type-section-heading { --type-section-heading: 14px; font-family: var(--font-sans); font-size: var(--type-section-heading); line-height: 1.4; font-weight: 600; }
+.type-body { font-family: var(--font-sans); font-size: 13px; line-height: 1.5; font-weight: 400; }
+.type-grid-cell { font-family: var(--font-sans); font-size: 13px; line-height: 1.4; font-weight: 400; }
+.type-control { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 400; }
+.type-grid-heading { font-family: var(--font-sans); font-size: 12px; line-height: 1.3; font-weight: 600; }
+/* The outlined project and phase code chips also use caption metrics. */
+.type-caption { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 400; }
+.type-hint { font-family: var(--font-sans); font-size: 12px; line-height: 1.45; font-weight: 400; }
+.type-eyebrow { font-family: var(--font-sans); font-size: 12px; line-height: 1.3; font-weight: 600; letter-spacing: 0.04em; }
+.type-micro { font-family: var(--font-sans); font-size: 12px; line-height: 1.2; font-weight: 400; letter-spacing: 0.6px; }
+.type-code { font-family: var(--font-mono); font-size: 12px; line-height: 1.5; font-weight: 400; }

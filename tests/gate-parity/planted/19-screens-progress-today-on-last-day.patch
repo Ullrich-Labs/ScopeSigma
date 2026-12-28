@@ -1,0 +1,13 @@
+diff --git a/src/features/progress/progress-presentation.ts b/src/features/progress/progress-presentation.ts
+index 9aba5fd6..3408408c 100644
+--- a/src/features/progress/progress-presentation.ts
++++ b/src/features/progress/progress-presentation.ts
+@@ -53,7 +53,7 @@ export function todayMarker(range: TimelineRange, today: string): TodayMarker {
+   const day = dayNumber(today);
+   // Plan-bar dates read like Plan's ("5 Oct 2026", #769); tables keep ISO dates.
+   if (day < range.startDay) return { at: 0, pinned: "before", label: `← Today ${formatCalendarDate(today)}` };
+-  if (day >= range.endDay) return { at: 1, pinned: "after", label: `Today ${formatCalendarDate(today)} →` };
++  if (day > range.endDay) return { at: 1, pinned: "after", label: `Today ${formatCalendarDate(today)} →` };
+   return { at: position(range, day), pinned: null, label: "Today" };
+ }
+ 

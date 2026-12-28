@@ -1,0 +1,13 @@
+diff --git a/src/application/project-write-protocol.ts b/src/application/project-write-protocol.ts
+index b0b26c26..bf59c605 100644
+--- a/src/application/project-write-protocol.ts
++++ b/src/application/project-write-protocol.ts
+@@ -89,7 +89,7 @@ export async function runProjectWrite(
+         if (!receipt.resultEntityId || !receipt.resultEntityType) throw new Error("Committed mutation receipt is missing its result entity.");
+         return { entityType: receipt.resultEntityType, entityId: receipt.resultEntityId, committedSequence: receipt.committedSequence, replayed: true };
+       }
+-      if ((request.requireActive ?? true) && project.status !== "ACTIVE") {
++      if ((request.requireActive ?? false) && project.status !== "ACTIVE") {
+         throw new ValidationError("Archived projects cannot be mutated.", { projectId: request.projectId });
+       }
+       const sequence = project.changeSequence + 1;

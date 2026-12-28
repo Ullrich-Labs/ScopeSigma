@@ -1,0 +1,277 @@
+/* Calculated Staffing view (D-209 / ADR-110). Tokens only; see docs/design-system/. */
+.staffing-workspace {
+  --staffing-gap: 8px;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+}
+.staffing-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--staffing-gap);
+}
+.staffing-summary small { color: var(--muted); font-size: var(--type-caption); font-weight: 400; }
+.staffing-toolbar { min-height: 43px; gap: 10px; flex-wrap: wrap; }
+.staffing-toolbar h2 { margin: 0; color: var(--text-secondary); font-size: var(--type-control); font-weight: 650; }
+.staffing-toolbar button { min-height: 24px; }
+.staffing-caption { font-size: var(--type-caption); color: var(--muted); }
+.staffing-grid-scroll { overflow-x: auto; border-top: 1px solid var(--control-line); }
+.staffing-grid-scroll:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.staffing-grid {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--type-control);
+  font-variant-numeric: tabular-nums;
+}
+.staffing-grid :is(th, td) {
+  text-align: right;
+  padding: 2px 6px;
+  border-bottom: 1px solid var(--line-subtle);
+  line-height: 1.15;
+  min-width: 60px;
+}
+.staffing-grid :is(thead, tfoot) { background: var(--surface-heading); }
+.staffing-grid thead th { color: var(--text-secondary); font-size: var(--type-caption); font-weight: 600; height: 28px; }
+.staffing-grid thead .staffing-machine-heading {
+  height: 24px;
+  text-align: center;
+  background: var(--surface-group);
+  border-inline-end: 1px solid var(--line);
+}
+.staffing-grid .staffing-row-heading {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  text-align: left;
+  min-width: 180px;
+  max-width: 260px;
+  font-weight: 650;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.staffing-grid :is(thead, tfoot) .staffing-row-heading { background: var(--surface-heading); }
+.staffing-grid .staffing-duration :is(th, td) { height: 26px; font-size: var(--type-caption); color: var(--text-secondary); }
+.staffing-grid tbody :is(th, td), .staffing-grid tfoot :is(th, td) { height: 29px; }
+.staffing-grid tfoot :is(th, td), .staffing-grid .staffing-total { font-weight: 700; }
+.staffing-grid small { display: block; line-height: 1.15; color: var(--muted); font-size: var(--type-hint); font-weight: 400; }
+.staffing-cell {
+  width: 100%;
+  min-height: 24px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+  padding: 0 2px;
+  cursor: pointer;
+}
+.staffing-cell:hover { background: var(--surface-hover); }
+.staffing-cell:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.staffing-grid .staffing-related { background: var(--surface-hover); }
+.staffing-grid .staffing-selected { background: var(--surface-selected); font-weight: 700; box-shadow: inset 0 0 0 2px var(--selection-bar); }
+.staffing-grid .staffing-selected-heading { background: var(--surface-selected); box-shadow: inset 0 -3px var(--selection-bar); }
+.staffing-grid :is(th, td)[data-phase] { background-color: var(--staffing-phase-fill); }
+.staffing-grid .staffing-related[data-phase] {
+  background-color: color-mix(in srgb, var(--staffing-phase-fill), var(--text) 6%);
+}
+.staffing-grid .staffing-selected[data-phase] {
+  background-color: color-mix(in srgb, var(--staffing-phase-fill), var(--text) 10%);
+}
+.staffing-grid tbody .staffing-selected-heading { box-shadow: inset 3px 0 var(--selection-bar); }
+.staffing-peak small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; margin-left: auto; }
+.staffing-na, .staffing-empty { color: var(--muted); white-space: nowrap; }
+.staffing-key { margin: 0; padding: 4px 9px; font-size: var(--type-hint); line-height: 1.25; color: var(--muted); }
+
+.staffing-panel-body { padding: 10px 14px; font-size: var(--type-grid-cell); line-height: 1.35; }
+.staffing-panel-body h2 { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+.staffing-panel-body h3 { margin: 12px 0 4px; font-size: var(--type-grid-cell); font-weight: 650; }
+.staffing-panel-body p { margin: 6px 0; }
+.staffing-facts { display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr); gap: 5px 8px; margin: 8px 0; font-variant-numeric: tabular-nums; }
+.staffing-facts dt { color: var(--text-secondary); }
+.staffing-facts dd { margin: 0; overflow-wrap: anywhere; }
+.staffing-facts small { display: block; color: var(--muted); font-size: var(--type-caption); }
+.staffing-wp-table small { display: block; color: var(--muted); font-size: var(--type-caption); }
+
+@media (width < 1300px), (height < 760px) {
+  .staffing-workspace { --staffing-gap: 6px; }
+  .staffing-toolbar { min-height: 39px; padding-block: 3px; }
+  .staffing-grid .staffing-row-heading { min-width: 140px; }
+}
+
+.workspace:has(> .staffing-workspace) { padding-top: 8px; padding-bottom: 8px; }
+@media (width < 1300px) {
+  .workspace:has(> .staffing-workspace) { padding: 6px 16px; }
+}
+
+
+/* Machine timeline (#955): the retired per-machine view, restored on the project's phase dates. */
+.staffing-timeline { --staffing-machine-width: 112px; min-width: 0; }
+.staffing-timeline > header { display: flex; flex-wrap: wrap; align-items: center; gap: 1px 10px; padding: 3px 9px; min-height: 32px; line-height: 1.1; }
+.staffing-timeline > header p { color: var(--muted); font-size: var(--type-caption); line-height: 1.15; margin: 0; }
+.staffing-timeline-empty { margin: 0; padding: 8px 9px; border-top: 1px solid var(--line); color: var(--text-secondary); font-size: var(--type-control); }
+.staffing-timeline-scroll {
+  container-type: inline-size;
+  overflow-x: auto;
+  border-block: 1px solid var(--line);
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+.staffing-timeline-scroll:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.staffing-timeline-chart {
+  --axis-height: 34px;
+  --milestone-gap: 8px;
+  position: relative;
+  width: 100%;
+  padding-inline-end: 6px; /* Keep the final finish diamond inside the scroller. */
+  display: grid;
+  grid-template-columns: var(--staffing-machine-width) minmax(0, 1fr);
+}
+@container (width < 1440px) {
+  .staffing-timeline-chart { min-width: calc(var(--staffing-machine-width) + var(--compact-track-width) + 6px); }
+}
+.staffing-time-axis {
+  position: relative;
+  min-height: var(--axis-height);
+  grid-column: 2;
+  background: var(--surface-heading);
+  box-shadow: inset 0 -1px var(--line);
+  color: var(--text-secondary);
+  font-size: var(--type-hint);
+  /* Two 15px label rows (year above, month below) fit the axis at 12px text (#764). */
+  line-height: 15px;
+}
+.staffing-time-axis span { position: absolute; padding-left: 3px; border-left: 1px solid var(--line); white-space: nowrap; }
+.staffing-year-tick { top: 2px; }
+.staffing-month-tick { bottom: 2px; }
+.staffing-quarter-line {
+  position: absolute;
+  grid-column: 2;
+  pointer-events: none;
+  width: 0;
+}
+.staffing-quarter-line { inset-block: 0; border-left: 1px dotted var(--line-subtle); }
+.staffing-quarter-line[data-year] { border-left: 1px solid var(--line); }
+/* One band per machine, separated by a full rule; the machine name column stays visible while scrolling. */
+.staffing-lane {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  padding-bottom: 4px;
+}
+.staffing-lane + .staffing-lane { box-shadow: inset 0 1px var(--line); }
+.staffing-lane-label {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 8px 4px 9px;
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+  font-size: var(--type-control);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.staffing-lane + .staffing-lane .staffing-lane-label { box-shadow: inset 0 1px var(--line); }
+.staffing-lane-label small { color: var(--muted); font-size: var(--type-hint); }
+.staffing-time-axis-corner {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  background: var(--surface-heading);
+  box-shadow: inset 0 -1px var(--line);
+  border-right: 1px solid var(--line);
+}
+.staffing-track { position: relative; z-index: 1; min-width: 0; padding-top: 6px; }
+.staffing-bars { position: relative; z-index: 3; }
+.staffing-bars > .staffing-bar {
+  position: absolute;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 0;
+  padding: 0 5px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-md);
+  background: var(--staffing-phase-fill, var(--accent-subtle));
+  color: var(--text);
+  text-align: left;
+  font-size: var(--type-grid-heading);
+  font-weight: 600;
+  line-height: 12px;
+  white-space: nowrap;
+}
+.staffing-bar-label, .staffing-bar > small { min-width: 0; }
+.staffing-bar-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.staffing-bar > small { font-size: var(--type-hint); font-weight: 400; }
+.staffing-bars > .staffing-bar[data-no-hours] { --staffing-phase-fill: var(--surface-heading); border-style: dashed; }
+.staffing-callout-leaders {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.staffing-callout-leaders polyline { fill: none; stroke-linejoin: round; }
+.staffing-callout-halo { stroke: var(--surface); stroke-width: 3; }
+.staffing-callout-leader { stroke: var(--text-secondary); stroke-width: 1; }
+.staffing-callout-leaders circle { fill: var(--text-secondary); stroke: var(--surface); stroke-width: 1; paint-order: stroke; }
+.staffing-callout, .staffing-bar-label-outside {
+  position: absolute;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--surface);
+}
+.staffing-callout {
+  background: var(--staffing-phase-fill, var(--surface));
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-md);
+  padding: 0 6px;
+  text-align: center;
+  align-content: center;
+}
+.staffing-bar-label-outside { top: 50%; transform: translateY(-50%); }
+
+.staffing-milestones {
+  position: relative;
+  height: calc(36px + var(--extra-rows) * 26px);
+  margin-top: var(--milestone-gap);
+  border-top: 1px solid var(--line);
+}
+.staffing-milestone { position: absolute; left: var(--at); top: 0; z-index: 2; color: var(--text-secondary); font-size: var(--type-hint); line-height: 1.15; }
+.staffing-milestone i, .staffing-key-diamond { display: inline-block; width: 8px; height: 8px; border: 1px solid var(--text); transform: rotate(45deg); }
+.staffing-key-diamond { margin-inline: 2px 3px; vertical-align: middle; }
+.staffing-milestone::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: calc(var(--milestone-gap) + var(--drop));
+  border-left: 1px solid var(--muted);
+}
+.staffing-milestone i { position: absolute; top: -4px; left: -4px; }
+.staffing-milestone i, .staffing-key-diamond { background: var(--text); }
+.staffing-milestone > span {
+  position: absolute;
+  left: var(--label-offset);
+  top: calc(8px + var(--row) * 26px);
+  width: var(--label-width);
+  height: 26px;
+  line-height: 13px;
+  background: var(--surface);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  white-space: nowrap;
+}
+.staffing-date-table { padding: 0 9px 2px; color: var(--text-secondary); font-size: var(--type-control); }
+.staffing-date-table summary { cursor: pointer; min-height: 24px; align-content: center; }
+
+@media (width < 1300px), (height < 760px) {
+  .staffing-timeline { --staffing-machine-width: 100px; }
+  .staffing-timeline > header { min-height: 30px; }
+}

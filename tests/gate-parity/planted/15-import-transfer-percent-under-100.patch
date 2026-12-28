@@ -1,0 +1,13 @@
+diff --git a/src/domain/project-transfer/analyze.ts b/src/domain/project-transfer/analyze.ts
+index 6637a230..3b720205 100644
+--- a/src/domain/project-transfer/analyze.ts
++++ b/src/domain/project-transfer/analyze.ts
+@@ -86,7 +86,7 @@ export function checkTransferAllocation(e: TransferEstimate, context: TransferEs
+   const effort = context.expectedEffort;
+   if (e.phaseAllocation.rows.length === 0) {
+     if (effort !== undefined && !decimal(effort).isZero()) issue("E8", `${path}/phaseAllocation`, "A positive effort requires allocation rows.", subject);
+-  } else if (e.phaseAllocation.mode === "PERCENT" && !e.phaseAllocation.rows.reduce((n, row) => n.plus(row.value), decimal("0")).equals(100)) {
++  } else if (e.phaseAllocation.mode === "PERCENT" && !e.phaseAllocation.rows.reduce((n, row) => n.plus(row.value), decimal("0")).lte(100)) {
+     issue("E8", `${path}/phaseAllocation`, "PERCENT rows must total exactly 100.", subject);
+   }
+   return phases;

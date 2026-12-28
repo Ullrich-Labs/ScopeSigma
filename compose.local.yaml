@@ -1,0 +1,9 @@
+# Explicit opt-in for plain local development with published example credentials.
+# Never include this override in pilot, isolated-task or Dell deployment configs.
+services:
+  migrate:
+    environment:
+      SCOPESIGMA_ALLOW_LOCAL_DEFAULT_PASSWORDS: "true"
+  operations:
+    environment:
+      SCOPESIGMA_ALLOW_LOCAL_DEFAULT_PASSWORDS: "true"

@@ -1,0 +1,2417 @@
+#!/usr/bin/env python3
+"""Mechanical steps for batch orchestration and review."""
+
+import argparse
+from collections import Counter, defaultdict
+from contextlib import contextmanager
+from datetime import date, datetime, timedelta, timezone
+from fcntl import LOCK_EX, flock
+from hashlib import sha256
+from html import escape
+import json
+import math
+import os
+from pathlib import Path
+import re
+import select
+from string import Template
+import subprocess
+import sys
+import tempfile
+import time
+from typing import NamedTuple, Optional
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+
+class Refusal(Exception):
+    pass
+
+
+class RebaseStopped(Refusal):
+    pass
+
+
+class DraftChanged(Refusal):
+    pass
+
+
+def require(condition, message):
+    if not condition:
+        raise Refusal(message)
+
+
+def command(*argv, check=True, **kwargs):
+    result = subprocess.run(argv, text=True, errors="replace", stdout=subprocess.PIPE, **kwargs)
+    if check and result.returncode:
+        raise Refusal(f"{' '.join(map(str, argv[:3]))} failed (exit {result.returncode})")
+    return result
+
+
+def git(*args, stderr=None):
+    return command("git", *args, stderr=stderr).stdout.rstrip("\n")
+
+
+def fetch_main():
+    git("fetch", "origin", "refs/heads/main:refs/remotes/origin/main")
+
+
+def ancestor(older, newer):
+    result = command("git", "merge-base", "--is-ancestor", older, newer, check=False)
+    require(result.returncode in (0, 1), f"cannot compare {older} and {newer}")
+    return result.returncode == 0
+
+
+def clean_checkout():
+    require(not git("status", "--porcelain"), "checkout has uncommitted changes")
+    git_dir = Path(git("rev-parse", "--git-dir"))
+    require(not any((git_dir / name).exists() for name in (
+        "rebase-merge", "rebase-apply", "MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "sequencer",
+    )), "checkout has an unfinished Git operation")
+    return git_dir
+
+
+@contextmanager
+def host_lock(kind):
+    path = Path(os.environ.get(f"WAVE_{kind.upper()}_LOCK",
+                               Path.home() / "tmp" / f"scopesigma-{kind}.lock"))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a") as lock:
+        fd = lock.fileno()
+        result = command("flock", "-w", "7200", str(fd), check=False, pass_fds=(fd,))
+        require(result.returncode == 0, f"could not acquire {kind} lock at {path}")
+        yield fd
+
+
+def check_load():
+    cpu_count = len(os.sched_getaffinity(0))
+    maximum = float(os.environ.get("WAVE_MAX_LOAD", cpu_count / 2))
+    require(0 < maximum < float("inf"), "WAVE_MAX_LOAD must be a positive finite number")
+    load = os.getloadavg()[0]
+    require(load < maximum, f"host load {load:.2f} meets or exceeds {maximum:g}; wait for heavy work to finish")
+
+
+def read_json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def matching_record(path, head, key):
+    if not path.is_file():
+        return {}
+    record = read_json(path)
+    require(record.get(key) == head, f"{path.name} does not describe {head}")
+    return record
+
+
+def timestamp(value):
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
+def seconds(start, end):
+    if start and end:
+        return (timestamp(end) - timestamp(start)).total_seconds()
+    return None
+
+
+def shell_exit_code(result):
+    return 128 - result.returncode if result.returncode < 0 else result.returncode
+
+
+def gate_summary(evidence, head, code, carried_to=None):
+    gate = matching_record(evidence / "gate-run.json", head, "head")
+    verify = matching_record(evidence / "verification-run.json", head, "sourceRevision")
+    lanes = defaultdict(list)
+    failures = []
+    for row in verify.get("commands", gate.get("commands", [])):
+        for step in row.get("steps") or [row]:
+            lane = step.get("lane")
+            if lane:
+                lanes[lane].append(step)
+            if step["status"] == "FAIL":
+                failures.append(f"{row['command']} / {step['name']}" if "name" in step else row["command"])
+
+    change_lanes = None
+    if gate.get("tier") == "change" and "lanes" in gate:
+        lane_fields = ("lane", "seconds", "tests", "files", "budgetSeconds", "recordedSeconds", "overBudget", "growthWarning")
+        change_lanes = [{key: row.get(key) for key in lane_fields} for row in gate["lanes"]]
+    lane_seconds = {row["lane"]: row["seconds"] for row in change_lanes or []}
+    tests = []
+    for lane, steps in lanes.items():
+        started = [step["startedAt"] for step in steps if step.get("startedAt")]
+        finished = [step["finishedAt"] for step in steps if step.get("finishedAt")]
+        lane_seconds[lane] = seconds(min(started, default=None), max(finished, default=None))
+        log = evidence / "lanes" / f"{lane}.log"
+        if log.is_file() and any(step["status"] == "FAIL" for step in steps):
+            for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
+                line = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", line).strip()
+                match = re.fullmatch(r"(?:FAIL\s+|\d+\)\s+)(.+)", line)
+                if match:
+                    tests.append(match[1].rstrip(" ─"))
+    status_path = evidence / "gate-status.json"
+    status = read_json(status_path) if status_path.is_file() else {}
+    return {
+        "head": carried_to or head,
+        "gatedHead": head,
+        **({"tier": gate["tier"]} if "tier" in gate else {}),
+        "result": "RUNNER_ERROR" if code and gate.get("result") == "RUNNER_ERROR" else "FAIL" if code else gate.get("result", "FAIL"),
+        "exitCode": code,
+        "evidenceDir": str(evidence) if evidence.is_dir() else None,
+        "verifySeconds": seconds(verify.get("startedAt", gate.get("startedAt")),
+                                 verify.get("generatedAt", gate.get("generatedAt"))),
+        "laneSeconds": lane_seconds,
+        **({"lanes": change_lanes} if change_lanes is not None else {}),
+        "failingTests": [] if gate.get("result") == "RUNNER_ERROR" else list(dict.fromkeys(tests)),
+        "failingCommands": failures,
+        "statusPosted": status.get("outcome") == "posted" and status.get("sha") == (carried_to or head),
+    }
+
+
+def gate_run(args):
+    summary = run_gate(args.base, args.carry_over)
+    print(json.dumps(summary))
+    return summary["exitCode"]
+
+
+def clean_task_worktree():
+    git_dir = clean_checkout()
+    require(git_dir.resolve() != Path(git("rev-parse", "--git-common-dir")).resolve(),
+            "gate-run requires a linked task worktree")
+
+
+def run_gate(base, carry_over=None, *, on_rebased=None):
+    require(git("branch", "--show-current").startswith("task/"), "gate-run requires a task branch")
+    clean_task_worktree()
+
+    if carry_over:
+        evidence = carry_over
+        source = read_json(evidence / "gate-run.json")["head"]
+        target = git("rev-parse", "HEAD")
+        require(source != target, "carry-over requires a different target head")
+        paths = command("scripts/gate-status.sh", "records-diff", "--from", source, "--to", target).stdout
+        subprocess.run(["node", "scripts/dev/check-doc-links.mjs"], stdout=sys.stderr, check=True)
+        result = subprocess.run(
+            ["scripts/gate-status.sh", "carry-over", "--from", source, "--to", target, "--record", evidence],
+            stdout=sys.stderr,
+        )
+        code = shell_exit_code(result)
+        return gate_summary(evidence, source, code, target) | {"recordsPaths": paths.splitlines()}
+
+    require(not os.environ.get("GATE_SHARD_WORKER"), "gate-run requires standalone gate evidence")
+    check_load()
+    with host_lock("gate") as fd:
+        check_load()
+        clean_checkout()
+        base = git("rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}")
+        require(ancestor(base, "HEAD"), "recorded base is not an ancestor of the task head")
+        fetch_main()
+        require(ancestor(base, "origin/main"), "recorded base is not an ancestor of origin/main")
+        result = subprocess.run(
+            ["git", "-c", "rerere.enabled=false", "-c", "rerere.autoupdate=false",
+             "rebase", "--no-autostash", "--no-update-refs", "--rebase-merges", "origin/main"],
+            stdout=sys.stderr,
+        )
+        if result.returncode:
+            raise RebaseStopped("rebase stopped; inspect Git output and resolve or abort it manually")
+        head = git("rev-parse", "HEAD")
+        if on_rebased:
+            on_rebased(head)
+        clean_checkout()
+        parent = Path("reports/private/gate")
+        parent.mkdir(parents=True, exist_ok=True)
+        now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        evidence = Path(tempfile.mkdtemp(prefix=f"{head[:12]}-{now}-", dir=parent)).absolute()
+        run = subprocess.run(
+            ["scripts/gate.sh", "--base", base, "--full"],
+            env=os.environ | {"GATE_EVIDENCE": str(evidence.relative_to(Path.cwd()))},
+            stdout=sys.stderr, pass_fds=(fd,),
+        )
+        code = shell_exit_code(run)
+        try:
+            summary = gate_summary(evidence, head, code)
+        except AttributeError as error:
+            raise Refusal("gate evidence has an invalid structure") from error
+        if code == 0 and summary["result"] != "PASS":
+            summary.update(result="FAIL", exitCode=1)
+        return summary
+
+
+def github_repository(remote):
+    match = re.fullmatch(r"(?:https://github\.com/|ssh://git@github\.com/|git@github\.com:)"
+                         r"([\w.-]+/[\w.-]+?)(?:\.git)?/?", remote)
+    require(match, "origin must identify a GitHub repository")
+    return match[1]
+
+
+def api(*args, timeout=None):
+    return json.loads(command("gh", "api", *args, timeout=timeout).stdout)
+
+
+def api_pages(endpoint, *args):
+    # Older gh versions emit consecutive JSON values without a --slurp flag.
+    remaining = command("gh", "api", "--paginate", endpoint, *args).stdout.lstrip()
+    decoder = json.JSONDecoder()
+    require(remaining, f"no response from {endpoint}")
+    while remaining:
+        value, end = decoder.raw_decode(remaining)
+        yield value
+        remaining = remaining[end:].lstrip()
+
+
+def graphql_nodes(repo, pr, field, selection):
+    owner, name = repo.split("/")
+    query = """
+      query($owner:String!, $name:String!, $pr:Int!, $endCursor:String) {
+        repository(owner:$owner, name:$name) {
+          pullRequest(number:$pr) {
+            %s(first:100, after:$endCursor) {
+              nodes { %s } pageInfo { hasNextPage endCursor }
+            }
+          }
+        }
+      }
+    """ % (field, selection)
+    for page in api_pages("graphql", "-f", f"query={query}", "-f", f"owner={owner}",
+                          "-f", f"name={name}", "-F", f"pr={pr}"):
+        yield from page["data"]["repository"]["pullRequest"][field]["nodes"]
+
+
+GATE_CONTEXT = "scopesigma/gate"
+SHA = r"[0-9a-f]{40}"
+REGISTER = "docs/02_DECISION_REGISTER.md"
+HANDOFF = "docs/DEVELOPMENT_HANDOFF.md"
+PROTECTED = ("README.md", "CHANGELOG.md", "docs/releases/", "scripts/release/",
+             "package.json", "pnpm-lock.yaml")
+REVIEW_HEADING = "## Review record"
+REVIEW_APPROVED = "Merge verdict: APPROVED"
+TRUSTED_ASSOCIATIONS = {"OWNER", "MEMBER", "COLLABORATOR"}
+STATUS_SCRIPT = Path(__file__).resolve().parents[2] / "gate-status.sh"
+
+
+class CompleteGateFailure(Refusal):
+    pass
+
+
+COMPLETE_PASS = "full PASS (complete)"
+COMPLETE_FAILURE = "full FAIL (complete)"
+FULL_PASS = r"full PASS(?: \((?:complete|performance lane skipped)\))?"
+CHANGE_PASS = (r"change PASS · [0-9]+ s · [0-9,]+ unit · [0-9,]+ browser · base ([0-9a-f]{12})"
+               r"(?: · downscaled (?:browser|serial|database) [0-9]+→[0-9]+(?:, (?:browser|serial|database) [0-9]+→[0-9]+)*)?"
+               r"(?: · WARN [a-z-]+ \+[0-9]+ %)?")
+GATE_RANK = {"none": 0, "change": 1, "full": 2}
+
+
+def latest_gate(repo, sha):
+    statuses = []
+    for page in api_pages(f"repos/{repo}/commits/{sha}/statuses"):
+        require(isinstance(page, list), f"invalid status lookup response on {sha}")
+        statuses.extend(row for row in page if row["context"] == GATE_CONTEXT)
+    # Creation times have second precision. Status IDs break ties within that second.
+    return max(statuses, key=lambda row: (timestamp(row["created_at"]), row["id"]), default={})
+
+
+def release_tag(head):
+    local = git("tag", "--points-at", head, "--list", "v[0-9]*", "--sort=refname")
+    remote = git("ls-remote", "--tags", "origin", "v[0-9]*")
+    remote_tags = [ref.removesuffix("^{}").removeprefix("refs/tags/")
+                   for sha, ref in (line.split("\t") for line in remote.splitlines()) if sha == head]
+    return next(iter(local.splitlines() + remote_tags), "")
+
+
+def gate_tier(main, paths, tag):
+    # Run the same pure classifier as gate.sh --plan, from the pinned main tree.
+    # That avoids starting Compose, including uncommitted paths, or loading PR code.
+    data = {
+        "paths": paths,
+        "map": json.loads(git("show", f"{main}:config/gate/gate-map.json")),
+        "releaseTag": tag,
+    }
+    with tempfile.TemporaryDirectory(prefix="wave-gate-plan-") as directory:
+        js_path = "src/verification/gate-classification.mjs"
+        if git("ls-tree", "--name-only", main, "--", js_path):
+            classifier = Path(directory) / "gate-classification.mjs"
+            source = git("show", f"{main}:{js_path}")
+        else:
+            classifier = Path(directory) / "gate-tier.mts"
+            source = git("show", f"{main}:src/verification/gate-tier.ts")
+        classifier.write_text(source, encoding="utf-8")
+        return command("node", "--input-type=module", "--eval", """
+            import { readFileSync } from "node:fs";
+            import { pathToFileURL } from "node:url";
+            const { selectGate } = await import(pathToFileURL(process.argv[1]).href);
+            const { paths, map, releaseTag } = JSON.parse(readFileSync(0, "utf8"));
+            console.log(selectGate(paths, map, { releaseTag }).tier);
+        """, classifier, input=json.dumps(data)).stdout.strip()
+
+
+def passed_gate(description):
+    full = re.fullmatch(rf"({FULL_PASS}) · .+", description)
+    if full:
+        return "full", full[1]
+    change = re.fullmatch(CHANGE_PASS, description)
+    if change:
+        return "change", change[1]
+    if re.fullmatch(r"none: records/docs only(?: · .+)?", description):
+        return "none", None
+    return None, None
+
+
+def require_gate_pass(repo, head, required, *, main=None, complete=False):
+    status = latest_gate(repo, head)
+    require(status, f"{GATE_CONTEXT} is not successful on {head} (no {GATE_CONTEXT} status)")
+    description = status.get("description") or ""
+    if complete and status.get("state") == "failure" and re.fullmatch(rf"{re.escape(COMPLETE_FAILURE)} · .+", description):
+        raise CompleteGateFailure(f"{COMPLETE_FAILURE} on {head}")
+    require(status.get("state") == "success", f"{GATE_CONTEXT} is not successful on {head}")
+    carry = re.fullmatch(r"carry-over ([0-9a-f]{12}) · (.+)", description)
+    tier, binding = passed_gate(carry[2] if carry else description)
+    minimum = {"full": "a full PASS", "change": "a change PASS or full PASS", "none": "a recognized pass"}
+    require(GATE_RANK.get(tier, -1) >= GATE_RANK[required],
+            f"{GATE_CONTEXT} requires {minimum[required]} on {head}")
+    if complete:
+        require(binding == COMPLETE_PASS, f"{GATE_CONTEXT} requires a complete full PASS on {head}")
+    if tier == "change":
+        bases = git("rev-parse", f"--disambiguate={binding}").splitlines()
+        require(bases == [main], f"{GATE_CONTEXT} change PASS base {binding} does not match {main}; "
+                "re-run the gate from the current base")
+    if not carry:
+        return {head: status}
+
+    require(tier in ("full", "change"), "D-163 carry-over requires a full or change PASS")
+    candidates = git("rev-parse", f"--disambiguate={carry[1]}").splitlines()
+    require(len(candidates) == 1 and re.fullmatch(SHA, candidates[0]) and candidates[0] != head,
+            "D-163 gated SHA is missing or ambiguous")
+    source = candidates[0]
+    require(ancestor(source, head), f"D-163 gated SHA {source} is not an ancestor of {head}")
+    previous = latest_gate(repo, source)
+    require(previous.get("state") == "success"
+            and passed_gate(previous.get("description") or "") == (tier, binding),
+            f"D-163 source {source} has no matching direct {tier} PASS")
+    result = command(STATUS_SCRIPT, "records-diff", "--from", source, "--to", head, check=False)
+    require(result.returncode == 0, "D-163 carry-over failed the records-only diff")
+    return {source: previous, head: status}
+
+
+def check_gate(repo, main, head, paths, *, force_full=False):
+    tag = "" if force_full else release_tag(head)
+    complete = force_full or bool(tag)
+    required = "full" if complete else gate_tier(main, paths, tag)
+    # A pinned main predating the change tier still requires full on old fast paths.
+    return require_gate_pass(repo, head, "full" if required == "fast" else required, main=main, complete=complete)
+
+
+def full_pass(args):
+    # Read the checkout's configured origin without applying url.*.insteadOf.
+    repo = github_repository(git("config", "--local", "--get", "remote.origin.url"))
+    try:
+        require_gate_pass(repo, args.sha, "full", complete=True)
+    except CompleteGateFailure as error:
+        print(f"wave: {error}", file=sys.stderr)
+        # Exit 3 means a confirmed failure. Stdout identifies the repository for the reporter.
+        print(repo)
+        return 3
+    return 0
+
+
+def path_matches(path, rule):
+    return path.startswith(rule) if rule.endswith("/") else path == rule
+
+
+def changed_paths(*args, stderr=None):
+    return [path for path in git(*args, stderr=stderr).split("\0") if path]
+
+
+def check_protected(repo, pr, paths, tickets):
+    protected = [path for path in paths if any(path_matches(path, rule) for rule in PROTECTED)]
+    if not protected:
+        return
+    allowed = set()
+    branch_ticket = re.match(r"task/(\d+)(?:-|$)", pr["head"]["ref"])
+    for ticket in tickets or ([int(branch_ticket[1])] if branch_ticket else []):
+        require((branch_ticket and int(branch_ticket[1]) == ticket) or
+                re.search(rf"(?<![\w/])#{ticket}\b", pr.get("body") or ""),
+                f"ticket #{ticket} is not named by the PR")
+        issue = api(f"repos/{repo}/issues/{ticket}")
+        if "pull_request" in issue or not any(label["name"] == "ready-for-agent" for label in issue["labels"]):
+            continue
+        comments = (comment for page in api_pages(f"repos/{repo}/issues/{ticket}/comments")
+                    for comment in page if comment["author_association"] in TRUSTED_ASSOCIATIONS)
+        for source in [issue, *comments]:
+            for line in (source.get("body") or "").splitlines():
+                if line.startswith("Protected paths:"):
+                    allowed.update(path.strip().strip("`") for path in line.partition(":")[2].split(","))
+    for path in protected:
+        require(any(path == rule or (rule in PROTECTED and path_matches(path, rule)) for rule in allowed),
+                f"protected path {path} has no explicit ticket permission")
+
+
+NUMBER_PATH = re.compile(r"^docs/adr/(ADR-\d+)(?:[-_.]|$)|^drizzle/(?:meta/)?(\d{4})(?:[-_.]|$)")
+DECISION_ROW = re.compile(r"^\|\s*(D-\d+)\s*\|")
+
+
+def check_numbers(main, head, paths):
+    # D-173 / ADR-093 stop number collisions: an added ADR or migration may not
+    # reuse a number on main. Existing ADRs may be amended; existing migrations
+    # are immutable and may be neither changed nor deleted.
+    fields = changed_paths("diff", "--name-status", "--no-renames", "-z", main, head, "--", "docs/adr", "drizzle")
+    main_paths = set(changed_paths("ls-tree", "-r", "--name-only", "-z", main, "--", "docs/adr", "drizzle"))
+    existing = {match[1] or match[2] for path in main_paths if (match := NUMBER_PATH.match(path))}
+    for status, path in zip(fields[::2], fields[1::2]):
+        match = NUMBER_PATH.match(path)
+        if not match:
+            continue
+        number = match[1] or match[2]
+        if status == "A":
+            require(number not in existing, f"number already used on main: {number} ({path}); renumber required")
+        elif match[2] and path in main_paths:
+            require(False, f"existing migration file changed or deleted: {number} ({path}); migrations are immutable")
+    if REGISTER in paths:
+        def decision_rows(revision):
+            rows = {}
+            for row in git("show", f"{revision}:{REGISTER}").splitlines():
+                if match := DECISION_ROW.match(row):
+                    number = match[1]
+                    require(number not in rows, f"duplicate decision number: {number}")
+                    rows[number] = row
+            return rows
+
+        previous = decision_rows(main)
+        current = decision_rows(head)
+        require(previous.keys() <= current.keys(), "existing decision IDs were removed")
+        for number, row in previous.items():
+            require(current[number] == row, f"number already used on main: {number}; renumber required")
+
+
+def handoff_warning(message):
+    # Advisory output must never fall back to stdout or leave a buffered
+    # write that can fail when Python exits.
+    if sys.stderr is None:
+        return
+    try:
+        fd = sys.stderr.fileno()
+        if select.select([], [fd], [], 0)[1]:
+            os.write(fd, f"WARN: {message}\n".encode("utf-8", errors="replace"))
+    except (OSError, ValueError):
+        pass
+
+
+def next_free_fields(handoff):
+    lines = re.findall(r"^Next free:([^\n]*)", handoff, re.MULTILINE)
+    if len(lines) != 1:
+        return None
+
+    # Parentheses can contain nested historical notes. A top-level semicolon
+    # begins the explanatory note after the three fields.
+    depth = 0
+    fields = []
+    for char in lines[0]:
+        if char == "(":
+            if not depth:
+                fields.append(" ")
+            depth += 1
+        elif char == ")":
+            if not depth:
+                return None
+            depth -= 1
+        elif not depth:
+            if char == ";":
+                break
+            fields.append(char)
+    if depth:
+        return None
+
+    return re.fullmatch(
+        r"\s*migration\s+(?P<migration_tick>`?)(?P<migration>[0-9]{4})(?P=migration_tick)"
+        r"\s*,\s*(?P<decision_tick>`?)(?P<decision>D-[0-9]{3,})(?P=decision_tick)"
+        r"\s*,\s*(?P<adr_tick>`?)(?P<adr>ADR-[0-9]{3,})(?P=adr_tick)\s*",
+        "".join(fields),
+    )
+
+
+def warn_next_free(handoff, head):
+    fields = next_free_fields(handoff)
+    if not fields:
+        handoff_warning("handoff next-free line not parseable")
+        return
+
+    register = git("show", f"{head}:{REGISTER}", stderr=subprocess.DEVNULL)
+    decisions = (DECISION_ROW.match(row) for row in register.splitlines())
+    latest_decision = max((int(match[1][2:]) for match in decisions if match), default=0)
+    paths = changed_paths("ls-tree", "-r", "--name-only", "-z", head, "--", "docs/adr", "drizzle",
+                          stderr=subprocess.DEVNULL)
+    numbers = [(path, match) for path in paths if (match := NUMBER_PATH.match(path))]
+    latest_adr = max((int(match[1][4:]) for path, match in numbers if match[1] and path.endswith(".md")),
+                     default=0)
+    latest_migration = max((int(match[2]) for path, match in numbers if match[2] and path.endswith(".sql")),
+                           default=-1)
+    for kind, recorded, expected in (
+        ("decision", fields["decision"], f"D-{latest_decision + 1:03d}"),
+        ("ADR", fields["adr"], f"ADR-{latest_adr + 1:03d}"),
+        ("migration", fields["migration"], f"{latest_migration + 1:04d}"),
+    ):
+        if recorded != expected:
+            handoff_warning(f"handoff next-free {kind} {recorded} should be {expected}")
+
+
+def warn_handoff_date(handoff, head):
+    header = re.search(r"^# [^\n]*\((\d{4}-\d{2}-\d{2})\)[ \t]*$", handoff, re.MULTILINE)
+    if not header:
+        return
+    try:
+        header_date = date.fromisoformat(header[1])
+    except ValueError as error:
+        raise ValueError(f"invalid handoff header date {header[1]}") from error
+    commit_date = git("show", "-s", "--format=%cs", head, stderr=subprocess.DEVNULL)
+    if header_date < date.fromisoformat(commit_date):
+        handoff_warning(f"handoff header date {header[1]} is older than PR head commit date {commit_date}")
+
+
+HANDOFF_ENTRY = re.compile(r"^(?:#{1,6}\s|[-+*]\s|\d+[.)]\s|\|)")
+HANDOFF_SHA = r"[0-9a-fA-F]{7,40}"
+HANDOFF_CITATION = re.compile(rf"(?:/commit/|(?<![\w/-]))({HANDOFF_SHA})(?![\w/…-])")
+LIVE_REVISION = re.compile(
+    rf"(?<![A-Za-z0-9])live(?: revision)?[*_]{{0,2}}\s*(?::[*_]{{0,2}}|\s)\s*`?{HANDOFF_SHA}(?![\w/…-])",
+    re.IGNORECASE,
+)
+REBASE_MAPPING = re.compile(
+    rf"^\s*(?:[-+*]\s+)?Rebase mapping:\s+`?({HANDOFF_SHA})`?\s*(?:→|->)\s*`?({HANDOFF_SHA})(?![\w/…-])",
+    re.IGNORECASE,
+)
+
+
+def handoff_entries(handoff):
+    # Keep indented continuations with their top-level list item.
+    entry = []
+    for line in handoff.splitlines():
+        starts_paragraph = entry and not entry[-1].strip() and re.match(r"^\S", line)
+        if entry and (HANDOFF_ENTRY.match(line) or starts_paragraph):
+            yield "\n".join(entry).rstrip()
+            entry = []
+        entry.append(line)
+    if entry:
+        yield "\n".join(entry).rstrip()
+
+
+def read_handoff(revision):
+    result = command("git", "show", f"{revision}:{HANDOFF}", check=False, stderr=subprocess.DEVNULL)
+    return result.stdout if result.returncode == 0 else ""
+
+
+def handoff_commit(sha):
+    result = command("git", "rev-parse", "--verify", "--quiet", "--end-of-options", f"{sha}^{{commit}}",
+                     check=False, stderr=subprocess.DEVNULL)
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
+def warn_handoff_shas(handoff, main, head):
+    unchanged = Counter(handoff_entries(read_handoff(main)))
+    candidates = set()
+    for entry in handoff_entries(handoff):
+        if unchanged[entry]:
+            unchanged[entry] -= 1
+            continue
+        mapped = set()
+        cited = set()
+        for line in entry.splitlines():
+            if mapping := REBASE_MAPPING.match(line):
+                mapped.add(mapping[1].lower())
+                candidates.add(mapping[2].lower())
+            else:
+                cited.update(sha.lower() for sha in HANDOFF_CITATION.findall(LIVE_REVISION.sub("", line)))
+        mapped_commits = {commit for sha in mapped if (commit := handoff_commit(sha))}
+        candidates.update(sha for sha in cited - mapped
+                          if not mapped_commits or handoff_commit(sha) not in mapped_commits)
+    for sha in sorted(candidates):
+        result = command("git", "merge-base", "--is-ancestor", sha, head, check=False, stderr=subprocess.DEVNULL)
+        if result.returncode:
+            handoff_warning(f"handoff SHA {sha} is not an ancestor of PR head")
+
+
+def warn_handoff(main, head, paths):
+    try:
+        handoff = read_handoff(head)
+    except (Refusal, OSError, ValueError) as error:
+        handoff_warning(f"handoff staleness check could not finish ({error})")
+        return
+
+    checks = [(warn_next_free, (handoff, head)), (warn_handoff_date, (handoff, head))]
+    if handoff and HANDOFF in paths:
+        checks.append((warn_handoff_shas, (handoff, main, head)))
+    for check, args in checks:
+        try:
+            check(*args)
+        except (Refusal, OSError, ValueError) as error:
+            handoff_warning(f"handoff staleness check could not finish ({error})")
+
+
+def check_review_states(repo, pr):
+    latest = {}
+    for page in api_pages(f"repos/{repo}/pulls/{pr}/reviews"):
+        for review in page:
+            # Comments and pending drafts cannot overturn a submitted decision.
+            state = review["state"]
+            if state in {"COMMENTED", "PENDING"}:
+                continue
+            reviewer = review["user"]["login"]
+            require(state in {"APPROVED", "CHANGES_REQUESTED", "DISMISSED"},
+                    f"unrecognized review state for {reviewer}: {state}")
+            order = (timestamp(review["submitted_at"]), review["id"])
+            if reviewer not in latest or order > latest[reviewer][0]:
+                latest[reviewer] = (order, state)
+    for reviewer, (_, state) in latest.items():
+        require(state == "APPROVED", f"latest review decision from {reviewer}: {state}")
+
+
+def check_review(repo, pr, head):
+    record = None
+    for page in api_pages(f"repos/{repo}/issues/{pr}/comments"):
+        for comment in page:
+            lines = (comment["body"] or "").splitlines()
+            if (comment["author_association"] in TRUSTED_ASSOCIATIONS
+                    and lines and lines[0] == REVIEW_HEADING
+                    and f"Reviewed head: `{head}`" in lines):
+                record = lines
+    require(record and [line for line in record if line.startswith("Merge verdict:")] == [REVIEW_APPROVED],
+            f"approved review record comment missing for {head}")
+    check_review_states(repo, pr)
+    accepted = {match[1] for line in record if (match := re.fullmatch(r"Accepted thread: (\S+) .+", line))}
+    for thread in graphql_nodes(repo, pr, "reviewThreads", "id isResolved"):
+        require(thread["isResolved"] or thread["id"] in accepted,
+                f"unresolved review thread {thread['id']}; resolve it or record acceptance on the PR")
+
+
+def load_pr(repo, number, *, timeout=None):
+    return api(f"repos/{repo}/pulls/{number}", timeout=timeout)
+
+
+def wait_for_merged(repo, number):
+    deadline = time.monotonic() + 30
+    while (remaining := deadline - time.monotonic()) > 0:
+        try:
+            if load_pr(repo, number, timeout=remaining)["merged"] is True:
+                return
+        except subprocess.TimeoutExpired:
+            break
+        time.sleep(min(1, max(0, deadline - time.monotonic())))
+    raise Refusal(f"PR #{number} is not marked merged after push")
+
+
+def remote_branch(branch, head):
+    ref = f"refs/heads/{branch}"
+    result = command("git", "ls-remote", "--exit-code", "--heads", "origin", ref, check=False)
+    if result.returncode == 2:
+        return None
+    require(result.returncode == 0 and result.stdout.strip().split() == [head, ref],
+            f"remote branch {branch} no longer points at {head}")
+    return ref
+
+
+def merge_check(args):
+    require(not args.push or args.sha, "merge-check --push requires --sha with the full reviewed SHA")
+    if args.push:
+        with host_lock("ship"):
+            return check_pr(args)
+    return check_pr(args)
+
+
+def check_pr(args, *, defer_draft=False):
+    if args.push:
+        require(git("branch", "--show-current") == "main", "merge-check --push requires clean main")
+        require(clean_checkout().resolve() == Path(git("rev-parse", "--git-common-dir")).resolve(),
+                "merge-check --push requires the main checkout")
+    repo = github_repository(git("remote", "get-url", "origin"))
+    if args.push:
+        push_urls = git("remote", "get-url", "--push", "--all", "origin").splitlines()
+        require(len(push_urls) == 1 and github_repository(push_urls[0]).lower() == repo.lower(),
+                "origin must push only to the PR repository")
+    fetch_main()
+    pr = load_pr(repo, args.pr)
+    require(pr["state"] == "open" and (not pr["draft"] or defer_draft) and pr["base"]["ref"] == "main",
+            "PR must be open, ready for review and target main")
+    head = pr["head"]["sha"]
+    require(re.fullmatch(SHA, head), "PR head must be a full SHA")
+    require(not args.sha or args.sha == head, f"PR head {head} differs from reviewed {args.sha}")
+    main = git("rev-parse", "--verify", "refs/remotes/origin/main")
+    git("fetch", "origin", f"refs/pull/{args.pr}/head")
+    require(git("rev-parse", "FETCH_HEAD") == head, "PR head changed during fetch")
+    paths = changed_paths("diff", "--name-only", "--no-renames", "-z", main, head)
+    gates = check_gate(repo, main, head, paths, force_full=args.full)
+    require(main != head and ancestor(main, head), "PR is not a fast-forward of origin/main")
+    check_protected(repo, pr, paths, args.ticket)
+    check_numbers(main, head, paths)
+    if defer_draft and pr["draft"]:
+        return None
+    check_review(repo, args.pr, head)
+    warn_handoff(main, head, paths)
+    if not args.push:
+        if not defer_draft:
+            print(f"PASS {head}")
+        return 0
+
+    branch = pr["head"]["ref"]
+    head_repo = pr["head"]["repo"] or {}
+    require(head_repo.get("full_name", "").lower() == repo.lower() and branch.startswith("task/"),
+            "push requires a same-repository task branch")
+    require(remote_branch(branch, head), "PR branch disappeared before merge")
+    require(ancestor("HEAD", main), "local main is ahead of or diverged from origin/main")
+    if git("rev-parse", "HEAD") != main:
+        git("merge", "--ff-only", main)
+    require(git("rev-parse", "HEAD") == main, "local main does not match fetched origin/main")
+    git("merge", "--ff-only", head)
+    require(git("rev-parse", "HEAD") == head, "local main does not match the reviewed head")
+    require(remote_branch(branch, head), "PR branch disappeared before push")
+    require(remote_branch("main", main), "origin/main disappeared before push")
+    check_review_states(repo, args.pr)
+    for sha, gate in gates.items():
+        require(latest_gate(repo, sha) == gate, f"{GATE_CONTEXT} gate status changed before push on {sha}")
+    pinned = load_pr(repo, args.pr)
+    require(pinned["state"] == "open" and not pinned["draft"] and pinned["base"]["ref"] == "main"
+            and pinned["head"]["sha"] == head and pinned["head"]["ref"] == branch
+            and (pinned["head"]["repo"] or {}).get("full_name", "").lower() == repo.lower(),
+            "PR changed before push")
+    git("-c", "push.followTags=false", "push", "origin", f"{head}:refs/heads/main")
+    wait_for_merged(repo, args.pr)
+    fetch_main()
+    require(git("rev-parse", "--verify", "refs/remotes/origin/main") == head,
+            f"origin/main does not match {head} after push")
+    ref = remote_branch(branch, head)
+    if ref:
+        # Guard the deletion against a concurrent update to the task branch.
+        deletion = command("git", "push", f"--force-with-lease={ref}:{head}", "origin", "--delete", ref,
+                           check=False, stderr=subprocess.PIPE, env=os.environ | {"LC_ALL": "C"})
+        # Only the two messages an already-removed branch produces count, and only if a fresh
+        # lookup confirms the branch is gone; a hook rejection or any other failure stays an error.
+        gone_messages = ("remote ref does not exist", "(stale info)")
+        already_gone = (deletion.returncode == 1 and any(m in deletion.stderr for m in gone_messages)
+                        and remote_branch(branch, head) is None)
+        if deletion.returncode and not already_gone:
+            print(deletion.stderr, end="", file=sys.stderr)
+            raise Refusal(f"could not delete remote branch {branch} (exit {deletion.returncode})")
+    print(f"MERGED {head}")
+    return 0
+
+
+def full_sha(value):
+    if not re.fullmatch(SHA, value):
+        raise argparse.ArgumentTypeError("expected a full 40-character SHA")
+    return value
+
+
+def positive_int(value):
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("expected a positive number")
+    return number
+
+
+LABELS = ("FIX", "FOLD", "DEFER", "NOT-RELEVANT")
+
+
+def markdown_cell(value):
+    return str(value).replace("\\", "\\\\").replace("|", "\\|").replace("\r", "").replace("\n", " ")
+
+
+def markdown_table(headers, rows):
+    def line(values):
+        return "| " + " | ".join(map(markdown_cell, values)) + " |"
+
+    return "\n".join([line(headers), line(["---"] * len(headers)), *(line(row) for row in rows)])
+
+
+PRSTATS_SCHEMA = Path(__file__).resolve().parents[3] / "config/prstats.schema.json"
+JSON_TYPES = {"object": (dict,), "array": (list,), "boolean": (bool,), "integer": (int,),
+              "number": (int, float), "string": (str,), "null": (type(None),)}
+
+
+def validate_stats(value, schema, definitions, field="stats"):
+    # Check the JSON Schema keywords used by the stats schema with the Python standard library.
+    if "$ref" in schema:
+        validate_stats(value, definitions[schema["$ref"].removeprefix("#/$defs/")], definitions, field)
+        return
+    types = schema.get("type", list(JSON_TYPES))
+    types = [types] if isinstance(types, str) else types
+    require(any(type(value) in JSON_TYPES[name] for name in types), f"{field}: expected {' or '.join(types)}")
+    if "enum" in schema:
+        require(value in schema["enum"], f"{field}: expected one of {json.dumps(schema['enum'])}")
+    if "const" in schema:
+        require(value == schema["const"], f"{field}: expected {schema['const']}")
+    if isinstance(value, dict):
+        properties = schema.get("properties", {})
+        for name in schema.get("required", ()):
+            require(name in value, f"{field}.{name}: required (use null for unknown facts)")
+        for name, item in value.items():
+            rule = properties.get(name, schema["additionalProperties"])
+            require(rule is not False, f"{field}: unexpected property")
+            validate_stats(item, rule, definitions, f"{field}.{name}")
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            validate_stats(item, schema["items"], definitions, f"{field}[{index}]")
+    elif isinstance(value, str):
+        require(len(value) >= schema.get("minLength", 0), f"{field}: expected nonempty text")
+        if "pattern" in schema:
+            require(re.fullmatch(schema["pattern"], value), f"{field}: invalid format")
+        if schema.get("format") == "date-time":
+            try:
+                datetime.strptime(value[:19], "%Y-%m-%dT%H:%M:%S")
+            except ValueError as error:
+                raise Refusal(f"{field}: invalid UTC timestamp") from error
+    elif type(value) in (int, float):
+        require(type(value) is int or math.isfinite(value), f"{field}: expected a finite number")
+        if "minimum" in schema:
+            require(value >= schema["minimum"], f"{field}: expected at least {schema['minimum']}")
+
+
+def latest_prstats(directory, pr):
+    latest = None
+    for path in directory.glob("????-??.jsonl"):
+        if not re.fullmatch(r"[0-9]{4}-(?:0[1-9]|1[0-2])\.jsonl", path.name):
+            continue
+        require(not path.is_symlink() and path.is_file(), f"{path.name}: expected a regular stats file")
+        with path.open(encoding="utf-8") as stream:
+            for number, line in enumerate(stream, start=1):
+                location = f"{path.name}:{number}"
+                require(line.endswith("\n"), f"{location}: incomplete stats line")
+                try:
+                    existing = json.loads(line)
+                except ValueError as error:
+                    raise Refusal(f"{location}: invalid stats JSON") from error
+                require(isinstance(existing, dict) and all(
+                    type(existing.get(key)) is int and existing[key] > 0 for key in ("pr", "rev")
+                ), f"{location}: invalid PR number or revision")
+                if existing["pr"] == pr and (latest is None or existing["rev"] > latest["rev"]):
+                    latest = existing
+    return latest
+
+
+def append_prstats(data, correct):
+    require(isinstance(data, dict), "stats input must be a JSON object")
+    require("rev" not in data, "stats rev is assigned by wave")
+    row = {"schema": 1, **data, "rev": 1}
+    schema = read_json(PRSTATS_SCHEMA)
+    validate_stats(row, schema, schema["$defs"])
+    month = row["t"]["merged_or_closed"][:7]
+    relative = Path("logs/prstats") / f"{month}.jsonl"
+    root = Path(git("rev-parse", "--show-toplevel"))
+    require(not (root / "logs").is_symlink(), "logs must be a local directory")
+    target = root / relative
+    if correct:
+        require(target.parent.exists(), "no existing statistics to correct")
+    else:
+        target.parent.mkdir(parents=True, exist_ok=True)
+    # Serialize lookup and append across all months in this checkout.
+    lock = os.open(target.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        flock(lock, LOCK_EX)
+        latest = latest_prstats(target.parent, row["pr"])
+        if latest is None:
+            require(not correct, "no existing statistics to correct")
+        else:
+            if latest == row | {"rev": latest["rev"]}:
+                print(relative.as_posix())
+                return 0
+            require(correct, "statistics already exist for this PR. Use --correct to append a revision")
+            row["rev"] = latest["rev"] + 1
+        payload = (json.dumps(row) + "\n").encode("utf-8")
+        with target.open("ab", buffering=0) as stream:
+            end = stream.tell()
+            if stream.write(payload) != len(payload):
+                stream.truncate(end)
+                raise Refusal("incomplete stats write")
+    finally:
+        os.close(lock)
+    print(relative.as_posix())
+    return 0
+
+
+def records(args):
+    data = read_json(args.input)
+    if args.format == "prstats":
+        return append_prstats(data, args.correct)
+    require(not args.correct, "--correct requires --format prstats")
+    ticket = data["ticket"]
+    require(type(ticket) is int and ticket > 0, "ticket must be a positive integer")
+    date = datetime.strptime(data["date"], "%Y-%m-%d").date()
+    title = markdown_cell(data["title"])
+    base = data["base"]
+    heads = data["heads"]
+    reviewed = heads["reviewed"]
+    require(all(re.fullmatch(SHA, sha) for sha in [base, *heads.values()]), "base and heads must be full SHAs")
+    reviewer_rows = [[reviewer[key] for key in ("name", "role", "model", "effort")]
+                     for reviewer in data["reviewers"]]
+    require(reviewer_rows, "record requires at least one reviewer")
+    reviewers = markdown_table(("Reviewer", "Role", "Model", "Effort"), reviewer_rows)
+    finding_rows = []
+    for finding in data["findings"]:
+        require(finding["label"] in LABELS, f"unknown finding label: {finding['label']}")
+        require(any(finding["reviewer"] == row[0] for row in reviewer_rows),
+                f"finding {finding['id']} names an unknown reviewer")
+        finding_rows.append([finding[key] for key in ("id", "reviewer", "label", "reason")])
+    findings = markdown_table(("Finding", "Reviewer", "Label", "Reason"), finding_rows)
+    gate_rows = [[gate[key] for key in ("head", "tier", "result", "evidenceDir")] for gate in data["gates"]]
+    require(all(re.fullmatch(SHA, row[0]) for row in gate_rows), "gate heads must be full SHAs")
+    gates = markdown_table(("Gated head", "Tier", "Result", "Evidence"), gate_rows)
+    identity = (f"Ticket #{ticket} · branch `{markdown_cell(data['branch'])}` · base `{base}`")
+    head_lines = "\n".join(f"- {markdown_cell(role)}: `{sha}`" for role, sha in heads.items())
+    delivery = "\n\n".join((f"## {date} · #{ticket} {title}", identity, head_lines, reviewers, findings, gates))
+    verdict = REVIEW_APPROVED if data.get("mergeApproved") is True else "Merge verdict: PENDING"
+    review = "\n\n".join((REVIEW_HEADING, identity, f"Reviewed head: `{reviewed}`",
+                          verdict, head_lines, reviewers, findings, gates))
+    outputs = {"delivery": delivery, "review": review, "both": f"{delivery}\n\n{review}"}
+    print(outputs[args.format])
+    return 0
+
+
+def triage_table(args):
+    by_file = defaultdict(list)
+    for finding in read_json(args.input):
+        match = re.fullmatch(r"(.+):([1-9]\d*)(?:-([1-9]\d*))?", finding["file:line"])
+        require(match, f"invalid finding location: {finding['file:line']}")
+        path, first, last = match.groups()
+        start, end = int(first), int(last or first)
+        require(start <= end, "finding line range must be ascending")
+        by_file[path].append((start, end, finding))
+
+    def row(path, start, end, findings):
+        line = str(start) if start == end else f"{start}-{end}"
+        columns = [", ".join(dict.fromkeys(item[key] for item in findings))
+                   for key in ("id", "severity", "reviewer")]
+        summary = " / ".join(dict.fromkeys(item["summary"] for item in findings))
+        dispositions = " / ".join(f"{finding_id}: ___" for finding_id in dict.fromkeys(
+            item["id"] for item in findings
+        ))
+        return [f"{path}:{line}", *columns, summary, dispositions, dispositions]
+
+    rows = []
+    for path, entries in sorted(by_file.items()):
+        findings = []
+        start = end = 0
+        for first, last, finding in sorted(entries, key=lambda entry: entry[:2]):
+            if first > end:
+                if findings:
+                    rows.append(row(path, start, end, findings))
+                start, end, findings = first, last, []
+            end = max(end, last)
+            findings.append(finding)
+        rows.append(row(path, start, end, findings))
+    print(markdown_table(("File:line", "IDs", "Severity", "Reviewers", "Summary", "Label", "Reason"), rows))
+    return 0
+
+
+def batch_name(value):
+    require(isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", value),
+            "batch name must contain 1–64 letters, digits, underscores or hyphens")
+    return value
+
+
+def batch_path(args, batch=None):
+    explicit = args.state_file or os.environ.get("WAVE_STATE_FILE")
+    if explicit:
+        return Path(explicit).expanduser().resolve()
+    name = batch or args.batch or os.environ.get("WAVE_BATCH")
+    require(name, "select a batch with --batch, WAVE_BATCH, --state-file or WAVE_STATE_FILE")
+    return Path.home() / "scopesigma-batch" / batch_name(name) / "state.json"
+
+
+def json_object(source, description):
+    try:
+        value = json.loads(source)
+    except (ValueError, RecursionError):
+        raise Refusal(f"{description} must be a JSON object") from None
+    require(isinstance(value, dict), f"{description} must be a JSON object")
+    return value
+
+
+@contextmanager
+def batch_lock(path):
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with os.fdopen(os.open(str(path) + ".lock", os.O_CREAT | os.O_WRONLY, 0o600), "w") as lock:
+        flock(lock, LOCK_EX)
+        yield
+
+
+def save_batch(path, state):
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as output:
+            temporary = Path(output.name)
+            json.dump(state, output, indent=2, ensure_ascii=False)
+            output.write("\n")
+            output.flush()
+            os.fsync(output.fileno())
+        os.replace(temporary, path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def batch_init(args):
+    plan = json_object(args.plan.read_bytes(), "batch plan") if args.plan else {}
+    batch = batch_name(args.batch or os.environ.get("WAVE_BATCH") or plan.get("batch") or
+                       datetime.now(timezone.utc).date().isoformat())
+    base = args.base or plan.get("base") or git("rev-parse", "origin/main", stderr=subprocess.DEVNULL)
+    require(isinstance(base, str) and re.fullmatch(SHA, base), "batch base must be a full SHA")
+    state = {
+        "policy": "docs/agents/operating-policy.md#batch-runs-d-194",
+        "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "reserved": {}, "hosts": {}, "threads": {}, "order": [], "deploys": [], "owner": [],
+        "children": {}, "findings": {}, "triage": {}, "approvals": {}, "next": None,
+        "log": [], "github_errors": [],
+        **plan, "batch": batch, "base": base,
+    }
+    path = batch_path(args, batch)
+    with batch_lock(path):
+        require(not path.exists(), "batch state already exists")
+        save_batch(path, state)
+    return 0
+
+
+def batch_show(args):
+    source = batch_path(args).read_bytes()
+    json_object(source, "batch state")
+    sys.stdout.buffer.write(source)
+    return 0
+
+
+def batch_rows(state, key):
+    rows = state.get(key, [])
+    require(isinstance(rows, list) and all(isinstance(row, dict) for row in rows),
+            f"batch {key} must be a list of objects")
+    return rows
+
+
+def batch_number(value):
+    return type(value) is int and 0 < value <= 2147483647
+
+
+def batch_sha(value):
+    return isinstance(value, str) and re.fullmatch(SHA, value) is not None
+
+
+def utc_datetime(value):
+    if isinstance(value, str) and len(value) <= 40:
+        try:
+            moment = timestamp(value)
+            if moment.tzinfo is not None:
+                return moment.astimezone(timezone.utc)
+        except (ValueError, OverflowError):
+            pass
+    return None
+
+
+def utc_text(moment):
+    return moment.isoformat().replace("+00:00", "Z")
+
+
+GATE_EVENTS = ("gate-pass", "gate-fail")
+GATE_STAGES = ("draft-pr", "gate", "gate-failed")
+CHILD_EVENTS = ("child-completed", "child-failed", "stall")
+MILESTONES = ("merged", "deployed", "blocked", "needs-owner")
+BATCH_STATUS = {
+    "todo": "To do", "working": "Working", "draft-pr": "Draft PR", "review": "Review",
+    "gate": "Gate", "ready": "Ready", "merged": "Merged", "deployed": "Deployed",
+    "blocked": "Blocked", "needs-owner": "Needs owner", "child-failed": "Child failed",
+    "gate-failed": "Gate failed", "stalled": "Stalled",
+}
+BATCH_ACTION = {
+    "queue-gate": "Queue gate at this bundle's turn",
+    "queue-review": "Request review of the gated head",
+    "confirm-pr": "Confirm draft PR and exact head",
+    "review-verdict": "Confirm review findings and verdict",
+    "merge-check": "Resolve the merge-check refusal",
+    "ready": "Merge the approved PR",
+    "child-failed": "Decide whether to retry the child",
+    "gate-failed": "Decide whether to retry the gate or fix the failure",
+    "gate-unpublished": "Verify publication of the gate status",
+    "stalled": "Inspect the stalled work",
+    "blocked": "Decide how to unblock work",
+    "needs-owner": "Get an owner decision",
+}
+
+
+def batch_status(row):
+    value = row.get("status")
+    if isinstance(value, str):
+        first_word = value.split(maxsplit=1)
+        if first_word:
+            return first_word[0].lower().replace("_", "-")
+    return ""
+
+
+def batch_event(source):
+    raw = json_object(sys.stdin.buffer.read() if source == "-" else Path(source).read_bytes(), "event")
+    kind = raw.get("type")
+    if kind is None and raw.get("result") in ("PASS", "FAIL", "REFUSED", "RUNNER_ERROR"):
+        kind = "gate-pass" if raw["result"] == "PASS" else "gate-fail"
+    require(kind in CHILD_EVENTS + GATE_EVENTS + MILESTONES, "unsupported batch event type")
+    event = {"type": kind}
+    for field in ("event_id", "bundle", "child"):
+        if field in raw:
+            value = raw[field]
+            require(isinstance(value, str) and 0 < len(value) <= 128, f"invalid event {field}")
+            event[field] = value
+    for field in ("ticket", "pr", "window"):
+        if field in raw:
+            require(batch_number(raw[field]), f"invalid event {field}")
+            event[field] = raw[field]
+    for field in ("head", "gatedHead"):
+        if raw.get(field) is not None:
+            require(batch_sha(raw[field]), f"invalid event {field}")
+            event[field] = raw[field]
+    if kind in GATE_EVENTS:
+        refused = kind == "gate-fail" and raw.get("result") == "REFUSED"
+        require("head" in event or (refused and ("bundle" in event or "ticket" in event)),
+                "gate events need a full head SHA or a bundle or ticket for a preflight refusal")
+        if refused:
+            event["result"] = "REFUSED"
+        if raw.get("tier") in ("none", "fast", "change", "full"):
+            event["tier"] = raw["tier"]
+        if "lanes" in raw:
+            schema = read_json(PRSTATS_SCHEMA)
+            lane_schema = schema["properties"]["gates"]["items"]["properties"]["lanes"]
+            validate_stats(raw["lanes"], lane_schema, schema["$defs"], "event.lanes")
+            event["lanes"] = raw["lanes"]
+        if type(raw.get("statusPosted")) is bool:
+            event["statusPosted"] = raw["statusPosted"]
+        duration = raw.get("verifySeconds")
+        if type(duration) in (int, float) and 0 <= duration < 1e9:
+            event["verifySeconds"] = duration
+        evidence = raw.get("evidenceDir")
+        if isinstance(evidence, str) and 0 < len(evidence) <= 4096:
+            event["evidenceDir"] = evidence
+    if "role" in raw and kind in CHILD_EVENTS:
+        require(raw["role"] in ("worker", "reviewer"), "invalid child role")
+        event["role"] = raw["role"]
+    if "at" in raw:
+        moment = utc_datetime(raw["at"])
+        require(moment is not None, "event at must be an ISO 8601 timestamp with a timezone")
+        event["at"] = utc_text(moment)
+    if kind in ("blocked", "needs-owner", "gate-fail"):
+        require("event_id" in event or "at" in event, f"{kind} needs an event_id or at timestamp")
+    return event
+
+
+def batch_tickets(row):
+    tickets = row.get("tickets", [])
+    return [number for number in tickets if batch_number(number)] if isinstance(tickets, list) else []
+
+
+def batch_gate(row):
+    gate = row.get("gate_result")
+    if isinstance(gate, dict):
+        gate = gate.get("result") if gate.get("head", row.get("head")) == row.get("head") else None
+    if isinstance(gate, str):
+        result = re.match(r"(?:(?:full|fast|none)\s+)?(PASS|FAIL|REFUSED|RUNNER_ERROR)\b", gate, re.IGNORECASE)
+        if result:
+            return result[1].upper()
+    return "—"
+
+
+def ticket_refs(tickets):
+    refs = ", ".join(f"#{number}" for number in tickets[:8])
+    return f"{refs} (+{len(tickets) - 8})" if len(tickets) > 8 else refs
+
+
+def batch_handoff(args):
+    state = json_object(batch_path(args).read_bytes(), "batch state")
+    stored_name = state.get("batch")
+    batch = ""
+    if isinstance(stored_name, str):
+        batch = " ".join(re.sub(r"[^\w .-]+", " ", stored_name[:128]).split()).strip(" .")
+    rows = []
+    for row in batch_rows(state, "order"):
+        pr, head, action = (row.get(key) for key in ("pr", "head", "next_action"))
+        rows.append((ticket_refs(batch_tickets(row)) or "—", BATCH_STATUS.get(batch_status(row), "Unknown"),
+                     f"#{pr}" if batch_number(pr) else "—", head[:12] if batch_sha(head) else "—",
+                     batch_gate(row), action if action in BATCH_ACTION.values() else "—"))
+    print(f"## Current batch\n\nBatch `{batch or 'Unnamed batch'}`\n")
+    print(markdown_table(("Tickets", "Status", "PR", "Head", "Gate", "Next action"), rows))
+    return 0
+
+
+def event_bundle(state, event):
+    explicit = "bundle" in event or "ticket" in event
+    require(explicit or event["type"] in GATE_EVENTS, "event needs a bundle or ticket")
+    matches = [row for row in batch_rows(state, "order")
+               if ((explicit and ("bundle" not in event or row.get("id") == event["bundle"])
+                    and ("ticket" not in event or event["ticket"] in batch_tickets(row)))
+                   or (not explicit and row.get("head") == event["head"]))]
+    require(len(matches) == 1, "event must match exactly one planned bundle")
+    return matches[0]
+
+
+def record_child(state, row, event, at, status):
+    child = event.get("child")
+    if child is None:
+        require(status == "stalled", "child events need a child ID")
+        return
+    children = state.setdefault("children", {})
+    require(isinstance(children, dict), "batch children must be an object")
+    record = children.setdefault(child, {})
+    require(isinstance(record, dict), "batch child must be an object")
+    record.update(status=status, at=at, bundle=row.get("id"))
+    if "role" in event:
+        record["role"] = event["role"]
+    record.update(pr=event.get("pr", row.get("pr")), head=event.get("head", row.get("head")))
+
+
+def batch_action(row, status, action=None):
+    row.update(status=status, next_action=BATCH_ACTION.get(action))
+    return row["next_action"] if action not in ("queue-gate", "queue-review") else None
+
+
+def advance_bundle_clock(row, at):
+    if batch_status(row) in ("", "todo") and not row.get("started_at"):
+        row["started_at"] = at
+    occurred = timestamp(at)
+    row["updated_at"] = utc_text(max(occurred, utc_datetime(row.get("updated_at")) or occurred))
+
+
+def result_order(receipt):
+    failure = receipt["type"] in ("gate-fail", "child-failed")
+    return timestamp(receipt["at"]), failure, receipt["event"]
+
+
+def draft_result(row, role):
+    receipt = row.get("results", {}).get(role, {}).get(row.get("head") or "")
+    if receipt is not None and receipt.get("pr") in (None, row.get("pr")):
+        return receipt
+    return None
+
+
+def resume_bundle(row, stage):
+    if batch_status(row) == "stalled":
+        row.update(status=stage, next_action=row.get("stalled_action"))
+    row.pop("stalled_from", None)
+    row.pop("stalled_action", None)
+
+
+def stalled_draft_children(state, row):
+    children = state.get("children")
+    if batch_status(row) != "stalled" or not isinstance(children, dict):
+        return set()
+    return {child for child, record in children.items()
+            if isinstance(record, dict) and record.get("status") == "stalled" and record.get("bundle") == row.get("id")
+            and all(record.get(field) == row.get(field) for field in ("pr", "head"))}
+
+
+def resume_after_result(state, row, stage):
+    if stalled_draft_children(state, row):
+        return False
+    resume_bundle(row, stage)
+    return True
+
+
+def project_draft(row):
+    stage = batch_status(row)
+    worker = draft_result(row, "worker")
+    if worker and worker["type"] == "child-failed":
+        advance_bundle_clock(row, worker["at"])
+        return batch_action(row, "child-failed", "child-failed")
+    gate = draft_result(row, "gate")
+    if gate:
+        advance_bundle_clock(row, gate["at"])
+        row["gate_result"] = {field: gate[field] for field in
+                              ("head", "result", "gatedHead", "tier", "statusPosted", "verifySeconds", "evidenceDir", "lanes")
+                              if field in gate}
+        if gate["type"] == "gate-fail":
+            return batch_action(row, "gate-failed", "gate-failed")
+        if gate.get("statusPosted") is False:
+            return batch_action(row, "gate", "gate-unpublished")
+        if not batch_number(row.get("pr")):
+            return batch_action(row, "gate", "confirm-pr")
+    elif stage not in ("review", "ready"):
+        return None
+    if stage == "ready":
+        return None
+    review = draft_result(row, "review")
+    if review:
+        advance_bundle_clock(row, review["at"])
+        if review["type"] == "child-failed":
+            return batch_action(row, "review", "child-failed")
+        return batch_action(row, "review", "review-verdict")
+    return batch_action(row, "review", "queue-review")
+
+
+def apply_batch_result(state, row, event, at, key, stage):
+    kind = event["type"]
+    role = "gate" if kind in GATE_EVENTS else "review" if event.get("role") == "reviewer" else "worker"
+    worker_done = role == "worker" and kind == "child-completed"
+    pr, head = row.get("pr"), row.get("head")
+    event_head = event.get("head", head)
+    event_pr = event.get("pr", pr if event_head == head or worker_done else None)
+    if worker_done and event_pr != pr and "head" not in event:
+        event_head = None
+    changed = (event_pr, event_head) != (pr, head)
+    if not worker_done and event_head == head and pr and event_pr not in (None, pr):
+        return f"Review ignored {kind} event with a superseded PR", False, True
+    if role == "worker" and kind == "child-failed" and stage == "ready":
+        return "Review ignored child-failed event received after the bundle is ready", False, True
+    if role != "gate":
+        require("child" in event, "child events need a child ID")
+
+    child_status = "completed" if kind in ("child-completed", "gate-pass") else "failed"
+    resolves_stall = not changed and event.get("child") in stalled_draft_children(state, row)
+    by_head = row.setdefault("results", {}).setdefault(role, {})
+    receipt = event | {"event": key, "at": at}
+    if role == "gate":
+        receipt.setdefault("result", "PASS" if kind == "gate-pass" else "FAIL")
+    else:
+        receipt["result"] = child_status
+    if event_head:
+        receipt["head"] = event_head
+    if event_pr:
+        receipt["pr"] = event_pr
+    previous = by_head.get(event_head or "")
+    newest = previous is None or result_order(receipt) > result_order(previous)
+    # A completion can identify a draft without superseding a later worker failure for that draft.
+    pending_failure = (not newest and worker_done and changed and previous["type"] == "child-failed"
+                       and previous.get("pr") in (None, event_pr))
+    if newest:
+        by_head[event_head or ""] = receipt
+    elif not pending_failure:
+        if resolves_stall:
+            record_child(state, row, receipt, at, child_status)
+            if not resume_after_result(state, row, stage):
+                return BATCH_ACTION["stalled"], False, False
+            return project_draft(row), False, False
+        return f"Review ignored {kind} event older than the recorded {role} result", False, True
+
+    if role == "review" or (role == "gate" and resolves_stall):
+        record_child(state, row, receipt, at, child_status)
+    if not worker_done and event_head != head:
+        return f"Recorded {kind} pending its matching head", False, False
+    if role == "gate" and stage not in GATE_STAGES + ("review", "ready"):
+        return f"Recorded {kind} pending the matching draft's gate stage", False, False
+    if role == "review" and stage != "review":
+        return f"Recorded {kind} pending the matching review stage", False, False
+
+    if worker_done:
+        revision = row.get("revision_event")
+        if changed and revision and (timestamp(at), key) < (timestamp(revision["at"]), revision["event"]):
+            return "Recorded worker result for an earlier draft", False, False
+        was_stalled = batch_status(row) == "stalled"
+        record_child(state, row, receipt, at, "completed")
+        if changed:
+            resume_bundle(row, stage)
+        elif not resume_after_result(state, row, stage):
+            return BATCH_ACTION["stalled"], False, False
+        if not changed and stage in GATE_STAGES + ("review", "ready"):
+            if was_stalled and (draft_result(row, "gate") or draft_result(row, "review")):
+                return project_draft(row), False, False
+            return "Recorded current-draft worker completion", False, False
+        advance_bundle_clock(row, at)
+        row.update(pr=event_pr, head=event_head)
+        if changed or not revision:
+            row["revision_event"] = {"at": at, "event": key}
+        if changed:
+            row["gate_result"] = None
+        if pending_failure:
+            record_child(state, row, previous, previous["at"], "failed")
+            return project_draft(row), False, False
+        if not (batch_number(event_pr) and batch_sha(event_head)):
+            return batch_action(row, "working", "confirm-pr"), False, False
+        batch_action(row, "draft-pr", "queue-gate")
+    elif role == "worker":
+        record_child(state, row, receipt, at, "failed")
+        if not resume_after_result(state, row, stage):
+            return BATCH_ACTION["stalled"], False, False
+        advance_bundle_clock(row, at)
+        return batch_action(row, "child-failed", "child-failed"), False, False
+    elif not resume_after_result(state, row, stage):
+        return BATCH_ACTION["stalled"], False, False
+    return project_draft(row), False, False
+
+
+def apply_bundle_event(state, row, event, at, key):
+    kind = event["type"]
+    previous = batch_status(row)
+    stage = row.get("stalled_from") if previous == "stalled" else previous
+    if previous == "deployed" or (previous == "merged" and kind != "deployed"):
+        return f"Review ignored {kind} event after bundle completion", False, True
+    if kind in GATE_EVENTS + ("child-completed", "child-failed"):
+        return apply_batch_result(state, row, event, at, key, stage)
+    updated = utc_datetime(row.get("updated_at"))
+    if kind != "ready" and updated is not None and timestamp(at) < updated:
+        return f"Review ignored {kind} event older than the latest bundle update", False, True
+    if kind == "merged" and previous != "ready":
+        return "Review ignored merged event received before the bundle is ready", False, True
+    if kind == "deployed":
+        require(previous == "merged", "bundle must be merged before deployment")
+    if kind == "stall":
+        if any(field in event and row.get(field) != event[field] for field in ("pr", "head")):
+            return "Review ignored stall event for a superseded draft", False, True
+        if event.get("role") == "reviewer" and stage != "review":
+            return "Review ignored stall event outside the review stage", False, True
+        if previous == "ready":
+            return "Review ignored stall event received after the bundle is ready", False, True
+        children = state.get("children")
+        child = children.get(event.get("child")) if isinstance(children, dict) else None
+        if (isinstance(child, dict) and child.get("role") == "reviewer" and child.get("bundle") == row.get("id")
+                and child.get("status") in ("completed", "failed")
+                and all(child.get(field) == row.get(field) for field in ("pr", "head"))):
+            return "Review ignored stall event received after the reviewer finished", False, True
+        advance_bundle_clock(row, at)
+        if previous != "stalled":
+            row.update(stalled_from=previous, stalled_action=row.get("next_action"))
+        record_child(state, row, event, at, "stalled")
+        return batch_action(row, "stalled", "stalled"), False, False
+    advance_bundle_clock(row, at)
+    resume_bundle(row, stage)
+    if kind in ("merged", "deployed"):
+        row.setdefault("finished_at", at)
+    return batch_action(row, kind, kind), kind in MILESTONES and kind != previous, False
+
+
+def milestone_decision(rows, event):
+    if event["type"] in MILESTONES:
+        for field in ("pr", "head"):
+            if field in event and (not rows or any(row.get(field) != event[field] for row in rows)):
+                return "Confirm the milestone against the tracked PR and head"
+    return None
+
+
+def apply_batch_event(state, event, at, key):
+    if event["type"] == "deployed" and "window" in event:
+        require("bundle" not in event and "ticket" not in event,
+                "a deploy event can select a window or a bundle (by ID or ticket)")
+        matches = [row for row in batch_rows(state, "deploys") if row.get("window") == event["window"]]
+        require(len(matches) == 1, "event must match exactly one planned deploy window")
+        window = matches[0]
+        planned = window.get("bundles", [])
+        require(isinstance(planned, list), "deploy window bundles must be a list")
+        rows = [row for row in batch_rows(state, "order") if row.get("id") in planned]
+        require(all(any(row.get("id") == bundle for row in rows) for bundle in planned),
+                "deploy window references an unknown bundle")
+        decision = milestone_decision(rows, event)
+        if decision or batch_status(window) == "deployed":
+            return rows, decision or "Review ignored an already deployed window", False, True
+        require(all(batch_status(row) in ("merged", "deployed") for row in rows),
+                "deploy window includes a bundle that has not merged")
+        if any(timestamp(at) < updated for row in rows
+               if (updated := utc_datetime(row.get("updated_at"))) is not None):
+            return rows, "Review ignored deployed event older than a bundle update", False, True
+        for row in rows:
+            apply_bundle_event(state, row, event, at, key)
+        window.update(status="deployed", at=at)
+        return rows, None, True, False
+    row = event_bundle(state, event)
+    decision = milestone_decision([row], event)
+    if decision:
+        return [row], decision, False, True
+    decision, milestone, ignored = apply_bundle_event(state, row, event, at, key)
+    return [row], decision, milestone, ignored
+
+
+def batch_ingest(args):
+    return record_batch_event(batch_path(args), batch_event(args.input))
+
+
+def batch_ready(args):
+    require(batch_sha(args.head), "head must be a full 40-character SHA")
+    return record_batch_event(batch_path(args), {"type": "ready", "bundle": args.bundle, "head": args.head})
+
+
+def train_attempt_matches_head(record, pr, head):
+    if not isinstance(record, dict) or (pr is not None and record.get("pr") not in (None, pr)):
+        return False
+    heads = {
+        record.get("originalHead"),
+        record.get("publishedHead"),
+        record.get("rebasedHead"),
+        record["gate"].get("head") if isinstance(record.get("gate"), dict) else None,
+        record["wake"].get("head") if isinstance(record.get("wake"), dict) else None,
+    }
+    return head in heads
+
+
+def ready_replay(state, event, log, *, train_outcome=None):
+    row = event_bundle(state, event)
+    stage = batch_status(row)
+    require(stage in ("review", "ready"), "bundle must be in review")
+    require(row.get("head") == event["head"], "head does not match the tracked bundle head")
+    gate = draft_result(row, "gate") or row.get("gate_result")
+    require(isinstance(gate, dict) and gate.get("head") == event["head"] and gate.get("result") == "PASS",
+            "no passing gate result for the tracked head")
+    if train_outcome is None and isinstance(row.get("train"), dict):
+        latest_for_head = next(
+            (record for record in reversed(row["train"].values())
+             if train_attempt_matches_head(record, row.get("pr"), event["head"])),
+            None,
+        )
+        require(latest_for_head is None or latest_for_head.get("outcome") == "merge-queued",
+                "latest train attempt for the tracked head did not end in merge-queued")
+    if stage == "review":
+        return None
+    entry = next((item for item in reversed(log) if isinstance(item, dict)
+                  and all(item.get(field) == event[field] for field in ("type", "bundle", "head"))), None)
+    require(entry is not None, "bundle must be in review")
+    return entry
+
+
+def record_batch_event(path, event, *, quiet=False, expected_draft=None, train_outcome=None):
+    kind = event["type"]
+    at = event.get("at") or utc_text(datetime.now(timezone.utc))
+    decision = None
+    with batch_lock(path):
+        state = json_object(path.read_bytes(), "batch state")
+        log = state.setdefault("log", [])
+        require(isinstance(log, list), "batch log must be a list")
+        if kind == "ready":
+            entry = ready_replay(state, event, log, train_outcome=train_outcome)
+            # A later gate run can return the same head to review.
+            identity = [event, len(log)]
+        else:
+            identity = {"event_id": event["event_id"]} if "event_id" in event else event
+        key = sha256(json.dumps(identity, sort_keys=True).encode("utf-8")).hexdigest()
+        if kind != "ready":
+            entry = next((item for item in log if isinstance(item, dict) and item.get("event") == key), None)
+        if entry is None:
+            if expected_draft:
+                row = event_bundle(state, event)
+                check_train_draft(row, expected_draft)
+                if kind == "gate-pass" and row["head"] != event["head"]:
+                    row.update(head=event["head"], gate_result=None,
+                               revision_event={"at": at, "event": key})
+                    batch_action(row, "gate")
+            rows, decision, milestone, ignored = apply_batch_event(state, event, at, key)
+            tickets = list(dict.fromkeys(ticket for row in rows for ticket in batch_tickets(row)))
+            scope = ticket_refs(tickets) or (f"deploy window {event['window']}" if "window" in event
+                                             else "this bundle")
+            decision = f"{decision or 'Recorded ' + event['type']} for {scope}."
+            if not ignored:
+                state["next"] = next((item["next_action"] for item in state["order"]
+                                      if item.get("next_action")), None)
+                board_time = utc_datetime(state.get("updated_at"))
+                state["updated_at"] = utc_text(max(timestamp(at), board_time or timestamp(at)))
+            entry = {"event": key, "type": event["type"], "at": at, "tickets": tickets,
+                     "decision": decision, "milestone": milestone, "ignored": ignored}
+            if "window" in event:
+                entry["window"] = event["window"]
+            if kind == "ready":
+                entry["bundle"] = event["bundle"]
+            entry.update({field: event[field] for field in ("pr", "head") if field in event})
+            log.append(entry)
+            if train_outcome is not None and not ignored:
+                attempt_id, outcome = train_outcome
+                row = event_bundle(state, event)
+                row.setdefault("train", {}).setdefault(attempt_id, {})["outcome"] = outcome
+            save_batch(path, state)
+        elif kind == "ready" or entry.get("ignored"):
+            decision = entry.get("decision") or "Review ignored event before retrying"
+            if train_outcome is not None and not entry.get("ignored"):
+                attempt_id, outcome = train_outcome
+                row = event_bundle(state, event)
+                if expected_draft:
+                    check_train_draft(row, expected_draft)
+                row.setdefault("train", {}).setdefault(attempt_id, {})["outcome"] = outcome
+                save_batch(path, state)
+        if not entry.get("ignored") and sync_batch_github(path, state, entry["event"], at):
+            save_batch(path, state)
+    if not quiet:
+        print((decision or "none")[:999])
+    return 0
+
+
+def check_train_draft(row, draft):
+    if ((row.get("pr"), row.get("head")) != draft
+            or batch_status(row) not in GATE_STAGES + ("review", "ready")):
+        raise DraftChanged("tracked draft changed during the train step")
+
+
+def train_checkpoint(path, bundle, attempt, draft=None, *, queue_review=False, clear_ready=None,
+                     clear_action=None, **updates):
+    with batch_lock(path):
+        state = read_json(path)
+        row = event_bundle(state, {"bundle": bundle})
+        attempts = row.setdefault("train", {})
+        if draft is not None:
+            check_train_draft(row, draft)
+            attempts.setdefault(attempt, {})
+        # A wake belongs to an already started attempt, even if ingest changed the draft.
+        attempts[attempt].update(updates)
+        # A new attempt, draft return, or merge-check refusal clears ready before merge handoff.
+        moved = False
+        if (queue_review and batch_status(row) in ("ready", "review")
+                and row.get("next_action") != BATCH_ACTION["queue-review"]):
+            batch_action(row, "review", "queue-review")
+            moved = True
+        elif (clear_ready is not None and (row.get("pr"), row.get("head")) == clear_ready
+              and (batch_status(row) == "ready"
+                   or (clear_action is not None and batch_status(row) == "review"
+                       and row.get("next_action") is None))):
+            batch_action(row, "review", clear_action)
+            moved = True
+        if moved:
+            state["next"] = next((item["next_action"] for item in state["order"]
+                                  if item.get("next_action")), None)
+        save_batch(path, state)
+        if moved and sync_batch_github(path, state, f"train:{bundle}:{attempt}:review",
+                                       utc_text(datetime.now(timezone.utc))):
+            save_batch(path, state)
+
+
+def record_train_failure(path, bundle, attempt, failure):
+    try:
+        record_batch_event(path, failure, quiet=True, expected_draft=(failure["pr"], failure["head"]))
+    except DraftChanged:
+        pass
+    train_checkpoint(path, bundle, attempt, pendingFailure=None)
+
+
+def train_wake(bundle, attempt, stage, pr, head, commands, tests, error):
+    wake = {"type": stage, "attempt": attempt, "bundle": bundle, "pr": pr, "head": head,
+            "failingCommands": [], "failingTests": []}
+    if error:
+        wake["error"] = error[:160]
+    def encode():
+        return json.dumps(wake, ensure_ascii=True, separators=(",", ":"))
+
+    while len(encode()) > 550:
+        wake["error"] = wake["error"][:-1]
+    # Reserve space for both lists and keep the output valid JSON even for long Unicode names.
+    for field, names in (("failingCommands", commands), ("failingTests", tests)):
+        limit = min(999, len(encode()) + 350) if field == "failingCommands" else 999
+        for name in names:
+            wake[field].append(name[:180])
+            while wake[field][-1] and len(encode()) > limit:
+                wake[field][-1] = wake[field][-1][:-1]
+            if not wake[field][-1]:
+                wake[field].pop()
+                break
+    return wake, encode()
+
+
+def train_push(repo, branch, original, head):
+    require(git("branch", "--show-current") == branch and git("rev-parse", "HEAD") == head,
+            "local task branch no longer points at the gated head")
+    clean_checkout()
+    ref = f"refs/heads/{branch}"
+    remote = git("ls-remote", "--heads", "origin", ref).split()
+    require(remote in ([original, ref], [head, ref]), "remote task branch moved or disappeared")
+    if remote != [head, ref]:
+        urls = git("remote", "get-url", "--push", "--all", "origin").splitlines()
+        require(len(urls) == 1 and github_repository(urls[0]).lower() == repo.lower(),
+                "origin must push only to the PR repository")
+        git("-c", "push.followTags=false", "push", f"--force-with-lease={ref}:{original}",
+            "origin", f"{head}:{ref}")
+    require(remote_branch(branch, head), "gated task branch disappeared after push")
+
+
+def train_publish_status(repo, head, summary):
+    if not summary["statusPosted"]:
+        evidence = Path(summary["evidenceDir"])
+        latest = latest_gate(repo, head)
+        status_path = evidence / "gate-status.json"
+        recorded = read_json(status_path) if status_path.is_file() else {}
+        if (latest.get("state") == recorded.get("state") == "success" and recorded.get("sha") == head
+                and latest.get("description") == recorded.get("description")):
+            return summary | {"statusPosted": True}
+        start = utc_datetime(read_json(evidence / "gate-run.json").get("startedAt"))
+        require(not latest or (start and timestamp(latest["created_at"]) < start.replace(microsecond=0)),
+                "a gate status posted during or after this run prevents replay; run a fresh gate")
+        result = command("scripts/gate-status.sh", "from-record", evidence, check=False)
+        require(result.returncode == 0, "gate-status.sh from-record failed")
+        status = read_json(status_path)
+        require(status.get("outcome") == "posted" and status.get("sha") == head,
+                "gate status publication did not confirm the gated head")
+        summary = summary | {"statusPosted": True}
+    return summary
+
+
+def train_step(args):
+    batch_name(args.bundle)
+    batch_name(args.attempt)
+    path = batch_path(args)
+    # A long gate must never hold the short lock used by ingest and board sync.
+    with batch_lock(path.with_name(path.name + ".train")):
+        return run_train_step(args, path)
+
+
+def run_train_step(args, path):
+    state = read_json(path)
+    row = event_bundle(state, {"bundle": args.bundle})
+    attempts = row.get("train", {})
+    saved = attempts.get(args.attempt, {})
+    latest = next(reversed(attempts), None)
+    if saved.get("outcome") in ("wake", "merge-queued"):
+        # Complete a draft failure record interrupted after its wake was saved,
+        # unless a newer attempt has superseded it.
+        if saved.get("pendingFailure") and args.attempt == latest:
+            record_train_failure(path, args.bundle, args.attempt, saved["pendingFailure"])
+        return 0
+    require(not args.regate or not saved, "--regate requires a new attempt ID")
+    require(not saved or args.attempt == latest, "attempt was superseded by a later train step")
+    order = batch_rows(state, "order")
+    earlier = order[:order.index(row)]
+    require(all(batch_status(item) in ("merged", "deployed", "blocked", "needs-owner") for item in earlier),
+            "an earlier bundle still has its turn")
+    pr, tracked = row.get("pr"), row.get("head")
+    require(batch_number(pr) and batch_sha(tracked), "train requires a tracked PR and full head SHA")
+    require(batch_status(row) in GATE_STAGES + ("review", "ready"), "bundle has no active train step")
+    branch = git("branch", "--show-current")
+    require(branch.startswith("task/"), "train-step requires a task branch")
+    clean_task_worktree()
+    local = git("rev-parse", "HEAD")
+    previous = saved or attempts.get(latest, {})
+    summary = previous.get("gate")
+    original = previous.get("originalHead")
+    published = previous.get("publishedHead")
+    rebased = previous.get("rebasedHead") or (summary or {}).get("head")
+    if (previous.get("pr") != pr or previous.get("branch") != branch
+            or tracked not in (original, published, rebased)):
+        summary = None
+        original = None
+        published = None
+        rebased = None
+    require(not saved or original, "attempt belongs to a superseded draft")
+    require(local in (tracked, published, rebased), "checkout does not match a head recorded for this draft")
+    if rebased != local:
+        rebased = None
+    if not summary or summary["head"] != local or summary["result"] != "PASS" or args.regate:
+        summary = None
+    event = {"bundle": args.bundle, "pr": pr}
+    identifier = f"train:{sha256(json.dumps([args.bundle, args.attempt]).encode()).hexdigest()}"
+    gate_event = previous.get("gateEvent") if summary else None
+    draft = (pr, tracked)
+    train_checkpoint(path, args.bundle, args.attempt, draft, clear_ready=draft,
+                     originalHead=original or tracked, branch=branch, pr=pr, publishedHead=published,
+                     rebasedHead=rebased, gate=summary, gateEvent=gate_event)
+
+    def record_rebase(head):
+        nonlocal rebased
+        rebased = head
+        train_checkpoint(path, args.bundle, args.attempt, draft, rebasedHead=head)
+
+    stage = "merge-check"
+    try:
+        repo = github_repository(git("remote", "get-url", "origin"))
+        pull = load_pr(repo, pr)
+        source = pull["head"]
+        remote_head = source["sha"]
+        push_base = published or tracked
+        require(pull["state"] == "open" and pull["base"]["ref"] == "main"
+                and source["ref"] == branch and (source["repo"] or {}).get("full_name", "").lower() == repo.lower()
+                and remote_head in (tracked, published, (summary or {}).get("head")),
+                "PR no longer targets main from the tracked task branch and head")
+        if summary is None:
+            require(not published or remote_head == published or remote_head == tracked == local,
+                    "PR head no longer matches the verified publication")
+            require(remote_branch(branch, remote_head), "tracked task branch disappeared before the gate")
+            push_base = remote_head
+            stage = "gate-fail"
+            result = run_gate(state["base"], on_rebased=record_rebase)
+            evidence_dir = result["evidenceDir"]
+            require(evidence_dir and (Path(evidence_dir) / "gate-run.json").is_file(), "gate record is missing")
+            summary = result
+            gate_event = {"event_id": identifier + ":gate", "at": utc_text(datetime.now(timezone.utc))}
+            if summary["result"] == "PASS":
+                stage = "merge-check"
+            train_checkpoint(path, args.bundle, args.attempt, draft, gate=summary, gateEvent=gate_event)
+        if summary["result"] != "PASS":
+            stage = "gate-fail"
+            raise Refusal("gate failed")
+        stage = "merge-check"
+        head = summary["head"]
+        train_push(repo, branch, push_base, head)
+        published = head
+        train_checkpoint(path, args.bundle, args.attempt, draft, publishedHead=published)
+        summary = train_publish_status(repo, head, summary)
+        record_batch_event(path, summary | event | gate_event | {"type": "gate-pass"},
+                           quiet=True, expected_draft=draft)
+        draft = (pr, head)
+        current = event_bundle(read_json(path), event)
+        gate = draft_result(current, "gate")
+        require(gate and gate["result"] == "PASS" and gate.get("statusPosted") is True,
+                "passing gate is no longer current in batch state")
+        train_checkpoint(path, args.bundle, args.attempt, draft, gate=summary, gateEvent=gate_event)
+        check = argparse.Namespace(pr=pr, sha=head, ticket=args.ticket, push=False, full=True)
+        if check_pr(check, defer_draft=True) is None:
+            train_checkpoint(path, args.bundle, args.attempt, draft, queue_review=True, outcome="review-queued")
+            return 0
+        record_batch_event(path, event | {"type": "ready", "head": head},
+                           quiet=True, expected_draft=draft,
+                           train_outcome=(args.attempt, "merge-queued"))
+        return 0
+    except (Refusal, OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
+        if isinstance(error, RebaseStopped):
+            stage = "rebase-conflict"
+        evidence = summary if stage == "gate-fail" and summary else {}
+        failure_head = summary["head"] if summary else rebased or local
+        reason = str(error) if isinstance(error, Refusal) else "train command or evidence failed"
+        wake, output = train_wake(args.bundle, args.attempt, stage, pr, failure_head,
+                                  evidence.get("failingCommands") or [stage],
+                                  evidence.get("failingTests", []), reason)
+        failure = None
+        if failure_head == draft[1] and stage in ("gate-fail", "rebase-conflict"):
+            failure = evidence | event | {"type": "gate-fail", "result": evidence.get("result", "REFUSED"),
+                                          "head": failure_head, "event_id": identifier + ":failure",
+                                          "at": utc_text(datetime.now(timezone.utc))}
+        # The wake and its pending draft failure are saved together; replay completes the record.
+        train_checkpoint(path, args.bundle, args.attempt,
+                         clear_ready=draft if stage == "merge-check" else None,
+                         clear_action="merge-check" if stage == "merge-check" else None,
+                         outcome="wake", wake=wake, pendingFailure=failure,
+                         gate=summary, gateEvent=gate_event, publishedHead=published, rebasedHead=rebased)
+        if failure:
+            record_train_failure(path, args.bundle, args.attempt, failure)
+        print(output)
+        return 1
+
+
+def hours_range(value):
+    if type(value) in (int, float) and 0 <= value <= 10000:
+        return value, value
+    if isinstance(value, str) and len(value) <= 40:
+        match = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*(?:[-–]\s*(\d+(?:\.\d+)?)\s*)?(h|min)\s*", value)
+        if match:
+            first, last, unit = match.groups()
+            low, high = float(first), float(last or first)
+            if 0 <= low <= high <= 10000:
+                divisor = 60 if unit == "min" else 1
+                return low / divisor, high / divisor
+    return None
+
+
+def display_range(bounds, render):
+    if bounds is None:
+        return "—"
+    low, high = map(render, bounds)
+    return low if low == high else f"{low}–{high}"
+
+
+def board_values(state, row, number):
+    def per_ticket(field, default):
+        values = row.get(field)
+        return values.get(str(number), row.get(default)) if isinstance(values, dict) else row.get(default)
+
+    def hours_text(hours):
+        return f"{hours:.2f}".rstrip("0").rstrip(".")
+
+    status = batch_status(row)
+    estimate = hours_range(per_ticket("estimates", "est"))
+    actual = hours_range(per_ticket("actuals", "actual"))
+    started = utc_datetime(row.get("started_at")) or utc_datetime(state.get("started_at"))
+    now = utc_datetime(row.get("updated_at")) or started
+    done = status in ("merged", "deployed")
+    finished = utc_datetime(row.get("finished_at")) if done else now
+    elapsed = max(0, (finished - started).total_seconds()) / 3600 if started and finished else None
+    if actual is None and status != "todo" and elapsed is not None:
+        actual = (elapsed, elapsed)
+    eta = "—"
+    if estimate and now is not None and not done and status not in ("blocked", "needs-owner"):
+        used = 0 if status == "todo" else (elapsed or 0)
+
+        def arrival(hours):
+            finish = now + timedelta(hours=max(0, hours - used))
+            return finish.strftime("%Y-%m-%dT%H:%MZ")
+        eta = display_range(estimate, arrival)
+    pr, head = row.get("pr"), row.get("head")
+    estimate_text, actual_text = (display_range(bounds, hours_text) + " h" if bounds is not None else "—"
+                                  for bounds in (estimate, actual))
+    return {
+        "Wave Status": BATCH_STATUS.get(status, "Unknown"),
+        "Wave PR": f"#{pr}" if batch_number(pr) else "—",
+        "Wave Head": head if batch_sha(head) else "—",
+        "Wave Gate": batch_gate(row), "Wave Estimate": estimate_text,
+        "Wave Actual": actual_text, "Wave ETA": eta,
+    }
+
+
+# GitHub batch board and milestone comments. All batch GitHub traffic goes through batch_gh.
+def batch_gh(*args, response=True):
+    operation = f"gh project {args[1]}" if args[0] == "project" else "gh issue comments"
+    try:
+        result = command("gh", *args, check=False, timeout=10, stdin=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired:
+        raise Refusal(f"{operation} timed out") from None
+    except OSError:
+        raise Refusal(f"{operation} could not start") from None
+    require(result.returncode == 0, f"{operation} failed (exit {result.returncode})")
+    if response:
+        return json.loads(result.stdout)
+
+
+def batch_repo(config):
+    repo = config.get("repo") if isinstance(config, dict) else None
+    require(isinstance(repo, str) and re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", repo)
+            and repo.split("/")[1] not in (".", ".."), "configure github.repo for this batch")
+    return repo
+
+
+def sync_batch_board(path, state, config, sync):
+    desired = {str(ticket): board_values(state, row, ticket)
+               for row in batch_rows(state, "order") for ticket in batch_tickets(row)}
+    if not desired:
+        return
+    repo = batch_repo(config)
+    owner, number = config.get("owner", repo.split("/")[0]), config.get("project")
+    require(batch_number(number) and isinstance(owner, str) and re.fullmatch(r"@me|[A-Za-z0-9-]+", owner),
+            "configure github.project and its owner for this batch")
+    target = [repo.lower(), owner.lower(), number]
+    board = sync.get("board", {})
+    if board.get("target") != target:
+        board = sync["board"] = {"target": target, "items": {}}
+    items = board["items"]
+    changed = {ticket: values for ticket, values in desired.items() if items.get(ticket) != values}
+    if not changed:
+        return
+    project_args = (str(number), "--owner", owner, "--format", "json")
+    project = batch_gh("project", "view", *project_args)["id"]
+    fields = {field["name"]: field["id"] for field in
+              batch_gh("project", "field-list", *project_args, "--limit", "50")["fields"]}
+    require(all(name in fields for name in next(iter(changed.values()))), "configure the seven Wave project fields")
+    for ticket, values in changed.items():
+        url = f"https://github.com/{repo}/issues/{ticket}"
+        item = batch_gh("project", "item-add", *project_args, "--url", url)["id"]
+        synced = items.setdefault(ticket, {})
+        for name, value in values.items():
+            if synced.get(name) == value:
+                continue
+            if name in synced:
+                # A write can reach GitHub even if the client never receives a reply.
+                del synced[name]
+                save_batch(path, state)
+            batch_gh("project", "item-edit", "--project-id", project, "--id", item,
+                     "--field-id", fields[name], "--text", value, response=False)
+            synced[name] = value
+
+
+def sync_batch_milestones(state, config, sync):
+    milestones = [entry for entry in state["log"] if isinstance(entry, dict)
+                  and entry.get("milestone") is True and entry.get("type") in MILESTONES
+                  and isinstance(entry.get("event"), str) and re.fullmatch(r"[0-9a-f]{64}", entry["event"])]
+    if not milestones:
+        return
+    repo = batch_repo(config)
+    issue = config.get("summary_issue")
+    require(batch_number(issue), "configure github.summary_issue for batch milestones")
+    target = f"repos/{repo}/issues/{issue}/comments"
+    sent = sync.setdefault("summaries", {}).setdefault(target, [])
+    pending = [entry for entry in milestones if entry["event"] not in sent]
+    if not pending:
+        return
+    pages = batch_gh("api", "--hostname", "github.com", "--paginate", "--slurp", f"{target}?per_page=100")
+    comments = [comment["body"] for page in pages for comment in page]
+    for entry in pending:
+        seed = [state.get("batch"), state.get("started_at"), entry["event"]]
+        key = sha256(json.dumps(seed).encode("utf-8")).hexdigest()
+        marker = f"<!-- wave-milestone:{key} -->"
+        if not any(isinstance(body, str) and marker in body for body in comments):
+            window = entry.get("window")
+            scope = f"window {window}" if batch_number(window) else ""
+            tickets = ticket_refs(batch_tickets(entry))
+            scope = ", ".join(part for part in (scope, tickets) if part)
+            suffix = f" ({scope})" if scope else ""
+            body = f"Batch milestone: {BATCH_STATUS[entry['type']]}{suffix}.\n\n{marker}"
+            batch_gh("api", "--hostname", "github.com", "--method", "POST", target, "-f", f"body={body}",
+                     response=False)
+        sent.append(entry["event"])
+
+
+def sync_batch_github(path, state, key, at):
+    config = state.get("github")
+    if not config:
+        return False
+    sync = state.setdefault("github_sync", {})
+    before = json.dumps(sync)
+    errors = state.setdefault("github_errors", [])
+    previous_errors = len(errors)
+    actions = (("board", lambda: sync_batch_board(path, state, config, sync)),
+               ("summary", lambda: sync_batch_milestones(state, config, sync)))
+    for target, action in actions:
+        try:
+            action()
+        except (Refusal, ValueError, KeyError, TypeError, AttributeError, OverflowError) as error:
+            reason = str(error) if isinstance(error, Refusal) else "invalid GitHub response or sync configuration"
+            entry = {"event": key, "target": target, "error": reason}
+            if not any(isinstance(old, dict) and all(old.get(k) == v for k, v in entry.items()) for old in errors):
+                errors.append({"at": at, **entry})
+    return json.dumps(sync) != before or len(errors) != previous_errors
+
+
+TIMELINE_STAGES = {
+    "build": "Build",
+    "wait": "Waits for its turn",
+    "merge": "Review, checks, merge",
+    "live": "Go live",
+    "work": "Build through merge",
+}
+
+
+class TimelineBar(NamedTuple):
+    stage: str
+    start: datetime
+    end: datetime
+    start_recorded: bool
+    end_recorded: bool
+
+
+class TimelineRow(NamedTuple):
+    label: str
+    details: str
+    bars: list
+    unknown: list
+    end: Optional[datetime]
+    end_recorded: bool
+    endpoint: str
+
+
+def timeline_text(row, key, default=""):
+    value = row.get(key, default)
+    require(isinstance(value, str), f"{key} must be text")
+    return value
+
+
+def timeline_time(row, key):
+    value = row.get(key)
+    if value is None:
+        return None
+    moment = utc_datetime(value)
+    require(moment is not None, f"{key} must be an ISO 8601 time with a time zone")
+    return moment
+
+
+def timeline_hours(value, field):
+    bounds = hours_range(value)
+    require(value is None or bounds is not None, f"{field} must be a duration, got {value!r}")
+    return bounds
+
+
+def timeline_end(start, duration):
+    return start + timedelta(hours=sum(duration) / 2) if start is not None and duration is not None else None
+
+
+def timeline_latest(*times):
+    return max(times) if all(moment is not None for moment in times) else None
+
+
+def timeline_label(moment, zone, day):
+    def clock(value, reference_day):
+        prefix = f"{value.day} {value:%b} " if value.date() != reference_day else ""
+        return prefix + value.strftime("%H:%M %Z")
+
+    utc = clock(moment, day)
+    return utc if zone.key == "UTC" else f"{utc} / {clock(moment.astimezone(zone), moment.date())}"
+
+
+def timeline_tickets(row):
+    tickets = row.get("tickets", [])
+    require(isinstance(tickets, list) and all(batch_number(ticket) for ticket in tickets),
+            "tickets must be a list of issue numbers")
+    return ", ".join(f"#{ticket}" for ticket in tickets)
+
+
+def timeline_bundle(row, start, queue, defaults):
+    bars, unknown = [], []
+    started = timeline_time(row, "started_at")
+    finished = timeline_time(row, "finished_at")
+    build_finished = timeline_time(row, "build_finished_at")
+    merge_started = timeline_time(row, "merge_started_at")
+    actual_times = [t for t in (started, build_finished, merge_started, finished) if t is not None]
+    require(actual_times == sorted(actual_times), "recorded bundle times are out of order")
+    start_after = timeline_hours(row.get("start_after", 0), "order.start_after")
+    merge_after = timeline_hours(row.get("merge_after", 0), "order.merge_after")
+    estimate = timeline_hours(row["est"], "order.est") if "est" in row else defaults["build"]
+    build = timeline_hours(row["build"], "order.build") if "build" in row else estimate
+    merge = timeline_hours(row["merge"], "order.merge") if "merge" in row else defaults["merge"]
+    build_start = started or timeline_end(start, start_after)
+    build_end = build_finished or timeline_end(build_start, build)
+    earliest_merge = timeline_end(start, merge_after)
+    merge_start = merge_started or timeline_latest(queue, build_end, earliest_merge)
+    merge_end = finished or timeline_end(merge_start, merge)
+
+    def add(stage, begin, end, begin_recorded, end_recorded):
+        if begin is None or end is None or begin > end:
+            unknown.append(TIMELINE_STAGES[stage])
+        elif begin < end:
+            bars.append(TimelineBar(stage, begin, end, begin_recorded, end_recorded))
+
+    if started and finished and not (build_finished and merge_started):
+        # The state records the elapsed time but may lack the times between stages.
+        add("work", started, finished, True, True)
+        unknown.extend(TIMELINE_STAGES[stage] for stage in ("build", "wait", "merge"))
+    else:
+        add("build", build_start, build_end, started is not None, build_finished is not None)
+        add("wait", build_end, merge_start, build_finished is not None, merge_started is not None)
+        add("merge", merge_start, merge_end, merge_started is not None, finished is not None)
+
+    return bars, unknown, merge_end, finished is not None, bool(actual_times)
+
+
+def calculate_timeline(state, now):
+    """Calculate timeline rows from a batch state and an explicit snapshot time."""
+    options = state.get("timeline", {})
+    require(isinstance(options, dict), "timeline must be an object")
+    zone_name = timeline_text(options, "timezone", "UTC")
+    try:
+        zone = ZoneInfo(zone_name)
+    except (ValueError, ZoneInfoNotFoundError):
+        raise Refusal("timeline.timezone must be an IANA time zone") from None
+    started = timeline_time(state, "started_at")
+    start = timeline_time(options, "start_at") or started
+    require(start is not None, "set started_at or timeline.start_at for the timeline")
+    durations = options.get("defaults", {})
+    require(isinstance(durations, dict), "timeline.defaults must be an object")
+    defaults = {stage: timeline_hours(durations.get(stage, fallback), f"timeline.defaults.{stage}")
+                for stage, fallback in {"build": None, "merge": 1, "live": 0.75}.items()}
+
+    title = timeline_text(options, "title", "Batch timeline")
+    note = timeline_text(options, "note")
+    rows, merge_ends = [], {}
+    identifiers = set()
+    deferred = []
+    queue = start
+    has_actual = False
+
+    require("order" in state, "batch order must be a list of objects")
+    for row in batch_rows(state, "order"):
+        identifier = timeline_text(row, "id")
+        require(identifier and identifier not in identifiers, "bundle IDs must be present and unique")
+        identifiers.add(identifier)
+        label = timeline_text(row, "label", identifier)
+        details = " · ".join(filter(None, (timeline_text(row, "worker"), timeline_tickets(row))))
+        if batch_status(row) == "needs-owner":
+            deferred.append(row)
+            continue
+        bars, unknown, end, recorded, actual = timeline_bundle(row, start, queue, defaults)
+        rows.append(TimelineRow(label, details, bars, unknown, end, recorded, "Merged"))
+        merge_ends[identifier] = end
+        queue = end
+        has_actual |= actual
+
+    for window in batch_rows(state, "deploys"):
+        label = timeline_text(window, "label", "Go live")
+        details = timeline_text(window, "details", "Backup, deploy, checks")
+        bundle_ids = window.get("bundles", [])
+        require(isinstance(bundle_ids, list) and all(isinstance(key, str) and key in identifiers
+                                                     for key in bundle_ids),
+                "deploy window bundles must name known bundles")
+        when = window.get("when", "end")
+        require(isinstance(when, str), f"deploys.when must be text, got {when!r}")
+        if bundle_ids:
+            begin = timeline_latest(*(merge_ends.get(key) for key in bundle_ids))
+        elif when == "start":
+            begin = start
+        else:
+            begin = queue if when == "end" else None
+        actual_begin = timeline_time(window, "started_at")
+        actual_end = timeline_time(window, "at")
+        begin = actual_begin or begin
+        duration = timeline_hours(window["est"], "deploys.est") if "est" in window else defaults["live"]
+        end = actual_end or timeline_end(begin, duration)
+        require(not (actual_begin and actual_end) or actual_begin <= actual_end,
+                "recorded deploy times are out of order")
+        bars, unknown = [], []
+        if begin is None or end is None or (actual_end and not actual_begin):
+            unknown.append(TIMELINE_STAGES["live"])
+        elif begin < end:
+            bars.append(TimelineBar("live", begin, end, actual_begin is not None, actual_end is not None))
+        rows.append(TimelineRow(label, details, bars, unknown, end, actual_end is not None, "Live"))
+        has_actual |= bool(actual_begin or actual_end)
+
+    after = []
+    owner_rows = state.get("owner", [])
+    require(isinstance(owner_rows, list), "batch owner must be a list")
+    for row, field in ([(row, "owner.est") for row in owner_rows]
+                       + [(row, "order.est") for row in deferred]):
+        if isinstance(row, str):
+            after.append((row, "Unknown", "Unknown"))
+            continue
+        require(isinstance(row, dict), "batch owner entries must be text or objects")
+        label = timeline_text(row, "label", timeline_text(row, "id", "Owner decision"))
+        tickets = timeline_tickets(row)
+        if tickets:
+            label += f" [{tickets}]"
+        duration = timeline_hours(row.get("est"), field)
+        estimate = display_range(duration, lambda hours: f"{hours:g}") + " h" if duration else "Unknown"
+        after.append((label, timeline_text(row, "starts_when", "Unknown"), estimate))
+
+    return {"title": title, "note": note, "zone": zone, "start": start, "started": started,
+            "now": now if has_actual else None, "rows": rows, "after": after}
+
+
+def render_timeline(chart):
+    title, zone, start = chart["title"], chart["zone"], chart["start"]
+    now = chart["now"]
+
+    def label(moment):
+        return timeline_label(moment, zone, start.date())
+
+    points = [start]
+    for row in chart["rows"]:
+        points.extend(moment for bar in row.bars for moment in (bar.start, bar.end))
+        if row.end is not None:
+            points.append(row.end)
+    left = min(points).replace(minute=0, second=0, microsecond=0)
+    right = max(points).replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
+    span = (right - left).total_seconds()
+
+    def pct(moment):
+        return f"{(moment - left).total_seconds() / span * 100:.6f}%"
+
+    rows = []
+    for row in chart["rows"]:
+        detail = f' <span class="who">· {escape(row.details)}</span>' if row.details else ""
+        result = f"{row.endpoint} {'at' if row.end_recorded else '≈'} {label(row.end)}" if row.end else ""
+        segments = []
+        for stage, begin, finish, began, ended in row.bars:
+            certainty = "actual" if began and ended else "estimate"
+            measured = " · Recorded start" if began and not ended else ""
+            if ended and not began:
+                measured = " · Recorded end"
+            text = f"{row.label} · {TIMELINE_STAGES[stage]} · {label(begin)} – {label(finish)} ({certainty}){measured}"
+            segments.append(f'<span class="seg {stage} {certainty}" tabindex="0" role="img"'
+                            f' aria-label="{escape(text)}" style="--from:{pct(begin)};--to:{pct(finish)}"></span>')
+        missing = f'<p class="unknown">Timing unknown · {escape(", ".join(row.unknown))}</p>' if row.unknown else ""
+        rows.append(f'<div class="row"><div class="head"><span><b>{escape(row.label)}</b>{detail}</span>'
+                    f'<span class="end">{escape(result)}</span></div>'
+                    f'<div class="track">{"".join(segments)}</div>{missing}</div>')
+
+    hours = int(span / 3600)
+    step = math.ceil(hours / 9)
+    ticks = [left + timedelta(hours=h) for h in range(0, hours, step)] + [right]
+    # Avoid putting a nearly adjacent tick next to the final endpoint.
+    if hours % step and hours % step < step / 2:
+        del ticks[-2]
+    grid = "".join(f'<span class="tick{" midnight" if tick.hour == 0 else ""}" style="left:{pct(tick)}"></span>'
+                   for tick in ticks)
+    axis = "".join(f'<span style="left:{pct(tick)}">{tick:%H}</span>' for tick in ticks)
+    # Keep completed timelines readable when opened well after the last stage.
+    now_line = (f'<span class="now-line" style="left:{pct(min(max(now, left), right))}"></span>'
+                if now is not None else "")
+    legend = "".join(f'<span><i class="sw {stage}"></i>{text}</span>'
+                     for stage, text in TIMELINE_STAGES.items()
+                     if stage != "work" or any(bar.stage == "work" for row in chart["rows"] for bar in row.bars))
+    start_text = timeline_label(chart["started"] or start, zone, None)
+    subtitle = f"{'Started' if chart['started'] else 'Planned start'} {start_text}. Axis in UTC."
+    note = "Times marked ≈ are estimates. Bundles take turns through final checks."
+    if now is not None and now > right:
+        note += " Now is past the displayed hours."
+    if chart["note"]:
+        note += " " + chart["note"]
+
+    after = "".join("<tr>" + "".join(f"<td>{escape(cell)}</td>" for cell in row) + "</tr>"
+                    for row in chart["after"])
+    after_table = (f'<table><thead><tr><th scope="col">After this batch</th><th scope="col">Starts when</th>'
+                   f'<th scope="col">Takes</th></tr></thead><tbody>{after}</tbody></table>' if after else "")
+    actual_key = '<span><i class="sw actual-key"></i>Actual</span>' if now is not None else ""
+    now_key = (f'<span><i class="now-key"></i>Now · {escape(label(now))}</span>' if now is not None else "")
+    return {
+        "title": escape(title), "subtitle": escape(subtitle), "legend": legend, "grid": grid, "axis": axis,
+        "now_line": now_line, "now_key": now_key, "actual_key": actual_key, "rows": "".join(rows) or '<p class="unknown">No bundles scheduled.</p>', "after": after_table, "note": escape(note),
+    }
+
+
+def batch_timeline(args):
+    source = batch_path(args)
+    output = args.output or source.with_name("timeline.html")
+    require(output.resolve() != source.resolve() and not (output.exists() and output.samefile(source)),
+            "timeline output must be separate from the batch state file")
+    state = json_object(source.read_bytes(), "batch state")
+    try:
+        chart = calculate_timeline(state, datetime.now(timezone.utc))
+        template = Path(__file__).with_name("timeline.html").read_text(encoding="utf-8")
+        page = Template(template).substitute(render_timeline(chart))
+    except OverflowError:
+        raise Refusal("timeline times are outside the supported date range") from None
+
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=output.parent, delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(page)
+        os.replace(temporary, output)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+    print(output)
+    return 0
+
+
+def batch_location(cli):
+    cli.add_argument("--state-file", type=Path, help="override WAVE_STATE_FILE and the default state path")
+    cli.add_argument("--batch", help="batch name (defaults to WAVE_BATCH)")
+
+
+def parser():
+    cli = argparse.ArgumentParser(description=__doc__)
+    sub = cli.add_subparsers(dest="action", required=True)
+    gate = sub.add_parser("gate-run", help="rebase and run the full gate or post a carry-over")
+    mode = gate.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--base", help="recorded task base")
+    mode.add_argument("--carry-over", type=Path, metavar="EVIDENCE_DIR")
+    gate.set_defaults(run=gate_run)
+    merge = sub.add_parser("merge-check", help="check or fast-forward a reviewed PR")
+    merge.add_argument("pr", type=positive_int)
+    merge.add_argument("--push", action="store_true")
+    merge.add_argument("--full", action="store_true", help="require a complete-run pass")
+    merge.add_argument("--sha", type=full_sha)
+    merge.add_argument("--ticket", type=positive_int, action="append", help="ticket granting protected-path permission")
+    merge.set_defaults(run=merge_check)
+    complete = sub.add_parser("full-pass", help="verify a complete-run pass for an exact SHA")
+    complete.add_argument("sha", type=full_sha)
+    complete.set_defaults(run=full_pass)
+    train = sub.add_parser("train-step", help="gate a tracked bundle and queue its merge reviewer")
+    train.add_argument("bundle", help="planned bundle ID")
+    train.add_argument("--attempt", required=True, help="stable ID for this attempt")
+    train.add_argument("--regate", action="store_true", help="run a fresh gate instead of reusing a pass")
+    train.add_argument("--ticket", type=positive_int, action="append",
+                       help="ticket granting protected-path permission")
+    batch_location(train)
+    train.set_defaults(run=train_step)
+    record = sub.add_parser("records", help="render delivery and PR review records or append PR statistics")
+    record.add_argument("input", type=Path)
+    record.add_argument("--format", choices=("delivery", "review", "both", "prstats"), default="both")
+    record.add_argument("--correct", action="store_true", help="append a correction to existing PR statistics")
+    record.set_defaults(run=records)
+    triage = sub.add_parser("triage-table", help="group overlapping reviewer findings")
+    triage.add_argument("input", type=Path)
+    triage.set_defaults(run=triage_table)
+    timeline = sub.add_parser("timeline", help="draw an owner timeline from a batch state")
+    batch_location(timeline)
+    timeline.add_argument("--output", type=Path, help="output HTML (default: timeline.html beside the state)")
+    timeline.set_defaults(run=batch_timeline)
+    state = sub.add_parser("state", help="initialize, read or update batch state")
+    state_actions = state.add_subparsers(dest="state_action", required=True)
+    init = state_actions.add_parser("init", help="create a new batch state file")
+    batch_location(init)
+    init.add_argument("--base", type=full_sha, help="batch base (default: plan base or origin/main)")
+    init.add_argument("--plan", type=Path, help="seed state from an existing batch plan JSON object")
+    init.set_defaults(run=batch_init)
+    show = state_actions.add_parser("show", help="print the batch state as stored")
+    batch_location(show)
+    show.set_defaults(run=batch_show)
+    handoff = state_actions.add_parser("handoff", help="render the current batch handoff")
+    batch_location(handoff)
+    handoff.set_defaults(run=batch_handoff)
+    ready = state_actions.add_parser("ready", help="mark a reviewed bundle ready to merge")
+    batch_location(ready)
+    ready.add_argument("bundle", help="planned bundle ID")
+    ready.add_argument("--head", required=True, help="full SHA of the reviewed head")
+    ready.set_defaults(run=batch_ready)
+    ingest = sub.add_parser("ingest", help="record an event and report the next decision")
+    ingest.add_argument("input", help="event JSON file or - for stdin")
+    batch_location(ingest)
+    ingest.set_defaults(run=batch_ingest)
+    return cli
+
+
+def main():
+    args = parser().parse_args()
+    try:
+        if args.action in {"gate-run", "merge-check", "full-pass", "train-step"}:
+            os.chdir(git("rev-parse", "--show-toplevel"))
+        return args.run(args)
+    except (Refusal, OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as error:
+        if args.run in (batch_ingest, batch_ready):
+            message = str(error) if isinstance(error, Refusal) else "could not read or update batch state"
+            print(f"wave: {message}"[:999], file=sys.stderr)
+            return 1
+        print(f"wave: {error}", file=sys.stderr)
+        if args.action == "gate-run":
+            print(json.dumps({"result": "REFUSED", "evidenceDir": None, "verifySeconds": None,
+                              "laneSeconds": {}, "failingTests": [], "error": str(error)}))
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

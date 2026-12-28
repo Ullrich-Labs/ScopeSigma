@@ -1,0 +1,279 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1787843786976,
+      "tag": "0000_m0_scaffold",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1787865217069,
+      "tag": "0001_m2a_core",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1787868692054,
+      "tag": "0002_m2b_planning",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1787925397218,
+      "tag": "0003_m3_import_provenance",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1790786906079,
+      "tag": "0004_m3_integrity_corrections",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1790788434768,
+      "tag": "0005_reviewed_import_mapping",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1790794543817,
+      "tag": "0006_m4a_integrity_performance",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1791020920063,
+      "tag": "0007_m6_baseline_sealing_performance",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1791024380731,
+      "tag": "0008_m7_current_estimate_validation",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1791025330502,
+      "tag": "0009_m7_baseline_parent_closure",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1791129600000,
+      "tag": "0010_bp2_current_revision_consistency",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1791129600001,
+      "tag": "0011_bp2_exact_identity_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1793404800000,
+      "tag": "0012_d089_phase_resolution_mode",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1793450592424,
+      "tag": "0013_hidden_projects_admin_purge",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1793467519962,
+      "tag": "0014_install_admin_password",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1793497470429,
+      "tag": "0015_refresh_estimate_ownership",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1793500707478,
+      "tag": "0016_vocabulary_revisions",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1793510478256,
+      "tag": "0017_maintenance_deferred_lookups",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1793625266645,
+      "tag": "0018_generic_plans_for_row_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1794561242787,
+      "tag": "0019_configured_calculators",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1794601649365,
+      "tag": "0020_luxuriant_falcon",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1794667992309,
+      "tag": "0021_diagnostic_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1794685822910,
+      "tag": "0022_configured_calculator_identity_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1794732740854,
+      "tag": "0023_configured_calculator_definition_object",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1794820913208,
+      "tag": "0024_scopesigma_backup_prefix",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1795544165962,
+      "tag": "0025_entra_identity_source",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1795544192745,
+      "tag": "0026_entra_sessions",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1795549363587,
+      "tag": "0027_project_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1795556935659,
+      "tag": "0028_scope_item_copy_provenance",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1795594520461,
+      "tag": "0029_access_sharing",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1795598639046,
+      "tag": "0030_project_template_revisions",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1795952274681,
+      "tag": "0031_scope_item_completion_percent",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796297147099,
+      "tag": "0032_department_expertise",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796312485056,
+      "tag": "0033_project_staffing_setting_revisions",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796340519850,
+      "tag": "0034_scope_item_contract_type",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796372325861,
+      "tag": "0035_phase_retirement_and_milestones",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796758759015,
+      "tag": "0036_weekly_hours_snapshots",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796857523342,
+      "tag": "0037_billing_packages",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1796887232299,
+      "tag": "0038_company_logo_revisions",
+      "breakpoints": true
+    }
+  ]
+}

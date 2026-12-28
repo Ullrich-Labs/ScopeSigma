@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ScopeΣ architecture datasheet</title>
+<link rel="stylesheet" href="../shared/fonts/inter/fonts.css">
+<link rel="stylesheet" href="../shared/fonts/patrickhand/fonts.css">
+<link rel="stylesheet" href="../shared/fonts/plexmono/fonts.css">
+<link rel="stylesheet" href="../shared/page.css">
+<style>
+  :root { --ink:#1e2a38; --gray:#5f6b7a; --rule:#cfd6e0; --blue:#235ac7; --blue-fill:#e0e9f9; --bg:#f7f8fa; }
+  body { font-family: Inter, sans-serif; color: var(--ink); font-variant-numeric: tabular-nums }
+  ::selection { background: var(--blue-fill); color: var(--ink) }
+  .page { background: var(--bg); padding: 8.5mm 12mm 6mm; display: flex; flex-direction: column }
+
+  .mast { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 2.2mm; border-bottom: 1.5px solid var(--ink) }
+  .brand { display: flex; align-items: baseline; gap: 2.4mm }
+  .brand .wordmark { font-size: 15pt }
+  .doc { font-size: 8.6pt; font-weight: 500; color: var(--gray) }
+
+  h1 { margin: 3.2mm 0 0; font-size: 25pt; font-weight: 700; letter-spacing: -.025em; line-height: 1.05 }
+  h1 em { font-style: normal; color: var(--blue) }
+  .sub { margin: 1.2mm 0 0; font-family: "Patrick Hand", Inter, cursive; font-size: 13.5pt; line-height: 1.2; color: var(--gray) }
+
+  section { margin-top: 2.9mm }
+  .two { display: grid; gap: 6mm; margin-top: 2.9mm }
+  .two > section { margin-top: 0 }
+  .r1 { grid-template-columns: .96fr 1.04fr }
+  .r3 { grid-template-columns: 1.03fr .97fr }
+  h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; margin: 0 0 1.6mm;
+    padding-bottom: 1.1mm; border-bottom: 1.5px solid var(--ink);
+    font-size: 8.6pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase }
+  h2 .meta { font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--gray) }
+
+  .features { list-style: none; margin: 0; padding: 0; font-size: 9pt; line-height: 1.32 }
+  .features li { position: relative; padding-left: 6.2mm; margin-bottom: 1.4mm }
+  .features li::before { content: ""; position: absolute; left: 0; top: .05em; width: 4.4mm; height: 4.4mm;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M2.6 9.6c1.4 1.2 2.6 2.6 3.7 4.1C8.4 9.4 11.2 5.6 15.6 2.8' fill='none' stroke='%232c7a51' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain }
+
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; line-height: 1.3 }
+  th { text-align: left; font-size: 8.6pt; font-weight: 600; color: var(--gray); padding: 0 2.6mm 1.1mm 0 }
+  td { padding: .9mm 2.6mm .9mm 0; border-top: 1px solid var(--rule); vertical-align: top }
+  td:last-child, th:last-child { padding-right: 0 }
+  td.term { font-weight: 600 }
+  .risk { display: block; position: relative; margin-top: .5mm; padding-left: 3.8mm; font-size: 8.6pt; font-weight: 400; color: var(--gray) }
+  .risk::before { content: ""; position: absolute; left: 0; top: .28em; width: 2.5mm; height: 2.5mm;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.6 1.8l6.9 6.6M8.3 1.5L1.8 8.5' fill='none' stroke='%23a3262b' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain }
+  sup { font-size: .72em; line-height: 0 }
+  .note { margin: 1.4mm 0 0; font-size: 8.6pt; line-height: 1.35; color: var(--gray) }
+  .guarantees col.a { width: 22% } .guarantees col.b { width: 58% } .guarantees col.c { width: 20% }
+  .conditions col.a { width: 24% }
+  .chars col.a { width: 26% } .chars col.c { width: 16% }
+  td.result, th.result { text-align: right }
+  td.result { font-weight: 700; color: var(--blue); white-space: nowrap }
+  code { font-family: "IBM Plex Mono", monospace; font-size: 8.4pt; font-weight: 500 }
+
+  .art svg { display: block; width: 100%; height: auto }
+
+  .stack { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 5mm; list-style: none; margin: 0; padding: 0; font-size: 9pt; line-height: 1.34 }
+  .stack li { padding: .8mm 0 }
+  .stack li:nth-child(n+4) { border-top: 1px solid var(--rule) }
+  .stack b { font-weight: 600 }
+
+  .spacer { flex: 1 }
+  .foot { display: flex; justify-content: space-between; gap: 6mm; padding-top: 2mm; font-size: 8.6pt; color: var(--gray) }
+</style>
+</head>
+<body data-wait>
+<main class="page">
+  <header class="mast">
+    <div class="brand"><span class="wordmark">Scope<span>Σ</span></span></div>
+    <div class="doc">System datasheet · v0.5.0 · release 0fd30f6</div>
+  </header>
+
+  <h1>Built to be <em>trusted</em></h1>
+  <p class="sub">Every guarantee below names the mechanism that enforces it and the evidence behind it.</p>
+
+  <div class="two r1">
+    <section>
+      <h2>Features</h2>
+      <ul class="features">
+        <li>One TypeScript application and one PostgreSQL database for every project</li>
+        <li>Groups roll up; each work package owns at most one estimate</li>
+        <li>Versioned calculators store inputs, lookups, rounding and trace</li>
+        <li>Whole-project baselines, frozen at creation and compared exactly</li>
+        <li>Every change in a Change Set with a name; hours changes need a reason</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Block diagram</h2>
+      <div class="art"><svg id="block" viewBox="0 0 400 200" role="img" aria-label="Block diagram. A Chromium browser connects through Caddy to the Next.js application, which checks an exact host allowlist, on a Linux host running Docker Compose. Inside the application, route handlers call services, which call pure domain modules. The application stores revisions and baselines in PostgreSQL, whose schema comes from 25 committed migrations. PostgreSQL is dumped with a manifest, and the dump is restored into a separate database and verified."></svg></div>
+    </section>
+  </div>
+
+  <section>
+    <h2>Frontend <span class="meta">Tested in Chromium</span></h2>
+    <ul class="stack">
+      <li><b>Next.js and React</b> in strict TypeScript, the same language as the server.</li>
+      <li><b>One client-side workspace</b>, so filters and selection survive view switches.</li>
+      <li><b>TanStack Query</b> loads workspace data and sends edits via route handlers.</li>
+      <li><b>TanStack Table and Virtual</b> draw the dense grid; only visible rows render.</li>
+      <li><b>No database access in the browser:</b> route handlers check input with Zod.</li>
+      <li><b>Custom CSS</b> on shared colour tokens; light, dark or system theme.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Guarantees</h2>
+    <table class="guarantees">
+      <colgroup><col class="a"><col class="b"><col class="c"></colgroup>
+      <thead><tr><th scope="col">Guarantee · risk removed</th><th scope="col">Mechanism</th><th scope="col">Evidence</th></tr></thead>
+      <tbody>
+        <tr><td class="term">No silent overwrite<span class="risk">a save erasing another</span></td><td>Each commit locks its project row first (<code>SELECT … FOR UPDATE</code>). A stale base revision returns HTTP 409 and writes nothing.</td><td>Browser conflict tests</td></tr>
+        <tr><td class="term">History cannot change<span class="risk">quietly edited history</span></td><td>Revision rows and baselines are immutable. Database triggers refuse updates, deletes<sup>1</sup> and a skipped project sequence.</td><td>Schema checks on a clean database</td></tr>
+        <tr><td class="term">Numbers are exact<span class="risk">floating-point drift</span></td><td>Decimal arithmetic, never binary floating point; rounding is stored. B&nbsp;−&nbsp;A is the exact sum of work-package contributions.</td><td>Golden calculator tests, reconciliation check</td></tr>
+        <tr><td class="term">Recovery is proven<span class="risk">an unrestorable backup</span></td><td>Dump and manifest share one snapshot. Restore goes to a separate database and verifies rows, schema, sequence and migrations.</td><td>112 recovery tests</td></tr>
+      </tbody>
+    </table>
+    <p class="note"><sup>1</sup> Exceptions: the password-gated purge of a whole hidden project and the 7-day diagnosis-log retention (no project data).</p>
+  </section>
+
+  <div class="two r3">
+    <section>
+      <h2>Operating limits <span class="meta">v0.5.0</span></h2>
+      <table class="conditions">
+        <colgroup><col class="a"><col></colgroup>
+        <tbody>
+          <tr><td class="term">Host</td><td>Linux x86_64, Docker Engine and Compose. One host, no standby.</td></tr>
+          <tr><td class="term">Network</td><td>Trusted network only, plain HTTP. No public access.</td></tr>
+          <tr><td class="term">Browsers</td><td>Chromium at 1440 × 900 and 1280 × 720.</td></tr>
+          <tr><td class="term">Identity</td><td>Names attribute changes. No login or permissions; anyone on the network can edit.</td></tr>
+          <tr><td class="term">Backups</td><td>Operator-run, whole installation, with a restore check.</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section>
+      <h2>One write, step by step</h2>
+      <div class="art"><svg id="timing" viewBox="0 0 340 188" role="img" aria-label="Sequence of one write between the browser, the application service and PostgreSQL. 1, the browser saves with its base revision. 2, the service locks the project row. 3, it checks that the base revision is still current; if not, it returns HTTP 409 and writes nothing. 4, it inserts revisions at sequence N plus 1. 5, it records the Change Set and audit event. 6, it commits and releases the lock, and the browser shows the edit as saved. Commits serialize per project; a lock timeout returns a retryable error."></svg></div>
+    </section>
+  </div>
+
+  <section>
+    <h2>Characteristics <span class="meta">Full gate 1ef3fde6 (2026-11-18) and v0.5.0 bundle · synthetic data</span></h2>
+    <table class="chars">
+      <colgroup><col class="a"><col><col class="c"></colgroup>
+      <thead><tr><th scope="col">Check</th><th scope="col">Covers</th><th scope="col" class="result">Result</th></tr></thead>
+      <tbody>
+        <tr><td class="term">Unit and integration tests</td><td>Domain, services and database</td><td class="result">4,288 passed</td></tr>
+        <tr><td class="term">Browser tests</td><td>Playwright in a real browser</td><td class="result">441 passed</td></tr>
+        <tr><td class="term">Recovery tests</td><td>Backup, restore and verification</td><td class="result">112 passed</td></tr>
+        <tr><td class="term">Release bundle v0.5.0</td><td>Install, backup and restore on Linux, PostgreSQL 19</td><td class="result">passed</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="spacer"></div>
+  <footer class="foot">
+    <span>ScopeΣ v0.5.0 · November 2026</span>
+    <span>Diagrams are sketches, not to scale</span>
+  </footer>
+</main>
+<script src="../shared/vendor/rough.js"></script>
+<script src="../shared/sketch.js"></script>
+<script>
+document.fonts.ready.then(function () {
+  var C = SDSketch.C, SANS = SDSketch.SANS;
+  var amberText = "#8f5807";
+
+  /* ---------- Block diagram ---------- */
+  var k = new SDSketch(document.getElementById("block"), 401);
+  var blueBox = function (o) { return Object.assign({ fill: C.blueFill, fillStyle: "solid", stroke: C.blue, strokeWidth: 1.3, roughness: 0.4 }, o || {}); };
+
+  k.laptop(8, 62, 70, 46, function (x, y, w, h) {
+    this.rect(x + w / 2 - 9, y + 4, 18, 7, this.fillWhite({ strokeWidth: 1, roughness: 0.3 }));
+    this.pen("M" + (x + w / 2) + " " + (y + 11) + " L" + (x + w / 2) + " " + (y + 16) + " M" + (x + 11) + " " + (y + 16) + " L" + (x + w - 11) + " " + (y + 16) +
+      " M" + (x + 11) + " " + (y + 16) + " L" + (x + 11) + " " + (y + 20) + " M" + (x + w - 11) + " " + (y + 16) + " L" + (x + w - 11) + " " + (y + 20), 1);
+    this.rect(x + 4, y + 20, 14, 8, blueBox({ strokeWidth: 1, roughness: 0.3 }));
+    this.rect(x + w - 18, y + 20, 14, 8, blueBox({ strokeWidth: 1, roughness: 0.3 }));
+  });
+  k.text(43, 138, ["Chromium", "browser"], { size: 13, anchor: "middle", lh: 14 });
+
+  k.rect(100, 4, 292, 192, { stroke: C.gray, strokeWidth: 1.4, strokeLineDash: [6, 5], roughness: 0.7 });
+  k.text(112, 23, "Linux host · Docker Compose", { size: 13, color: C.gray });
+
+  k.arrow(88, 85, 112, 85, { bend: 0, head: 7 });
+  k.rect(114, 70, 50, 30, k.fillWhite({ strokeWidth: 1.6 }));
+  k.text(139, 89.5, "Caddy", { family: SANS, size: 11.5, weight: 500, anchor: "middle" });
+  k.text(150, 45, ["Host", "allowlist"], { size: 12, anchor: "middle", color: C.gray, lh: 13 });
+  k.arrow(170, 54, 184, 62, { bend: -0.25, head: 6, width: 1.3, color: C.gray });
+
+  k.arrow(164, 85, 184, 85, { bend: 0, head: 7 });
+  k.rect(186, 34, 112, 104, k.fillWhite({ strokeWidth: 1.8 }));
+  k.text(242, 51, "Next.js app", { family: SANS, size: 12, weight: 600, anchor: "middle" });
+  ["route handlers", "services", "pure domain"].forEach(function (t, i) {
+    var y = 59 + i * 25;
+    if (i) k.pen("M242 " + (y - 5) + " L242 " + y, 1.2, C.blue);
+    k.rect(196, y, 92, 20, blueBox());
+    k.text(242, y + 14.5, t, { size: 13, anchor: "middle" });
+  });
+
+  k.arrow(298, 85, 314, 85, { bend: 0, head: 7 });
+  k.ellipse(352, 42, 74, 16, k.fillWhite({ strokeWidth: 1.7 }));
+  k.line(315, 42, 315, 124, { strokeWidth: 1.7 });
+  k.line(389, 42, 389, 124, { strokeWidth: 1.7 });
+  k.path("M315 124 Q352 138 389 124", { strokeWidth: 1.7 });
+  k.text(352, 67, "PostgreSQL 19", { family: SANS, size: 9.5, weight: 600, anchor: "middle" });
+  k.text(352, 84, ["revisions", "baselines"], { size: 12.5, anchor: "middle", color: C.gray, lh: 14 });
+  k.pen("M327 106 L377 106", 1, C.hatchDark, { dash: "2 3" });
+  k.text(352, 121, "25 migrations", { size: 12, anchor: "middle", color: C.gray });
+
+  k.arrow(340, 140, 306, 158, { color: C.amber, dash: [5, 4], bend: -0.12, head: 7 });
+  k.paper(270, 154, 32, 36, { fold: 7 });
+  k.lines(276, 167, 17, 3, 6);
+  k.text(310, 170, ["dump +", "manifest"], { size: 12.5, color: amberText, lh: 13 });
+
+  k.arrow(266, 174, 252, 174, { color: C.amber, dash: [4, 3], bend: 0, head: 6 });
+  k.ellipse(224, 160, 50, 12, k.fillWhite({ strokeWidth: 1.6 }));
+  k.line(199, 160, 199, 184, { strokeWidth: 1.6 });
+  k.line(249, 160, 249, 184, { strokeWidth: 1.6 });
+  k.path("M199 184 Q224 193 249 184", { strokeWidth: 1.6 });
+  k.text(224, 179, "restore", { size: 12.5, anchor: "middle" });
+  k.check(118, 166, 0.85, C.green);
+  k.text(136, 179, "verified", { size: 12.5, color: C.green });
+
+  /* ---------- One write ---------- */
+  var t = new SDSketch(document.getElementById("timing"), 501);
+  var B = 28, A = 170, P = 312;
+  [[B, "Browser"], [A, "App service"], [P, "PostgreSQL"]].forEach(function (h) {
+    t.text(Math.min(h[0], 306), 12, h[1], { family: SANS, size: 11.5, weight: 600, anchor: "middle" });
+    t.pen("M" + h[0] + " 20 L" + h[0] + " " + (h[0] === P ? 166 : 186), 1.1, C.hatchDark, { dash: "3 4" });
+  });
+  t.rect(P - 5, 50, 10, 106, { fill: C.blue, fillStyle: "hachure", hachureGap: 3.2, fillWeight: 0.8, stroke: C.blue, strokeWidth: 1.2, roughness: 0.3 });
+  t.lock(P + 17, 36, 0.62);
+
+  /* Numbered steps: the number sits just past the lifeline where the step starts. */
+  function step(y, from, to, n, label, o) {
+    o = o || {};
+    var dir = to > from ? 1 : -1;
+    t.arrow(from + dir * 2, y, to - dir * 6, y, { bend: 0, head: 7, color: o.color, dash: o.dash, width: 1.5 });
+    var x0 = Math.min(from, to) + 8;
+    if (n) t.text(x0, y - 6, String(n), { family: SANS, size: 11, weight: 700, color: C.blue });
+    if (o.cross) t.pen("M" + (x0 + 1) + " " + (y - 15) + " l7 7 M" + (x0 + 8) + " " + (y - 15) + " l-7 7", 1.7, C.red);
+    t.text(x0 + (n || o.cross ? 13 : 0), y - 6, label, { family: SANS, size: 11, color: o.color || C.ink });
+  }
+  step(36, B, A, 1, "save, base revision");
+  step(58, A, P, 2, "lock project row");
+  t.poly([[A, 71], [A + 7, 78], [A, 85], [A - 7, 78]], { fill: C.paper, fillStyle: "solid", strokeWidth: 1.4, roughness: 0.3 });
+  t.text(A + 12, 82, "3", { family: SANS, size: 11, weight: 700, color: C.blue });
+  t.text(A + 24, 82, "base still current?", { family: SANS, size: 11 });
+  step(102, A, B, 0, "409, nothing written", { color: C.red, dash: [5, 4], cross: true });
+  step(122, A, P, 4, "insert at seq. N+1");
+  step(142, A, P, 5, "Change Set, audit");
+  step(162, A, P, 6, "commit, unlock");
+  step(182, A, B, 0, "saved", { color: C.green });
+  t.text(338, 182, "retry", { size: 12.5, anchor: "end", color: C.gray });
+  t.arrow(295, 178, 308, 178, { bend: 0, head: 5, width: 1.2, color: C.gray });
+  t.text(291, 182, "lock timeout", { size: 12.5, anchor: "end", color: C.gray });
+
+  document.body.dataset.ready = "1";
+});
+</script>
+</body>
+</html>

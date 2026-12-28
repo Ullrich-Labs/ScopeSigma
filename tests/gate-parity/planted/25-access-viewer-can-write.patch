@@ -1,0 +1,13 @@
+diff --git a/src/application/project-access.ts b/src/application/project-access.ts
+index 787b1e44..43b2978c 100644
+--- a/src/application/project-access.ts
++++ b/src/application/project-access.ts
+@@ -95,7 +95,7 @@ export async function authorizeProject(db: Database, access: Access, projectId:
+     visibleProjectsWhere(access),
+   ));
+   if (!project) throw projectNotFound();
+-  if ((cap === "write" && project.role === "VIEWER") || (cap === "share" && project.role !== "OWNER")) {
++  if (cap === "share" && project.role !== "OWNER") {
+     throw new ApplicationError({ code: "PROJECT_PERMISSION_DENIED", httpStatus: 403,
+       message: cap === "share" ? "Owner access is required." : "Viewer access is read-only." });
+   }

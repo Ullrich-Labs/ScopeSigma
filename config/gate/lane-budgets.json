@@ -1,0 +1,149 @@
+{
+  "schema": 2,
+  "tier": "change",
+  "totalBudgetSeconds": 120,
+  "growthWarning": {
+    "ratio": 1.2,
+    "minExtraSeconds": 5
+  },
+  "recorded": {
+    "mac-gate-host": {
+      "1c2b5e41cdf0e5c0d71aab4a02ec858a1ed854843e35fd547c244dfa50ad95ff": {
+        "scenario": "plain-product",
+        "path": "src/application/about-service.ts",
+        "lanes": {
+          "static": { "seconds": 13, "budgetSeconds": 20 },
+          "unit": { "seconds": 58, "budgetSeconds": 75 },
+          "build": { "seconds": 22, "budgetSeconds": 30 },
+          "browser": { "seconds": 19, "budgetSeconds": 25 }
+        },
+        "total": 113,
+        "selection": {
+          "static": {
+            "fingerprint": "bb5bb1b3a77487eecdeb0af136abad36d6d9d84ba2480015de68f2e21a70372a",
+            "files": 0
+          },
+          "unit": {
+            "fingerprint": "2fcd4724c8fd6c2996e01b38f24df9698fee94e0234e2c2e81d29c73b36ef86f",
+            "files": 257,
+            "groups": [
+              "integrity-audit",
+              "integrity-audit-guards",
+              "write-protocol"
+            ]
+          },
+          "build": {
+            "fingerprint": "bb5bb1b3a77487eecdeb0af136abad36d6d9d84ba2480015de68f2e21a70372a",
+            "files": 0
+          },
+          "browser": {
+            "fingerprint": "7441a01b474918db4e3784686e0b29bacba819e5d74b976442f019a5912e6a9b",
+            "files": 19
+          }
+        },
+        "workers": {
+          "browser": 3,
+          "serial": 3,
+          "database": 3,
+          "pure": 3,
+          "schedule": "sequential",
+          "unitSchedule": "phased"
+        },
+        "unitCases": 3404,
+        "browserTests": 45,
+        "recordedAt": "2026-12-01",
+        "head": "e0d314c3f96c524cb7881e8f07e2c663ad62f03d"
+      },
+      "e26848c54775af284266be51a4deada86c36a6a8e5ee6a514614b0f282caa6fe": {
+        "scenario": "scope",
+        "path": "src/features/scope/workspace-screen.tsx",
+        "lanes": {
+          "static": { "seconds": 13, "budgetSeconds": 20 },
+          "unit": { "seconds": 58, "budgetSeconds": 70 },
+          "build": { "seconds": 22, "budgetSeconds": 30 },
+          "browser": { "seconds": 37, "budgetSeconds": 45 }
+        },
+        "total": 131,
+        "selection": {
+          "static": {
+            "fingerprint": "bb5bb1b3a77487eecdeb0af136abad36d6d9d84ba2480015de68f2e21a70372a",
+            "files": 0
+          },
+          "unit": {
+            "fingerprint": "2fcd4724c8fd6c2996e01b38f24df9698fee94e0234e2c2e81d29c73b36ef86f",
+            "files": 257,
+            "groups": [
+              "integrity-audit",
+              "integrity-audit-guards",
+              "write-protocol"
+            ]
+          },
+          "build": {
+            "fingerprint": "bb5bb1b3a77487eecdeb0af136abad36d6d9d84ba2480015de68f2e21a70372a",
+            "files": 0
+          },
+          "browser": {
+            "fingerprint": "3fe2b1af583daaf755c2d817c07495fb2772923e1b9ba51c0acf2821c05bb325",
+            "files": 30
+          }
+        },
+        "workers": {
+          "browser": 3,
+          "serial": 3,
+          "database": 3,
+          "pure": 3,
+          "schedule": "sequential",
+          "unitSchedule": "phased"
+        },
+        "unitCases": 3404,
+        "browserTests": 102,
+        "recordedAt": "2026-12-01",
+        "head": "e0d314c3f96c524cb7881e8f07e2c663ad62f03d"
+      },
+      "b7fab853dcd1f54e8123e5a861cea3e43d87a3aec9c4b3d3346deeed9e7b18b4": {
+        "scenario": "editing",
+        "path": "src/features/editing/editing-workbench.tsx",
+        "lanes": {
+          "static": { "seconds": 13, "budgetSeconds": 20 },
+          "unit": { "seconds": 57, "budgetSeconds": 70 },
+          "build": { "seconds": 21, "budgetSeconds": 30 },
+          "browser": { "seconds": 41, "budgetSeconds": 50 }
+        },
+        "total": 133,
+        "selection": {
+          "static": {
+            "fingerprint": "bb5bb1b3a77487eecdeb0af136abad36d6d9d84ba2480015de68f2e21a70372a",
+            "files": 0
+          },
+          "unit": {
+            "fingerprint": "661b445aa8d0e6b4ee8e4c3c3a685700f3943deb215beab4c1360fbfc9da923a",
+            "files": 254,
+            "groups": [
+              "write-protocol"
+            ]
+          },
+          "build": {
+            "fingerprint": "bb5bb1b3a77487eecdeb0af136abad36d6d9d84ba2480015de68f2e21a70372a",
+            "files": 0
+          },
+          "browser": {
+            "fingerprint": "8c1ff4d5e2a3132be4455a5712dfe84cb3e92a7765ed998a66994eb82855b82b",
+            "files": 35
+          }
+        },
+        "workers": {
+          "browser": 3,
+          "serial": 3,
+          "database": 3,
+          "pure": 3,
+          "schedule": "sequential",
+          "unitSchedule": "phased"
+        },
+        "unitCases": 3297,
+        "browserTests": 88,
+        "recordedAt": "2026-12-01",
+        "head": "e0d314c3f96c524cb7881e8f07e2c663ad62f03d"
+      }
+    }
+  }
+}

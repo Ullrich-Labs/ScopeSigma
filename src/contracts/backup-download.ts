@@ -1,0 +1,4 @@
+/** Stable client-safe codes returned by backup preparation and download admission. */
+export type BackupDownloadErrorCode = "BACKUP_RATE_LIMITED" | "BACKUP_STORAGE_FULL" | "BACKUP_PACKAGING_FAILED" | "BACKUP_BUSY" | "BACKUP_UNAVAILABLE"
+  | "INVALID_BACKUP_CONFIGURATION" | "BACKUP_HOST_REJECTED" | "BACKUP_ORIGIN_REJECTED" | "BACKUP_JSON_REQUIRED"
+  | "BACKUP_REQUEST_TOO_LARGE" | "INVALID_BACKUP_REQUEST";

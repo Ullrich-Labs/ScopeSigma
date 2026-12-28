@@ -1,0 +1,286 @@
+.grid-frame {
+  flex:1;
+  min-height:0;
+  position:relative;
+  background:var(--surface);
+  border:1px solid var(--control-line);
+  border-radius:4px;
+  overflow:hidden
+}
+.scope-grid {
+  height:100%;
+  width:100%;
+  overflow:auto;
+  position:relative;
+  scrollbar-width:thin;
+  scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track)
+}
+.grid-heading {
+  position:sticky;
+  top:0;
+  z-index:5;
+  height:38px;
+  background:var(--surface-heading);
+  color:var(--text);
+  font-size:var(--type-grid-heading);
+  font-weight:600;
+  border-bottom:1px solid var(--control-line)
+}
+.grid-row {
+  display:flex;
+  align-items:stretch;
+  width:100%;
+  height:38px
+}
+.grid-cell {
+  display:flex;
+  align-items:center;
+  padding:0 12px;
+  flex:0 0 auto;
+  overflow:hidden;
+  white-space:nowrap;
+  min-width:0
+}
+.grid-cell>span {
+  overflow:hidden;
+  text-overflow:ellipsis
+}
+.cell-code {
+  position:sticky;
+  left:0;
+  z-index:2;
+  background:inherit
+}
+.cell-title {
+  position:sticky;
+  left:112px;
+  z-index:2;
+  background:inherit;
+  border-right:1px solid var(--line);
+  box-shadow:3px 0 5px var(--shadow-sticky)
+}
+.grid-heading .cell-code,.grid-heading .cell-title {
+  background:var(--surface-heading);
+  z-index:6
+}
+.grid-body {
+  position:relative
+}
+.data-row {
+  background:var(--surface);
+  border-bottom:1px solid var(--line-subtle);
+  font-size:var(--type-grid-cell)
+}
+.data-row.is-group {
+  background:var(--surface-group);
+  font-weight:600;
+  color:var(--text)
+}
+.data-row:hover {
+  background:var(--surface-hover)
+}
+.data-row.is-selected {
+  background:var(--surface-selected)
+}
+.data-row.is-selected .item-link {
+  text-decoration:underline;
+  text-decoration-style:double
+}
+.data-row:focus {
+  outline:2px solid var(--focus);
+  outline-offset:-2px
+}
+/* Attention stripe and selection bar (ADR-075 §5 Grid): a 3 px bar at the row's left edge on the pinned Outline cell.
+   Both repeat text already shown (Validation; aria-selected and the double-underlined title), invariant 20. The
+   selection bar wins on a selected row that also needs attention. */
+/* Prefixed with .scope-grid so the unpinned-column rule (14-details-pane.css, box-shadow:none) never removes the bars. */
+.scope-grid .data-row.needs-attention>.cell-code {
+  box-shadow:inset 3px 0 0 var(--attention-stripe)
+}
+.scope-grid .data-row.is-selected>.cell-code {
+  box-shadow:inset 3px 0 0 var(--accent)
+}
+/* Cell values (outline code, estimate kind, attention note, "Unassigned") are grid-cell 13px (#764 review). */
+.code-text {
+  color:var(--muted);
+  font-size:var(--type-grid-cell);
+  font-variant-numeric:tabular-nums
+}
+.data-row.is-group .code-text {
+  color:var(--text)
+}
+.title-content {
+  display:flex;
+  gap:6px;
+  align-items:center;
+  width:100%;
+  min-width:0
+}
+/* Indent guides: one vertical line per ancestor level, centred under the parent's chevron. Decorative. */
+.indent-guides {
+  align-self:stretch;
+  flex-shrink:0;
+  margin-right:-6px;
+  background:repeating-linear-gradient(to right,transparent 0 6px,var(--indent-guide) 6px 7px,transparent 7px 16px)
+}
+.expand-button {
+  border:0;
+  background:none;
+  padding:2px 0;
+  display:flex;
+  flex-shrink:0;
+  color:var(--text-secondary)
+}
+.expand-spacer {
+  width:14px;
+  flex-shrink:0
+}
+.node-icon {
+  flex-shrink:0;
+  color:var(--muted)
+}
+.item-link {
+  display:block;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  background:none;
+  border:0;
+  padding:3px 0;
+  text-align:left;
+  color:inherit;
+  font-weight:inherit
+}
+.item-link:hover {
+  color:var(--accent)
+}
+.group-count {
+  flex-shrink:0;
+  min-width:18px;
+  padding:1px 6px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:var(--surface);
+  color:var(--text-secondary);
+  font-size:var(--type-hint);
+  font-weight:500;
+  text-align:center;
+  font-variant-numeric:tabular-nums
+}
+.estimate-kind {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  font-size:var(--type-grid-cell);
+  font-weight:500;
+  padding:3px 6px;
+  border-radius:3px
+}
+.estimate-kind.rollup {
+  padding-left:0;
+  color:var(--text-secondary)
+}
+.estimate-kind.none {
+  padding-left:0;
+  color:var(--muted);
+  font-weight:400
+}
+.estimate-kind.direct {
+  background:var(--accent-subtle);
+  color:var(--accent)
+}
+.cell-hours, .cell-actual, .cell-completion {
+  justify-content:flex-end
+}
+.hours-value {
+  display:flex;
+  align-items:center;
+  font-size:var(--type-grid-cell);
+  font-variant-numeric:tabular-nums
+}
+.data-row.is-group .hours-value {
+  font-weight:600
+}
+.partial-mark {
+  display:inline-flex;
+  flex-shrink:0;
+  color:var(--warning);
+  margin-left:4px
+}
+.phase-origin-mark {
+  flex-shrink:0;
+  color:var(--muted);
+  font-size:var(--type-caption);
+  font-weight:400;
+  margin-left:6px
+}
+.attention-note {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  flex-shrink:0;
+  color:var(--warning);
+  font-size:var(--type-grid-cell);
+  font-weight:500;
+  white-space:nowrap
+}
+.empty-value {
+  color:var(--muted);
+  font-weight:400
+}
+.hours-value>.empty-value {
+  margin-left:auto
+}
+.unassigned {
+  font-size:var(--type-grid-cell);
+  font-style:italic
+}
+.validation-state {
+  display:flex;
+  gap:6px;
+  align-items:center;
+  color:var(--success);
+  font-size:var(--type-control);
+  font-weight:500
+}
+.validation-state.has-warning {
+  color:var(--warning)
+}
+
+/* Cell focus stays inside pinned columns and the grid frame (#123). */
+.grid-body [role="gridcell"]:focus-visible {
+  outline:2px solid var(--focus);
+  outline-offset:-2px;
+}
+
+/* Hidden-column cue (#768): a fade at the edge where columns continue, with a button that scrolls one column.
+   It sits beside the scroll container (inline insets keep it off the pinned columns and the scrollbars) and only
+   the button takes the pointer. */
+.grid-edge {
+  position:absolute;
+  z-index:6;
+  top:0;
+  width:36px;
+  display:flex;
+  align-items:center;
+  pointer-events:none
+}
+.grid-edge--start { justify-content:flex-start; padding-left:4px; background:linear-gradient(to right,var(--surface),transparent) }
+.grid-edge--end { justify-content:flex-end; padding-right:4px; background:linear-gradient(to left,var(--surface),transparent) }
+.grid-edge__button {
+  pointer-events:auto;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:24px;
+  height:24px;
+  padding:0;
+  border:1px solid var(--control-border);
+  border-radius:999px;
+  background:var(--surface);
+  color:var(--text-secondary);
+  box-shadow:0 2px 6px var(--shadow-popover);
+  cursor:pointer
+}
+.grid-edge__button:hover { border-color:var(--control-hover); background:var(--surface-hover); color:var(--text) }

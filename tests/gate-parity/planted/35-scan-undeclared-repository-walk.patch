@@ -1,0 +1,11 @@
+diff --git a/src/verification/parity-unmapped-scan.test.ts b/src/verification/parity-unmapped-scan.test.ts
+new file mode 100644
+--- /dev/null
++++ b/src/verification/parity-unmapped-scan.test.ts
+@@ -0,0 +1,6 @@
++import { readdirSync } from "node:fs";
++import { expect, it } from "vitest";
++
++it("finds the gate selector test by scanning the repository", () => {
++  expect(readdirSync("src/verification")).toContain("change-selection.test.ts");
++});

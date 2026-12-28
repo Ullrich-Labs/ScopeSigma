@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScopeΣ known limitations</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/manual.css">
+<style>
+  .lim { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm; margin-top: 4mm }
+  .lim .card { padding-block: 2mm }
+  .lim .card h3 { font-size: 10.5pt }
+  .lim .card p { font-size: 8.8pt; margin-top: .8mm; line-height: 1.4 }
+  .lim .card .k { margin-bottom: .6mm }
+</style>
+</head>
+<body>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Known limitations · v0.8.2</span></header>
+  <h1>Know the <span style="color:var(--blue)">limits</span></h1>
+  <p class="intro">Read this before you install ScopeΣ or start a pilot.</p>
+  <div class="lim">
+    <div class="card"><div class="k">Access</div><h3>Local mode has no login</h3><p>Without Microsoft sign-in, anyone who reaches the address can view and edit every project and download a backup; names are attribution only. Microsoft Entra sign-in with project roles needs a separate cutover. Never expose the app to the internet.</p></div>
+    <div class="card"><div class="k">Operations</div><h3>One server, no standby</h3><p>Backups and copies to another device are the operator’s job. Nothing is scheduled automatically.</p></div>
+    <div class="card"><div class="k">Database</div><h3>PostgreSQL 19 required</h3><p>Updates need the same PostgreSQL major and a matching migration history. From PostgreSQL 18, move projects with project files; they carry active state only, without baselines or history.</p></div>
+    <div class="card"><div class="k">Updates</div><h3>Recovery ends at acceptance</h3><p>Updates offer status, resume and a verified restore until you accept them; after that, only forward recovery. A committed migration needs an operator-confirmed restore to reverse. Direct updates to this release still need acceptance testing.</p></div>
+    <div class="card"><div class="k">Platform</div><h3>Linux x86_64 is verified</h3><p>The release bundle and production run on Linux x86_64. Windows Docker Desktop is supported for local use and testing: <span class="nv">NOT VERIFIED</span> until the owner’s Windows test passes. macOS production is unverified.</p></div>
+    <div class="card"><div class="k">Browsers</div><h3>Chromium at two sizes</h3><p>Tested in Chromium at 1440 × 900 and 1280 × 720. Other browsers, including other Chromium-based ones: <span class="nv">NOT VERIFIED</span>. Screen readers are not tested.</p></div>
+    <div class="card"><div class="k">Reports</div><h3>Totals must reconcile</h3><p>If totals fail the check, the customer report warns and hides its charts. Hold the PDF and Excel file until the warning is resolved.</p></div>
+    <div class="card"><div class="k">Calculations</div><h3>No workbook parity, no import</h3><p>Legacy PSP was checked against a censored workbook copy; the original comparison is pending. Workbook import is retired; data comes from project files or is typed in.</p></div>
+    <div class="card"><div class="k">Calculators</div><h3>Configured calculators are provisional</h3><p>The PLC starter uses best-estimate reference hours without calibration. No safety assessment, bulk conversion, formula editor or role restrictions. They do not travel in project files; keep a whole-installation backup.</p></div>
+    <div class="card"><div class="k">Staffing</div><h3>Calculated, read-only</h3><p>From the working project only, not a baseline. Needs a Department/Expertise and phase hours on each work package. FTE is a phase average over Monday-to-Friday working days without holiday calendars; phases without dates show —.</p></div>
+    <div class="card"><div class="k">Weekly hours</div><h3>Totals per work package</h3><p>Hours by week opens in Progress once a baseline exists. While Weekly hours import is on, make only the Tuesday import; a later import of the same week replaces it and changes that week’s figures. The contract split uses the current contract type, so a type change also moves earlier weeks. Setting and weeks do not travel with project files or copies.</p></div>
+    <div class="card"><div class="k">Exports</div><h3>Office round trips unconfirmed</h3><p>Successive MS Project merges in MS Project desktop, and recalculation of the Staffing workbook in Excel desktop and Excel for the web: <span class="nv">NOT VERIFIED</span>. Nothing comes back from MS Project.</p></div>
+  </div>
+  <p class="small" style="margin-top:5mm">The full list with evidence is section 5 of the V0 acceptance pack (operator records).</p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ known limitations · v0.8.2 · December 2026</span><span>1</span></footer>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,185 @@
+{
+  "omittedPaths": [
+    {
+      "file": "config/public-snapshot/exclude.txt",
+      "literal": ".github/README.md",
+      "reason": "Declares the private front page exclusion without reading the page."
+    },
+    {
+      "file": "config/public-snapshot/allowlist.json",
+      "literal": ".github/README.md",
+      "reason": "Records the exact private front page exclusion declaration."
+    },
+    {
+      "file": "config/gate/gate-map.json",
+      "literal": ".github/README.md",
+      "reason": "Gate-map tier rule for the omitted private front page; the rule names a pattern and never reads the page."
+    },
+    {
+      "file": "scripts/dev/wave/test_wave.py",
+      "literal": "logs/prstats/2026-11.jsonl",
+      "reason": "Test fixture path inside a temporary directory; the test writes it itself and never reads the private log."
+    },
+    {
+      "file": "config/public-snapshot/allowlist.json",
+      "literal": "logs/prstats/2026-11.jsonl",
+      "reason": "Records the exact test fixture path allowed for scripts/dev/wave/test_wave.py."
+    },
+    {
+      "file": "src/verification/gate-tier.test.ts",
+      "literal": ".github/README.md",
+      "reason": "Gate-map classification input; the test classifies the path string and never reads the page."
+    },
+    {
+      "file": "config/public-snapshot/exclude.txt",
+      "literal": "docs/operations/SITE_PRIVATE.md",
+      "reason": "Exclusion-policy declaration; this path is deliberately omitted rather than loaded."
+    },
+    {
+      "file": "config/public-snapshot/allowlist.json",
+      "literal": "docs/operations/SITE_PRIVATE.md",
+      "reason": "Allowlist inventory of the deliberate exclusion-policy reference."
+    },
+    {
+      "file": "config/gate/test-tiers.json",
+      "literal": "docs/operations/SITE_PRIVATE.md",
+      "reason": "Changed-path trigger for the unit test group guard. The selector matches the path without reading the omitted file."
+    },
+    {
+      "file": "config/public-snapshot/exclude.txt",
+      "literal": "docs/operations/pilot/candidate-pack.md",
+      "reason": "Exclusion-policy declaration; this path is deliberately omitted rather than loaded."
+    },
+    {
+      "file": "config/public-snapshot/allowlist.json",
+      "literal": "docs/operations/pilot/candidate-pack.md",
+      "reason": "Allowlist inventory of the deliberate exclusion-policy reference."
+    },
+    {
+      "file": "config/public-snapshot/exclude.txt",
+      "literal": "docs/operations/pilot/v0-acceptance-pack.md",
+      "reason": "Exclusion-policy declaration; this path is deliberately omitted rather than loaded."
+    },
+    {
+      "file": "config/public-snapshot/allowlist.json",
+      "literal": "docs/operations/pilot/v0-acceptance-pack.md",
+      "reason": "Allowlist inventory of the deliberate exclusion-policy reference."
+    },
+    {
+      "file": "config/public-snapshot/exclude.txt",
+      "literal": "docs/operations/pilot/authorization.md",
+      "reason": "Exclusion-policy declaration; this path is deliberately omitted rather than loaded."
+    },
+    {
+      "file": "config/public-snapshot/allowlist.json",
+      "literal": "docs/operations/pilot/authorization.md",
+      "reason": "Allowlist inventory of the deliberate exclusion-policy reference."
+    },
+    {
+      "file": "config/public-snapshot/exclude.txt",
+      "literal": "docs/archive/M7_RELEASE_ACCEPTANCE.md",
+      "reason": "Exclusion-policy declaration; this path is deliberately omitted rather than loaded."
+    },
+    {
+      "file": "config/public-snapshot/allowlist.json",
+      "literal": "docs/archive/M7_RELEASE_ACCEPTANCE.md",
+      "reason": "Allowlist inventory of the deliberate exclusion-policy reference."
+    },
+    {
+      "file": "scripts/dev/check-doc-links.mjs",
+      "literal": "logs/MOVED.tsv",
+      "reason": "Optional history map guarded by existsSync; self-tests create synthetic maps in temporary directories."
+    },
+    {
+      "file": "config/public-snapshot/allowlist.json",
+      "literal": "logs/MOVED.tsv",
+      "reason": "Inventory of the optional-history checker exception."
+    },
+    {
+      "file": "scripts/dev/check-doc-links.mjs",
+      "literal": "logs/delivery/2026-11.md",
+      "reason": "Self-tests create this synthetic history destination in temporary directories; no omitted repository log is read."
+    },
+    {
+      "file": "config/public-snapshot/allowlist.json",
+      "literal": "logs/delivery/2026-11.md",
+      "reason": "Inventory of the synthetic documentation-checker fixture exception."
+    },
+    {
+      "file": "scripts/dev/wave/test_wave.py",
+      "literal": "logs/delivery/2026-11.md",
+      "reason": "Wave carry-over tests use this path as synthetic records-diff output and never read the omitted log (#384)."
+    },
+    {
+      "file": "scripts/release/build-public-snapshot.mjs",
+      "literal": "docs/operations/SITE_PRIVATE.md",
+      "reason": "Enforces the mandatory private-site exclusion; never reads its contents."
+    },
+    {
+      "file": "src/verification/public-snapshot.test.ts",
+      "literal": "docs/operations/SITE_PRIVATE.md",
+      "reason": "Tests private-site exclusion using synthetic policy fixtures; no omitted site file is read."
+    },
+    {
+      "file": "src/verification/gate-tier.test.ts",
+      "literal": "logs/delivery/2026-11.md",
+      "reason": "Gate-tier classification fixture: a changed-path string the test classifies; the file is never read (#142, #171)."
+    },
+    {
+      "file": "config/public-snapshot/allowlist.json",
+      "literal": "logs/delivery/2026-11.md",
+      "reason": "Allowlist inventory of the gate-tier fixture reference."
+    },
+    {
+      "file": "src/verification/gate-tier.test.ts",
+      "literal": "logs/deployments.jsonl",
+      "reason": "Gate-tier classification fixture: a changed-path string the test classifies; the file is never read (#142, #171)."
+    },
+    {
+      "file": "config/public-snapshot/allowlist.json",
+      "literal": "logs/deployments.jsonl",
+      "reason": "Allowlist inventory of the gate-tier fixture reference."
+    },
+    {
+      "file": "config/public-snapshot/exclude.txt",
+      "literal": "config/gate/former-names.json",
+      "reason": "Exclusion-policy declaration; the private former-name hashes are omitted from public snapshots (#711)."
+    },
+    {
+      "file": "config/public-snapshot/allowlist.json",
+      "literal": "config/gate/former-names.json",
+      "reason": "Allowlist inventory of the omitted former-name policy references (#711)."
+    },
+    {
+      "file": "scripts/dev/check-former-names.mjs",
+      "literal": "config/gate/former-names.json",
+      "reason": "Optional policy path guarded by hasFormerNamePolicy; the gate skips the check when absent in a public snapshot (#711)."
+    },
+    {
+      "file": "scripts/dev/standalone-trace-policy.json",
+      "literal": "config/gate/former-names.json",
+      "reason": "Standalone trace exclusion glob for the omitted former-name policy; never reads the file (#711)."
+    },
+    {
+      "file": "config/unit-test-groups.json",
+      "literal": "config/gate/former-names.json",
+      "reason": "Private-repository fixture pin for gate-wrapper; absent in public snapshots (#711)."
+    },
+    {
+      "file": "src/verification/gate-wrapper.test.ts",
+      "literal": "config/gate/former-names.json",
+      "reason": "Tests the former-names check using synthetic temporary policies and verifies skipping when absent (#711)."
+    },
+    {
+      "file": "src/verification/public-snapshot.test.ts",
+      "literal": "config/gate/former-names.json",
+      "reason": "Tests that the public snapshot omits the former-name policy (#711)."
+    },
+    {
+      "file": "src/verification/unit-test-groups.test.ts",
+      "literal": "config/gate/former-names.json",
+      "reason": "Tests that public-snapshot fixture validation accepts the omitted former-name policy when absent (#711)."
+    }
+  ],
+  "privateRepositories": []
+}

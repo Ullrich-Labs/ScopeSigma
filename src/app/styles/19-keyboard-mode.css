@@ -1,0 +1,18 @@
+/* D-143: one mode pill with independently focusable toggle and menu segments. */
+.mode-split .mode-trigger { border-radius:6px 0 0 6px; border-right:0 }
+.mode-options { width:28px; flex:0 0 28px; height:34px; padding:0; border:1px solid var(--control-border); border-radius:0 6px 6px 0; background:var(--surface); color:var(--text) }
+.mode-options:hover:not(:disabled) { background:var(--surface-hover); border-color:var(--control-hover) }
+.mode-options.mode-trigger--editing { border-color:var(--editing-bar-border); background:var(--editing-bar-bg); color:var(--editing-bar-text) }
+.mode-options.mode-trigger--editing:hover:not(:disabled) { border-color:var(--editing-bar-border); background:var(--editing-bar-bg); color:var(--editing-bar-text); filter:brightness(.97) }
+.mode-options:disabled { border-color:var(--line); background:var(--surface-subtle); color:var(--muted) }
+.mode-split button:focus-visible { position:relative; z-index:1; outline:2px solid var(--focus); outline-offset:2px }
+.shortcut-hint { margin-left:auto; flex-shrink:0; color:var(--muted); font:var(--type-caption) var(--font-mono,monospace); white-space:nowrap }
+.keyboard-shortcuts { width:min(700px,calc(100vw - 32px)) }
+.keyboard-shortcuts .backup-dialog-body { overflow-y:auto }
+.keyboard-shortcuts .backup-dialog-body:focus-visible { outline:2px solid var(--focus); outline-offset:-2px }
+.keyboard-shortcuts h3 { margin:16px 0 4px; font-size:var(--type-body); font-weight:650 }
+.shortcuts-switch { display:flex; align-items:center; gap:8px; font-weight:600 }
+.shortcuts-table { width:100%; border-collapse:collapse; text-align:left; font-size:var(--type-body) }
+.shortcuts-table th,.shortcuts-table td { padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top }
+.shortcuts-table th:first-child,.shortcuts-table td:first-child { width:175px }
+.shortcuts-table kbd { font-size:var(--type-control); white-space:normal }

@@ -1,0 +1,12 @@
+{
+  "milestone": "M3",
+  "status": "ACCEPTED",
+  "approvalDate": "2026-09-30",
+  "declaredBy": "Project user",
+  "assurance": "LOCAL_UNVERIFIED",
+  "evidenceSourceRevision": "db81ef9d29817380b601b505a6509fc6cbc3c8f2",
+  "approvalText": "I approve M3, continue.",
+  "scopeClarification": "The censored source was contextual. The final product need not reproduce it. Validate separately against the original non-censored document.",
+  "originalSourceValidation": "PENDING_REFERENCE",
+  "decision": "ADR-024"
+}

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ScopeΣ engineer poster</title>
+<link rel="stylesheet" href="../shared/fonts/inter/fonts.css">
+<link rel="stylesheet" href="../shared/fonts/patrickhand/fonts.css">
+<link rel="stylesheet" href="../shared/page.css">
+<style>
+  @page { size: 297mm 210mm; margin: 0 }
+  :root { --ink:#1e2a38; --gray:#5f6b7a; --blue:#235ac7; --bg:#f7f8fa; }
+  body { font-family: Inter, sans-serif; color: var(--ink) }
+  ::selection { background: #e0e9f9 }
+  .page { width: 297mm; height: 210mm; background: var(--bg); padding: 9mm 12mm 6.5mm; display: flex; flex-direction: column }
+  .mast { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 2mm; border-bottom: 1.5px solid var(--ink) }
+  .brand { display: flex; align-items: baseline; gap: 2.4mm }
+  .brand .wordmark { font-size: 15pt }
+  .doc { font-size: 8.6pt; font-weight: 500; color: var(--gray) }
+  h1 { margin: 4.5mm 0 0; font-size: 30pt; font-weight: 700; letter-spacing: -.025em; line-height: 1.05 }
+  h1 em { font-style: normal; color: var(--blue) }
+  .sub { margin: 1.2mm 0 0; font-family: "Patrick Hand", Inter, cursive; font-size: 15pt; color: var(--gray) }
+  .art { margin-top: 4mm; width: 273mm; height: 150mm }
+  .art svg { display: block; width: 100%; height: 100% }
+  .spacer { flex: 1 }
+  .foot { display: flex; justify-content: space-between; font-size: 8.6pt; color: var(--gray) }
+</style>
+</head>
+<body data-wait>
+<main class="page">
+  <header class="mast">
+    <div class="brand"><span class="wordmark">Scope<span>Σ</span></span></div>
+    <div class="doc">For engineers · editing work packages and estimates</div>
+  </header>
+  <h1>Safe to <em>just edit</em></h1>
+  <p class="sub">Five things that go wrong in a shared workbook, and what ScopeΣ does instead</p>
+  <div class="art"><svg id="art" viewBox="0 0 1092 600" role="img" aria-label="Five columns. Who changed this? Every change carries your name: Edit mode starts only after you enter a name, as an attribution, not a login. Which copy is the real one? Every edit goes into a Change Set, shown with its reason in the amber editing bar. Did the formula still work? An estimate saves only after a successful preview, and leaving asks before discarding. Someone saved over my edit? Conflicts are caught: HTTP 409, nothing written; reapply, review, then save. What was it before? History keeps every revision with its Change Set, reason and name."></svg></div>
+  <div class="spacer"></div>
+  <footer class="foot">
+    <span>ScopeΣ v0.5.0 · November 2026</span>
+    <span>Sketch; names, codes and values are illustrative.</span>
+  </footer>
+</main>
+<script src="../shared/vendor/rough.js"></script>
+<script src="../shared/sketch.js"></script>
+<script>
+document.fonts.ready.then(function () {
+  var k = new SDSketch(document.getElementById("art"), 601);
+  var C = SDSketch.C, SANS = SDSketch.SANS;
+  var amberFill = "#fbe7c2", W = 200, STEP = 223;
+
+  function cross(x, y, s) {
+    s = s || 1;
+    k.pen("M" + x + " " + y + " l" + 11 * s + " " + 11 * s + " M" + (x + 11 * s) + " " + y + " l" + -11 * s + " " + 11 * s, 2, C.red);
+  }
+  function label(y, t) { k.text(0, y, t, { family: SANS, size: 12, weight: 700, ls: "0.14em", color: C.gray }); }
+  function btn(x, y, w, t, o) {
+    o = o || {};
+    k.rect(x, y, w, 22, o.fill ? { fill: C.blue, fillStyle: "solid", stroke: C.blue, strokeWidth: 1.3, roughness: 0.35 } : k.fillWhite({ strokeWidth: 1.3, stroke: o.stroke || C.ink, roughness: 0.35 }));
+    k.text(x + w / 2, y + 15.5, t, { family: SANS, size: o.size || 12, weight: 500, anchor: "middle", color: o.fill ? "#fff" : (o.stroke || C.ink) });
+  }
+
+  label(14, "IN A SHARED WORKBOOK");
+  k.pen("M0 116 L1092 116", 1.4, C.hatchDark, { dash: "7 6" });
+  label(146, "IN SCOPEΣ");
+
+  var cols = [
+    { fear: ["Who changed", "this?"], title: "Your name on it", lines: ["Edit mode starts only after", "you enter a name. It is an", "attribution, not a login."] },
+    { fear: ["Why was this", "changed?"], title: "Reason on record", lines: ["Every edit belongs to a", "Change Set with a reason.", "The amber bar shows which one."] },
+    { fear: ["Did the formula", "still work?"], title: "Preview before Save", lines: ["An estimate saves only after", "a successful preview. Leaving", "asks before discarding."] },
+    { fear: ["Did someone save", "over my edit?"], title: "Conflicts caught", lines: ["A colleague saved first?", "HTTP 409, nothing written.", "Reapply, review, then save."] },
+    { fear: ["What was it", "before?"], title: "History keeps it", lines: ["Each revision keeps its", "Change Set, reason and name.", "Nothing is edited in place."] }
+  ];
+
+  cols.forEach(function (c, i) {
+    var x = i * STEP;
+    cross(x + 2, 44, 1);
+    k.text(x + 24, 55, c.fear, { size: 21, color: C.gray, lh: 23 });
+    k.check(x, 364, 1, C.green);
+    k.text(x + 24, 380, c.title, { size: 21 });
+    k.text(x, 410, c.lines, { family: SANS, size: 13, color: C.gray, lh: 18 });
+  });
+
+  /* safeguard sketches sit 26 units lower than their drawn coordinates */
+  var sketches = k.g("translate(0,26)");
+  k.layer = sketches;
+
+  /* 1  Your name */
+  (function (x) {
+    k.rect(x + 14, 150, 172, 108, k.fillWhite({ strokeWidth: 1.7 }));
+    k.text(x + 28, 174, "Your name", { family: SANS, size: 13, weight: 600 });
+    k.rect(x + 28, 184, 144, 26, k.fillWhite({ strokeWidth: 1.2, stroke: C.blue }));
+    k.text(x + 36, 202, "René U.", { size: 16 });
+    btn(x + 112, 222, 60, "Save", { fill: true });
+    k.rect(x + 4, 274, 192, 26, { fill: amberFill, fillStyle: "solid", stroke: C.amber, strokeWidth: 1.3, roughness: 0.4 });
+    k.text(x + 14, 292, "Editing as René U.", { family: SANS, size: 12, weight: 600 });
+  })(0);
+
+  /* 2  Change Set */
+  (function (x) {
+    k.rect(x + 4, 146, 192, 26, { fill: amberFill, fillStyle: "solid", stroke: C.amber, strokeWidth: 1.3, roughness: 0.4 });
+    k.text(x + 12, 164, "Change Set SCOPE-04", { family: SANS, size: 12, weight: 600 });
+    k.arrow(x + 100, 176, x + 100, 196, { bend: 0, head: 6, width: 1.3 });
+    k.paper(x + 36, 200, 128, 102, { fold: 12 });
+    k.text(x + 48, 222, "Change Set", { size: 16 });
+    k.text(x + 48, 244, ["reason:", "clarified scope"], { size: 14, color: C.gray, lh: 17 });
+    k.text(x + 48, 286, "SCOPE-04", { family: SANS, size: 12, weight: 600, color: C.gray });
+  })(STEP);
+
+  /* 3  Preview before Save */
+  (function (x) {
+    k.rect(x + 10, 146, 180, 156, k.fillWhite({ strokeWidth: 1.7 }));
+    k.text(x + 24, 170, "Robot cell · estimate", { family: SANS, size: 13, weight: 600 });
+    k.text(x + 24, 206, "140 h", { size: 20, color: C.gray });
+    k.arrow(x + 76, 199, x + 106, 199, { bend: 0, head: 7, width: 1.5 });
+    k.text(x + 114, 206, "152 h", { size: 20, color: C.blue });
+    k.check(x + 24, 220, 0.7, C.green);
+    k.text(x + 40, 232, "preview passed", { size: 14, color: C.green });
+    btn(x + 18, 266, 52, "Preview");
+    btn(x + 76, 266, 50, "Cancel");
+    btn(x + 132, 266, 50, "Save", { fill: true });
+  })(2 * STEP);
+
+  /* 4  Conflict */
+  (function (x) {
+    k.rect(x + 10, 146, 180, 156, k.fillWhite({ strokeWidth: 1.7, stroke: C.red }));
+    k.text(x + 24, 170, "Conflict · nothing saved", { family: SANS, size: 12.5, weight: 600, color: C.red });
+    [["base", "140 h"], ["yours", "152 h"], ["current", "148 h"]].forEach(function (r, j) {
+      k.text(x + 24, 198 + j * 22, r[0], { size: 15, color: C.gray });
+      k.text(x + 176, 198 + j * 22, r[1], { size: 15, anchor: "end", color: j === 1 ? C.blue : C.ink });
+    });
+    btn(x + 22, 266, 156, "Reapply proposed changes", { stroke: C.blue, size: 11 });
+  })(3 * STEP);
+
+  /* 5  History */
+  (function (x) {
+    k.rect(x + 10, 146, 180, 156, k.fillWhite({ strokeWidth: 1.7 }));
+    k.text(x + 24, 170, "History", { family: SANS, size: 13, weight: 600 });
+    k.pen("M" + (x + 30) + " 190 L" + (x + 30) + " 284", 1.3, C.hatchDark);
+    [["René U. · SCOPE-04", "clarified scope · 152 h"], ["Kim Example · SCOPE-03", "new requirement · 148 h"], ["Sam Example · OFFER-01", "first estimate · 140 h"]].forEach(function (r, j) {
+      var y = 194 + j * 40;
+      k.circle(x + 30, y, 9, j ? k.fillWhite({ strokeWidth: 1.3 }) : { fill: C.blue, fillStyle: "solid", stroke: C.blue, strokeWidth: 1.3, roughness: 0.3 });
+      k.text(x + 42, y + 5, r[0], { size: 14 });
+      k.text(x + 42, y + 22, r[1], { size: 13, color: C.gray });
+    });
+  })(4 * STEP);
+
+  k.layer = k.svg;
+
+  /* goal */
+  k.highlightText(k.text(546, 546, "Edit freely. Every save is kept; nothing is silently overwritten.", { size: 32, anchor: "middle" }));
+
+  document.body.dataset.ready = "1";
+});
+</script>
+</body>
+</html>

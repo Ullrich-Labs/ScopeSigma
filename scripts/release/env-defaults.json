@@ -1,0 +1,47 @@
+[
+  {
+    "key": "COMPOSE_PROJECT_NAME",
+    "kind": "install-time"
+  },
+  {
+    "key": "SCOPESIGMA_PORT",
+    "kind": "safe-default",
+    "value": "8080"
+  },
+  {
+    "key": "SCOPESIGMA_BIND_ADDRESS",
+    "kind": "safe-default",
+    "value": "0.0.0.0"
+  },
+  {
+    "key": "SCOPESIGMA_ALLOWED_HOSTS",
+    "kind": "install-time"
+  },
+  {
+    "key": "POSTGRES_PASSWORD",
+    "kind": "generated-secret"
+  },
+  {
+    "key": "APP_DB_PASSWORD",
+    "kind": "generated-secret"
+  },
+  {
+    "key": "PURGE_DB_PASSWORD",
+    "kind": "generated-secret"
+  },
+  {
+    "key": "SCOPESIGMA_TIME_ZONE",
+    "kind": "safe-default",
+    "value": "UTC"
+  },
+  {
+    "key": "SCOPESIGMA_ADMIN_PASSWORD_HASH",
+    "kind": "safe-default",
+    "value": ""
+  },
+  {
+    "key": "SCOPESIGMA_BUG_REPORT_URL",
+    "kind": "commented-placeholder",
+    "value": ""
+  }
+]

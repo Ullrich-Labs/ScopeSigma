@@ -1,0 +1,84 @@
+/* Scope and Estimates content (D-137 / ADR-075 §2, slice 5): slim summary bar, then one card holding the grid
+   toolbar, today's filter row (until slice 11) and the grid. */
+.summary-bar { flex-shrink:0; display:flex; align-items:stretch; min-height:58px; margin-bottom:10px; border:1px solid var(--line); border-radius:6px; background:var(--surface) }
+.summary-tile { position:relative; display:flex; flex-direction:column; justify-content:center; gap:5px; min-width:140px; padding:7px 18px; border-right:1px solid var(--line-subtle) }
+.summary-tile>span:first-child,.demand-summary>summary>span { color:var(--muted); font-size:var(--type-caption) }
+.summary-tile strong { display:flex; align-items:baseline; gap:4px; font-size:19px; font-weight:650; line-height:1 }
+.summary-tile strong small { color:var(--muted); font-size:var(--type-caption); font-weight:400 }
+.summary-coverage strong small { margin-left:2px }
+.summary-coverage strong svg { align-self:center; color:var(--warning) }
+.coverage-bar { display:block; width:150px; max-width:100%; height:4px; border-radius:2px; background:var(--line-subtle); overflow:hidden }
+.coverage-bar>span { display:block; height:100%; background:var(--attention-stripe) }
+.coverage-bar[data-complete]>span { background:var(--success) }
+.demand-summary { border-right:0; min-width:180px }
+.demand-summary>summary { display:flex; flex-direction:column; gap:5px; list-style:none }
+.demand-summary>summary::-webkit-details-marker { display:none }
+.demand-summary>summary strong { font-size:var(--type-body); font-weight:600; color:var(--accent); line-height:19px }
+.demand-summary>summary strong svg { align-self:center }
+.demand-summary .demand-popover { left:0; right:auto; top:calc(100% + 4px) }
+/* Shown in the top layer (Popover API) so the sideways-scrolling summary bar never clips it. */
+.demand-popover:popover-open { position:fixed; inset:auto; right:auto; margin:0; color:var(--text) }
+.grid-card { flex:1; min-height:0; display:flex; flex-direction:column; border:1px solid var(--control-line); border-radius:6px; background:var(--surface) }
+.grid-card>.grid-frame { border:0; border-top:1px solid var(--control-line); border-radius:0 0 6px 6px }
+/* #147 (WCAG 2.5.8): when the controls do not fit on one row (Edit mode beside a wide pane editor at 1920 px) the row
+   wraps instead of squeezing them; icon buttons never shrink below their 32/30 px. One-row layouts are unchanged. */
+.grid-toolbar { flex-shrink:0; display:flex; flex-wrap:wrap; align-items:center; gap:6px; min-height:46px; padding:6px 8px; min-width:0 }
+.grid-toolbar .search-box { width:320px; min-width:180px; flex:0 1 320px }
+.grid-toolbar .tool-button,.grid-toolbar .app-menu__trigger.tool-button { height:32px; font-size:var(--type-control) }
+.grid-toolbar .tool-button.icon-button { flex:none; width:32px; padding:0; border-color:transparent; background:none; color:var(--text-secondary) }
+.grid-toolbar .tool-button.icon-button:hover:not(:disabled) { border-color:var(--control-border); background:var(--surface-hover); color:var(--text) }
+.grid-toolbar__divider { width:1px; height:22px; margin:0 4px; background:var(--line) }
+.grid-toolbar__end { display:flex; align-items:center; gap:6px; margin-left:auto; flex-shrink:0 }
+.grid-toolbar__edit:empty { display:none }
+.grid-toolbar__edit { display:flex; align-items:center; padding-right:8px; margin-right:2px; border-right:1px solid var(--line) }
+.grid-toolbar__edit-commands { display:flex; align-items:center; gap:6px }
+.grid-toolbar .review-modes button { padding:5px 9px }
+.grid-toolbar .app-menu__trigger.tool-button:disabled,.grid-toolbar .tool-button[aria-disabled="true"] { opacity:.45 }
+.grid-toolbar .tool-button[aria-disabled="true"] { cursor:default }
+.grid-toolbar .app-menu__trigger[aria-expanded="true"] { background:var(--surface-hover); border-color:var(--control-hover) }
+.import-menu__label { display:contents }
+@media (width < 1440px) {
+  .grid-toolbar .import-menu .tool-button { width:32px; padding:0 }
+  .import-menu__label { display:none }
+}
+.add-menu .app-menu__popup { min-width:250px }
+.add-menu__label { display:flex; flex-direction:column; gap:2px; min-width:0 }
+.add-menu__where { overflow:hidden; color:var(--muted); font-size:var(--type-caption); text-overflow:ellipsis; white-space:nowrap }
+/* 1280×720 budget (project-transfer-layout keeps ≥120 px of grid): tighter summary and toolbar. */
+@media (max-width:1300px) {
+  .summary-bar { min-height:50px; margin-bottom:8px }
+  .summary-tile { gap:4px; padding:5px 14px; min-width:120px }
+  .summary-tile strong { font-size:17px }
+  .plan-summary dd { font-size:17px }
+  .grid-toolbar { min-height:42px; padding:5px 6px; gap:5px }
+  .grid-toolbar .search-box { flex-basis:240px; width:240px }
+  /* Under 1300px the toolbar buttons use 12px labels (buttons are not one of the 13px surfaces of #764), so the Edit
+     toolbar with an active chip keeps one row at 1280×720. */
+  .grid-toolbar .tool-button { height:30px; font-size:var(--type-caption) }
+  .grid-toolbar .app-menu__trigger.tool-button { font-size:var(--type-caption) }
+  .grid-toolbar .tool-button.icon-button { width:30px }
+  .review-profile select { max-width:190px; height:30px }
+}
+
+/* Leave room for the named actions at the 1440 px breakpoint. */
+@media (1440px <= width < 1600px) {
+  .grid-toolbar--estimates .search-box { flex-basis:240px }
+}
+
+/* In the full-width workspace at 1280 px, icon-only Columns and Refresh leave room for one row (#829).
+   Beside the Details pane, start the second row at Filters. Compact windows can wrap further. */
+@container workspace-column (max-width:1200px) {
+  .grid-toolbar--estimates { flex-wrap:wrap; row-gap:6px }
+  .grid-toolbar--estimates .grid-toolbar__divider--filters { flex-basis:100%; width:auto; height:0; margin:0; background:none }
+}
+@container workspace-column (max-width:760px) {
+  .grid-toolbar--estimates .grid-toolbar__divider:not(.grid-toolbar__divider--filters) { display:none }
+}
+/* The Estimates note stays one line where it fits; it wraps (never cut) where it does not. */
+.estimates-note .message-bar__text { overflow-wrap:normal }
+/* Estimates summary labels name the profile ("Expected effort · Direct Hours", R3 release review). Beside the pane
+   (column ≤ 980 px) they wrap onto two lines instead of pushing the summary into sideways scrolling. */
+@container workspace-column (max-width:980px) {
+  .scope-summary--estimates .summary-tile>span:first-child { max-width:132px; line-height:1.25 }
+  .scope-summary--estimates .summary-tile { min-width:0; padding-inline:10px }
+}

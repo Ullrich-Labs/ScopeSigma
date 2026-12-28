@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ScopeΣ quick start</title>
+<link rel="stylesheet" href="../shared/fonts/inter/fonts.css">
+<link rel="stylesheet" href="../shared/fonts/patrickhand/fonts.css">
+<link rel="stylesheet" href="../shared/page.css">
+<style>
+  :root { --ink:#1e2a38; --gray:#5f6b7a; --rule:#cfd6e0; --blue:#235ac7; --bg:#f7f8fa; }
+  body { font-family: Inter, sans-serif; color: var(--ink); font-variant-numeric: tabular-nums }
+  ::selection { background: #e0e9f9 }
+  .page { background: var(--bg); padding: 10mm 14mm 8mm; display: flex; flex-direction: column }
+  .mast { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 2mm; border-bottom: 1.5px solid var(--ink) }
+  .brand { display: flex; align-items: baseline; gap: 2.4mm }
+  .brand .wordmark { font-size: 13pt }
+  .doc { font-size: 8.6pt; font-weight: 500; color: var(--gray) }
+  h1 { margin: 6mm 0 0; font-size: 21pt; font-weight: 700; letter-spacing: -.02em; line-height: 1.1 }
+  h1 .n { color: var(--blue); margin-right: 2.5mm }
+  .intro { margin: 2mm 0 0; font-size: 10.5pt; line-height: 1.45; color: var(--gray); max-width: 150mm }
+  /* flex-shrink: 0 so a too-full page overflows (and fails the layout check) instead of squeezing a screenshot. */
+  .shot { position: relative; flex-shrink: 0; margin: 5mm 0 0; overflow: hidden; border: 1px solid var(--rule); border-radius: 6px; background: #fff }
+  .shot.small { margin-top: 3mm }
+  .shot.half { width: 46% }
+  .shot svg.notes { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+  .mark { position: absolute; width: 7.2mm; height: 7.2mm; border-radius: 50%;
+    background: var(--blue); color: #fff; font-size: 10pt; font-weight: 700; display: grid; place-items: center;
+    box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(30,42,56,.35) }
+  ol.steps { margin: 5mm 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 2.4mm; max-width: 165mm }
+  ol.steps li { position: relative; padding-left: 9mm; font-size: 10.5pt; line-height: 1.45; counter-increment: s }
+  ol.steps li::before { content: counter(s); position: absolute; left: 0; top: .05em; width: 6mm; height: 6mm; border-radius: 50%;
+    background: var(--blue); color: #fff; font-size: 9pt; font-weight: 700; display: grid; place-items: center }
+  ol.steps b { font-weight: 600 }
+  .tip { margin: 5mm 0 0; font-family: "Patrick Hand", Inter, cursive; font-size: 15pt; line-height: 1.25; max-width: 160mm }
+  /* Hand-drawn highlighter: two overlapping, slightly uneven strokes covering the full text height. */
+  .tip span { padding: .08em .45em .12em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M2.5 6.5C45 3 118 4.5 197.5 5.5c1.6 9 1.2 19-.4 28.5C130 37 58 36.5 1.8 34.5c-1.2-9-1.3-18.5.7-28z' fill='%23ffe34d' fill-opacity='.78'/%3E%3Cpath d='M5 3.5C72 1.5 150 2.5 195 4.2l.8 15.5C122 22.5 52 21 4.2 22.8z' fill='%23ffd21f' fill-opacity='.42'/%3E%3Cpath d='M3 24.5c62-2.2 128-1.2 194 1.3l-.6 8.4C130 37 62 36.2 3.4 34.6z' fill='%23ffd21f' fill-opacity='.3'/%3E%3C/svg%3E") no-repeat center / 100% 100% }
+  .spacer { flex: 1 }
+  .foot { display: flex; justify-content: space-between; gap: 6mm; padding-top: 2mm; font-size: 8.6pt; color: var(--gray) }
+  .cover h1 { margin-top: 12mm; font-size: 40pt; letter-spacing: -.03em }
+  .cover h1 em { font-style: normal; color: var(--blue) }
+  .cover .intro { font-family: "Patrick Hand", Inter, cursive; font-size: 17pt; color: var(--gray); max-width: none }
+  .contents { margin: 8mm 0 0; padding: 0; list-style: none; columns: 2; column-gap: 10mm; font-size: 11pt; line-height: 2 }
+  .contents li { display: flex; gap: 2mm; break-inside: avoid; border-bottom: 1px solid var(--rule) }
+  .contents .pg { margin-left: auto; color: var(--gray) }
+  .cover .who { margin-top: 8mm; font-size: 10.5pt; line-height: 1.5; color: var(--gray); max-width: 160mm }
+  table.cheat { width: 100%; margin-top: 5mm; border-collapse: collapse; font-size: 9.6pt; line-height: 1.35 }
+  .cheat th { text-align: left; font-size: 8.6pt; font-weight: 600; color: var(--gray); padding: 0 3mm 1.6mm 0; border-bottom: 1.5px solid var(--ink) }
+  .cheat td { padding: 1.9mm 3mm 1.9mm 0; border-top: 1px solid var(--rule); vertical-align: top }
+  .cheat td:first-child { font-weight: 600; width: 32% }
+  .cheat td:nth-child(2) { width: 20%; color: var(--gray) }
+  .cheat tr.sec td { padding-top: 3.4mm; border-top: none; font-size: 8.6pt; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gray) }
+</style>
+</head>
+<body data-wait>
+
+<section class="page cover">
+  <header class="mast"><div class="brand"><span class="wordmark">Scope<span>Σ</span></span></div><div class="doc">Quick start · v0.8.2</div></header>
+  <h1>Quick <em>start</em></h1>
+  <p class="intro">From your first edit to a baseline comparison, one screen per page</p>
+  <figure class="shot" data-crop="0 0 2419 1512" data-marks="[]"><img src="img/01-scope-tree.jpg" alt="ScopeΣ Scope tab showing the synthetic project Packaging line 2 with its scope tree, totals and estimates, with hand-lettered pointers to the mode menu, the Baselines tab, the scope tree and the details pane."></figure>
+  <ol class="contents">
+    <li>The screen at a glance<span class="pg">page 2</span></li>
+    <li>Your name and Edit mode<span class="pg">page 3</span></li>
+    <li>Choose a Change Set<span class="pg">page 4</span></li>
+    <li>The scope tree<span class="pg">page 5</span></li>
+    <li>Edit an estimate<span class="pg">page 6</span></li>
+    <li>When a colleague saved first<span class="pg">page 7</span></li>
+    <li>History<span class="pg">page 8</span></li>
+    <li>Baselines and the comparison<span class="pg">page 9</span></li>
+    <li>Share the result<span class="pg">page 10</span></li>
+    <li>Cheat sheet<span class="pg">page 11</span></li>
+  </ol>
+  <p class="who">For engineers who maintain work packages and estimates. Every screen comes from the synthetic example project DEMO-MANUAL ("Packaging line 2"); its names and numbers are invented.</p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ v0.8.2 · December 2026</span><span>1</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><div class="brand"><span class="wordmark">Scope<span>Σ</span></span></div><div class="doc">Quick start</div></header>
+  <h1><span class="n">1</span>The screen at a glance</h1>
+  <p class="intro">ScopeΣ opens in Viewing for browsing. Switch to Editing to change scope items or estimates.</p>
+  <figure class="shot" data-crop="0 0 2419 1512" data-marks="[[1222,59,1],[1161,155,2],[1391,262,3],[399,394,4],[677,726,5],[1984,302,6],[1863,59,7]]"><img src="img/02-details-overview.jpg" alt="The ScopeΣ screen with the work package Frame and guarding selected and its details pane open."></figure>
+  <ol class="steps">
+    <li><b>Project switcher.</b> One application holds every project; pick the one you work on.</li>
+    <li><b>Tabs.</b> Scope, Estimates, Baselines, Plan, Progress, Calculators, Staffing and History. Staffing is calculated from the estimates of every project.</li>
+    <li><b>Totals.</b> Work packages, expected and quoted effort, estimate coverage and FTE demand.</li>
+    <li><b>Search and filters.</b> Find items by code, title or path. The displayed rollups reflect the filters. Saved estimates and baselines stay intact.</li>
+    <li><b>The grid.</b> Click a row to see its details.</li>
+    <li><b>Details pane.</b> Overview, Calculation, Phases, Tags &amp; Dimensions, Resources and History of the selected item.</li>
+    <li><b>Mode menu.</b> Shows Viewing. Switch to Editing to change an item.</li>
+  </ol>
+  <p class="tip"><span>Browse in Viewing. Baseline creation has its own confirmation.</span></p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ quick start · synthetic names and values</span><span>2</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><div class="brand"><span class="wordmark">Scope<span>Σ</span></span></div><div class="doc">Quick start</div></header>
+  <h1><span class="n">2</span>Your name and Edit mode</h1>
+  <p class="intro">Edit mode needs a name first. The name is recorded with every change you save; it is an attribution, not a login.</p>
+  <figure class="shot half" data-crop="1840 20 2419 350" data-marks="[[1869,59,1],[2350,115,2],[1887,306,2]]"><img src="img/11-user-menu.jpg" alt="The user icon RUL opened, showing René U., Editing as René U. and the Your name item."></figure>
+  <figure class="shot small" data-crop="735 610 1685 1125" data-marks="[[1621,694,3],[1659,1072,4]]"><img src="img/10-your-name.jpg" alt="The Your name dialog with the name René U. and the initials RUL entered."></figure>
+  <figure class="shot small" data-crop="40 200 925 312" data-marks="[[532,276,5]]"><img src="img/12-change-set-chooser.jpg" alt="The amber editing bar reading Editing as René U., Reason for change: none chosen yet, Choose reason."></figure>
+  <ol class="steps">
+    <li>Click <b>Viewing</b> in the app bar to switch to <b>Editing</b>.</li>
+    <li>Click the <b>user icon</b> (your initials, top right) and choose <b>Your name</b> to open the name editor. The first time you choose Editing, it opens by itself.</li>
+    <li>Enter <b>Your name</b>. Email and initials are optional and stay in this browser.</li>
+    <li>Click <b>Save name</b>.</li>
+    <li>The amber bar now says <b>Editing as</b> your name. It stays while you edit.</li>
+  </ol>
+  <p class="tip"><span>Done editing? Click Editing in the app bar to return to Viewing.</span></p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ quick start · synthetic names and values</span><span>3</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><div class="brand"><span class="wordmark">Scope<span>Σ</span></span></div><div class="doc">Quick start</div></header>
+  <h1><span class="n">3</span>Choose a Change Set</h1>
+  <p class="intro">A Change Set is the reason your edits belong to. Its code and reason stay in the permanent history of every save. Click <b>Choose reason</b> in the amber bar.</p>
+  <figure class="shot" data-crop="955 455 2419 1090" data-marks="[[2334,584,1],[1250,1046,2]]" data-notes='[[1700,1046,"or start a new reason",1215,1046]]'><img src="img/12-change-set-chooser.jpg" alt="The Choose a Change Set panel listing CLARIFY-03, CUST-REQ-07, OFFER-01 and BOOTSTRAP, with a New Change Set button."></figure>
+  <figure class="shot small" data-crop="955 455 2419 1185" data-marks="[[1621,573,3],[2298,677,4],[2298,1113,5]]"><img src="img/13b-change-reasons.jpg" alt="The New Change Set form with code SCOPE-04, the full list of change reasons from New customer requirement to Other, and an internal reason."></figure>
+  <ol class="steps">
+    <li>Pick an open Change Set, then click <b>Use Change Set</b> at the bottom of the panel. It stays chosen for later edits in this project.</li>
+    <li>Or click <b>New Change Set</b>.</li>
+    <li>Give the new one a <b>code</b>, for example SCOPE-04,</li>
+    <li>pick a <b>change reason</b> from the list,</li>
+    <li>and write an <b>internal reason</b>, then click <b>Create Change Set</b>.</li>
+  </ol>
+  <p class="tip"><span>Every change carries a reason, so nobody has to guess why.</span></p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ quick start · synthetic names and values</span><span>4</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><div class="brand"><span class="wordmark">Scope<span>Σ</span></span></div><div class="doc">Quick start</div></header>
+  <h1><span class="n">4</span>The scope tree</h1>
+  <p class="intro">Groups structure the project and add up what is below them. Work packages are the leaves; each carries at most one estimate.</p>
+  <figure class="shot" data-crop="0 190 1460 1512" data-marks="[[507,391,1],[620,590,2],[600,654,3],[975,654,4],[1240,463,5]]"><img src="img/01-scope-tree.jpg" alt="The scope tree with groups such as Mechanical design and work packages such as Frame and guarding."></figure>
+  <ol class="steps">
+    <li><b>Expand all / Collapse all</b> opens or closes the whole tree.</li>
+    <li>A <b>group</b> (folder icon) shows Σ Rolled-up: its hours are the sum of its work packages.</li>
+    <li>A <b>work package</b> (page icon) holds the actual estimate.</li>
+    <li>The <b>estimate</b> column shows which calculator it uses, for example Direct.</li>
+    <li><b>Expected</b> and <b>quoted</b> hours per row.</li>
+  </ol>
+  <p class="tip"><span>In Edit mode, Add ▾ in the toolbar creates groups and work packages.</span></p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ quick start · synthetic names and values</span><span>5</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><div class="brand"><span class="wordmark">Scope<span>Σ</span></span></div><div class="doc">Quick start</div></header>
+  <h1><span class="n">5</span>Edit an estimate</h1>
+  <p class="intro">Select a work package, then <b>Edit estimate</b> in the details pane. Change the inputs and preview before you save.</p>
+  <figure class="shot" data-crop="1145 600 2419 1470" data-marks="[[2177,654,1],[1987,1379,2],[1512,879,3],[2304,1355,4,2304,1415]]" data-notes='[[1900,780,"must add up to the hours",1630,722]]'><img src="img/14-estimate-preview.jpg" alt="The estimate editor with 52 hours (100 percent) allocated to Build and software and a proposed calculation of 52 expected and 59.8 quoted hours."></figure>
+  <figure class="shot small" data-crop="1144 1180 2419 1385" data-marks="[[1987,1332,5]]"><img src="img/15-guard.jpg" alt="The confirmation Discard unsaved changes? with Keep editing and Discard changes buttons."></figure>
+  <ol class="steps">
+    <li>Enter the hours and spread them over phases; the phase hours must add up to the expected effort.</li>
+    <li>Click <b>Validate calculation</b>.</li>
+    <li>Check the <b>proposed calculation</b>: expected, contingency, buffer, quoted, and the validation result.</li>
+    <li>Only after a successful preview can you <b>Save estimate</b>. ScopeΣ shows <b>Saved.</b></li>
+    <li>Closing the editor with unsaved changes asks first: <b>Keep editing</b> or <b>Discard changes</b>. Leaving it another way asks the same, with <b>Discard and continue</b>. Nothing is saved by accident.</li>
+  </ol>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ quick start · synthetic names and values</span><span>6</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><div class="brand"><span class="wordmark">Scope<span>Σ</span></span></div><div class="doc">Quick start</div></header>
+  <h1><span class="n">6</span>When a colleague saved first</h1>
+  <p class="intro">If two people edit the same active item, the second save opens a conflict panel.</p>
+  <figure class="shot" data-crop="955 790 2419 1390" data-marks="[[1521,1037,1],[1858,1308,2],[2217,1253,3]]" data-notes='[[2000,885,"your draft is kept",1620,990]]'><img src="img/17-conflict.jpg" alt="The conflict panel: This item changed while you were editing. Your edits are still here. This save did not change the project. A table compares the title as loaded, your proposal and the current saved value."></figure>
+  <ol class="steps">
+    <li>The table shows the value you loaded, <b>your proposal</b> and the <b>current saved value</b>. Nothing from your save was written.</li>
+    <li><b>Reload current</b> drops your draft and shows the saved item.</li>
+    <li><b>Reapply proposed changes</b> loads the current item and puts back only the fields you changed. Review the result, then <b>Save item</b>.</li>
+  </ol>
+  <p class="tip"><span>Read the conflict message before you continue.</span></p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ quick start · synthetic names and values</span><span>7</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><div class="brand"><span class="wordmark">Scope<span>Σ</span></span></div><div class="doc">Quick start</div></header>
+  <h1><span class="n">7</span>History</h1>
+  <p class="intro">Every save creates a new revision. Earlier revisions are never edited, so you can always see what changed, when, why and by whom.</p>
+  <figure class="shot" data-crop="1480 555 2419 625" data-marks="[[2315,589,1]]"><img src="img/04-details-history.jpg" alt="The details pane tabs with History selected."></figure>
+  <figure class="shot small" data-crop="1480 890 2419 955" data-marks="[[1529,921,2]]"><img src="img/04-details-history.jpg" alt="The newest History entry with its date and time and Estimate · Phase allocations, Commercial buffer."></figure>
+  <figure class="shot small" data-crop="1480 960 2419 1380" data-marks="[[2350,1095,3],[2350,1332,4]]"><img src="img/04-details-history.jpg" alt="The expanded entry for Machine sequence: estimate change to 136 expected hours, Change Set CLARIFY-03, reason Clarified scope, the explanation and Source Entered manually."></figure>
+  <ol class="steps">
+    <li>Open the <b>History</b> tab of any item in the details pane.</li>
+    <li>Each entry is one saved revision with its time; the newest opens first.</li>
+    <li>The <b>Change Set</b> code and reason say why.</li>
+    <li><b>Source</b> says how it was entered; the recorded name below it says who.</li>
+  </ol>
+  <p class="tip"><span>A new save never rewrites an old revision.</span></p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ quick start · synthetic names and values</span><span>8</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><div class="brand"><span class="wordmark">Scope<span>Σ</span></span></div><div class="doc">Quick start</div></header>
+  <h1><span class="n">8</span>Baselines and the comparison</h1>
+  <p class="intro">A baseline freezes the whole project as it is. Compare two baselines and ScopeΣ explains the difference, work package by work package.</p>
+  <figure class="shot" data-s="1" data-crop="48 260 2192 1500" data-marks="[[263,350,1],[700,335,2],[1300,320,3,1185,337],[300,505,4,300,462],[390,1180,5],[672,624,6]]" data-notes='[[1300,1468,"+88 − 32 + 16 = +72",2150,1405]]'><img src="img/06-baselines-narrow.jpg" alt="The Baselines tab comparing baseline A, 1 480 hours, with baseline B, 1 552 hours: plus 72 hours, the change adds up exactly, broken down into new work packages (+88), removed work packages (−32) and changed estimate inputs (+16)."></figure>
+  <ol class="steps">
+    <li>Baseline A and baseline B totals.</li>
+    <li><b>B − A</b>: the change, here +72 h.</li>
+    <li><b>The change adds up exactly</b>: the signed contributions add up exactly to B − A.</li>
+    <li>Pick the two baselines and the metric to compare.</li>
+    <li>The change by type; click a row to see the work packages behind it. The Work packages and Change Sets tabs show the same change by item and by reason.</li>
+    <li>To save a baseline, switch to <b>Editing</b> in Scope, then <b>Create baseline</b>, name it, <b>Validate project</b> and <b>Confirm creation</b>.</li>
+  </ol>
+  <p class="tip"><span>Every hour of the change is accounted for.</span></p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ quick start · synthetic names and values</span><span>9</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><div class="brand"><span class="wordmark">Scope<span>Σ</span></span></div><div class="doc">Quick start</div></header>
+  <h1><span class="n">9</span>Share the result</h1>
+  <p class="intro">The answer block gives A, B and the change. The waterfall shows what added or removed hours, and the appendix includes the saved-baseline trend.</p>
+  <figure class="shot" data-s="1" data-crop="1300 460 2200 780" data-marks="[[1719,503,1],[1412,594,2],[1412,658,3],[1412,722,4]]"><img src="img/18-export-narrow.jpg" alt="The Export menu on the Baselines tab with Open customer report, Download comparison report and Download resource CSV."></figure>
+  <figure class="shot small" data-s="1" data-crop="65 0 2160 700" data-marks="[[240,172,5,238,111],[550,172,6,550,111]]"><img src="img/19-customer-report.jpg" alt="The customer report for DEMO-MANUAL: Print or save as PDF, Download Excel, and the summary Expected effort increased by 72 h, from 1 480 h to 1 552 h."></figure>
+  <ol class="steps">
+    <li>On the Baselines tab, open <b>Export</b>.</li>
+    <li><b>Open customer report (new tab)</b>.</li>
+    <li><b>Download comparison report (.md)</b> for the detailed internal record.</li>
+    <li><b>Download resource CSV</b> for staffing figures.</li>
+    <li>Leave <b>Include internal reasons</b> off and apply any option changes. Choose <b>Print or save as PDF</b>, use A4 and turn off browser headers and footers.</li>
+    <li>Choose <b>Download Excel (.xlsx)</b> for a workbook. Review each file before sending.</li>
+  </ol>
+  <p class="tip"><span>Browser print dialog settings and Microsoft Excel desktop rendering are NOT VERIFIED.</span></p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ quick start · synthetic names and values</span><span>10</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><div class="brand"><span class="wordmark">Scope<span>Σ</span></span></div><div class="doc">Quick start</div></header>
+  <h1><span class="n">→</span>Cheat sheet</h1>
+  <table class="cheat">
+    <thead><tr><th scope="col">I want to…</th><th scope="col">Where</th><th scope="col">Do this</th></tr></thead>
+    <tbody>
+      <tr class="sec"><td colspan="3">Start</td></tr>
+      <tr><td>Switch project</td><td>Top bar</td><td>Project switcher</td></tr>
+      <tr><td>Start editing</td><td>Top bar</td><td>Click Viewing and enter your name the first time</td></tr>
+      <tr><td>Choose where edits go</td><td>Amber bar</td><td>Choose reason or Change → pick a Change Set, or New Change Set</td></tr>
+      <tr><td>Stop editing</td><td>Top bar</td><td>Click Editing to return to Viewing</td></tr>
+      <tr class="sec"><td colspan="3">Edit</td></tr>
+      <tr><td>Add a group or work package</td><td>Scope toolbar</td><td>Add ▾</td></tr>
+      <tr><td>Change an estimate</td><td>Details pane</td><td>Edit estimate → Validate calculation → Save estimate</td></tr>
+      <tr><td>Rename or move an item</td><td>Details pane</td><td>Edit item → Save item</td></tr>
+      <tr><td>Remove an item</td><td>Details pane</td><td>Retire item; history keeps it</td></tr>
+      <tr><td>Leave without saving</td><td>Editor</td><td>Cancel → Discard changes</td></tr>
+      <tr><td>A colleague saved first</td><td>Conflict panel</td><td>Reapply proposed changes → review → Save item</td></tr>
+      <tr class="sec"><td colspan="3">Check and share</td></tr>
+      <tr><td>See who changed what, and why</td><td>Details pane</td><td>History tab</td></tr>
+      <tr><td>Freeze the project</td><td>Baselines</td><td>Create baseline</td></tr>
+      <tr><td>Compare two versions</td><td>Baselines</td><td>Choose baseline A, baseline B and the metric</td></tr>
+      <tr><td>Give the customer a report</td><td>Baselines</td><td>Export ▾ → Open customer report → Print or save as PDF, or Download Excel</td></tr>
+      <tr><td>Assign staffing demand</td><td>Edit item</td><td>Resource requirements → choose a phase and enter a percentage (20% = 0.2 FTE)</td></tr>
+      <tr><td>Back up every project</td><td>Settings</td><td>Download backup → Create and download backup</td></tr>
+    </tbody>
+  </table>
+  <p class="tip"><span>Stay in Viewing to browse scope and estimates.</span></p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ v0.8.2 · December 2026</span><span>11</span></footer>
+</section>
+
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var imgs = [].slice.call(document.querySelectorAll(".shot img"));
+  function layout() {
+    var markPx = document.createElement("span");
+    markPx.className = "mark"; markPx.style.visibility = "hidden"; document.body.appendChild(markPx);
+    var M = markPx.getBoundingClientRect().width; markPx.remove();
+    document.querySelectorAll(".shot").forEach(function (fig) {
+      var img = fig.querySelector("img");
+      var NW = img.naturalWidth, NH = img.naturalHeight;
+      /* Crop and mark coordinates are given in screenshot display units; data-s converts them to image pixels. */
+      var S = fig.dataset.s ? Number(fig.dataset.s) : NW / 2419;
+      var c = fig.dataset.crop.split(" ").map(Number);
+      var X = c[0] * S, Y = c[1] * S, W = (c[2] - c[0]) * S, H = (c[3] - c[1]) * S;
+      var k = fig.clientWidth / W;
+      var FH = H * k;
+      fig.style.height = FH + "px";
+      img.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;object-fit:fill;object-view-box:inset(" +
+        Y + "px " + (NW - X - W) + "px " + (NH - Y - H) + "px " + X + "px)";
+      var at = function (x, y) { return [(x * S - X) * k, (y * S - Y) * k]; };
+      var clamp = function (v, max) { return Math.max(2, Math.min(max - M - 2, v)); };
+      /* Each marker is centred on a point chosen in clear space next to its target ([x, y, n]);
+       * an optional target ([x, y, n, tx, ty]) adds a thin leader line. Always kept inside the frame. */
+      var leaders = document.createElementNS(NS, "svg"); leaders.setAttribute("class", "notes"); leaders.setAttribute("aria-hidden", "true");
+      fig.appendChild(leaders);
+      JSON.parse(fig.dataset.marks).forEach(function (m) {
+        var p = at(m[0], m[1]);
+        var left = clamp(p[0] - M / 2, fig.clientWidth), top = clamp(p[1] - M / 2, FH);
+        if (m.length >= 5) {
+          var t = at(m[3], m[4]);
+          var line = document.createElementNS(NS, "line");
+          [["x1", left + M / 2], ["y1", top + M / 2], ["x2", t[0]], ["y2", t[1]], ["stroke", "#235ac7"], ["stroke-width", 1.4], ["stroke-dasharray", "3 2"]]
+            .forEach(function (a) { line.setAttribute(a[0], a[1]); });
+          leaders.appendChild(line);
+        }
+        var el = document.createElement("span");
+        el.className = "mark"; el.textContent = m[2]; el.setAttribute("aria-hidden", "true");
+        el.style.left = left + "px"; el.style.top = top + "px";
+        fig.appendChild(el);
+      });
+      /* Hand-lettered callouts: text plus a drawn arrow pointing at the screen element. */
+      if (fig.dataset.notes) {
+        var svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "notes"); svg.setAttribute("aria-hidden", "true");
+        fig.appendChild(svg);
+        var k2 = new SDSketch(svg, 900 + imgs.indexOf(img) * 10);
+        JSON.parse(fig.dataset.notes).forEach(function (n) {
+          var t = at(n[0], n[1]), a = at(n[3], n[4]);
+          var label = k2.text(t[0], t[1], n[2], { size: 17, anchor: "middle", color: "#1e2a38", css: "paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round" });
+          var b = label.getBBox();
+          var sx = a[0] < b.x ? b.x - 4 : (a[0] > b.x + b.width ? b.x + b.width + 4 : t[0]);
+          var sy = a[1] < b.y ? b.y - 2 : b.y + b.height / 2;
+          k2.arrow(sx, sy, a[0], a[1], { bend: 0.18, color: "#1e2a38", width: 1.6, head: 8 });
+        });
+      }
+    });
+    document.body.dataset.ready = "1";
+  }
+  Promise.all(imgs.map(function (i) { return i.complete ? Promise.resolve() : new Promise(function (r) { i.onload = i.onerror = r; }); }))
+    .then(function () { return document.fonts.ready; }).then(layout);
+})();
+</script>
+<script src="../shared/vendor/rough.js"></script>
+<script src="../shared/sketch.js"></script>
+</body>
+</html>

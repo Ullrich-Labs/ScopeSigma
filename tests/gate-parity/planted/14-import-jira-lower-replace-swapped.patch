@@ -1,0 +1,13 @@
+diff --git a/src/domain/jira-logged-effort/analyze.ts b/src/domain/jira-logged-effort/analyze.ts
+index 6dbe8d40..f257a478 100644
+--- a/src/domain/jira-logged-effort/analyze.ts
++++ b/src/domain/jira-logged-effort/analyze.ts
+@@ -68,7 +68,7 @@ export function analyzeJiraEffort(rows: readonly JiraIssueRow[], scope: readonly
+       continue;
+     }
+     const comparison = item.recordedHours === null ? 1 : decimal(fileHours).cmp(item.recordedHours);
+-    result.totals.push({ ...item, fileHours, issueCount, change: comparison === 0 ? "same" : comparison < 0 ? "lower" : "replace" });
++    result.totals.push({ ...item, fileHours, issueCount, change: comparison === 0 ? "same" : comparison > 0 ? "lower" : "replace" });
+   }
+   return result;
+ }

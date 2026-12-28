@@ -1,0 +1,175 @@
+{
+  "redactions": [
+    {
+      "id": "S01",
+      "file": "docs/adr/ADR-021-legacy-blank-size-positive-estimate.md",
+      "category": "hours",
+      "lines": 4,
+      "hmacSha256": "56a98e49b53c85d0c48ca19f610ffd902792b158f37d6bc26422ab911bb32020",
+      "replacement": "authoritative workbook evidence includes a standard calculated work package with a known\ntype, blank size, zero base/planning hours, and positive likely hours produced by explicit\noverhead, documentation, and machine-test inputs. Its PERT-selected expected effort and\nits quoted effort are positive as well."
+    },
+    {
+      "id": "S02",
+      "file": "docs/02_DECISION_REGISTER.md",
+      "category": "row-ref",
+      "lines": 1,
+      "hmacSha256": "7575f21d710b04d13cf2b177426b20c1c13142b1190540bdd70e2de05ceed2f7",
+      "replacement": "| D-049 | Accepted | `legacy_psp/260722-v1` preserves the named-formula behavior for a known type with blank size: base and planning lookups resolve to zero, while explicit additive inputs may still produce a valid estimate. | A current source row is the proven positive case. Unknown nonblank sizes remain errors, and the trace exposes the zero lookup resolution. |"
+    },
+    {
+      "id": "S03",
+      "file": "docs/02_DECISION_REGISTER.md",
+      "category": "cell-range",
+      "lines": 1,
+      "hmacSha256": "29e38fa5742eb7cd3da287e80aea4a9fc9fec01af023edc40cc908afd7d91d70",
+      "replacement": "| D-050 | Accepted; amended by D-108 / [ADR-054](adr/ADR-054-legacy-importer-on-re-saved-and-original-workbooks.md) (shared formulas resolved through their master by content) | The adapter resolves OOXML shared formulas before classifying selection behavior. The shared selection block of the phase-sum rows resolves to `BN<row>` and is retained as an explicit phase-sum selection override; shared `AQ<row>` blocks remain PERT selection. | Empty shared-formula XML nodes are not mistaken for hard-coded blanks. The raw OOXML formula metadata remains part of the authoritative-content fingerprint. |"
+    },
+    {
+      "id": "S04",
+      "file": "docs/02_DECISION_REGISTER.md",
+      "category": "count",
+      "lines": 1,
+      "hmacSha256": "9d2d668d05cfcd4e6ae2783c7f70a9910f6262b69553898d3a18f2c795a99880",
+      "replacement": "complete review package”**, including all explicit root fallbacks and B01–B08"
+    },
+    {
+      "id": "S05",
+      "file": "docs/15_DELIVERY_AND_PILOT_CONTROLS.md",
+      "category": "count",
+      "lines": 1,
+      "hmacSha256": "47fe7690a517b2a53dba0fd5572b57087670d6ceefc017c8d72feddc59cb8a8d",
+      "replacement": "package, including the root fallbacks and B01–B08 rehearsal changes. The source"
+    },
+    {
+      "id": "S06",
+      "file": "docs/10_TESTING_AND_ACCEPTANCE.md",
+      "category": "count",
+      "lines": 2,
+      "hmacSha256": "ae25eb104c51b386b8ee925bdf1d2ddfc0d8bcf7476f88a009da324e4c009996",
+      "replacement": "copy and a mixed 3,000-work-package fixture. On the source copy, the final browser\nproject selection/render took 198–248 ms. The larger"
+    },
+    {
+      "id": "S07",
+      "file": "docs/09_PROJECT_PLAN.md",
+      "category": "hours",
+      "lines": 2,
+      "hmacSha256": "c67007937aa7f9a48b756dc0cc63e28977491f98fd6fe9b77fddae63366f00e9",
+      "replacement": "reconcile; desktop/laptop checks passed. Expected effort, buffer and quoted effort\nchange as reviewed. See"
+    },
+    {
+      "id": "S08",
+      "file": "docs/02_DECISION_REGISTER.md",
+      "category": "other",
+      "lines": 1,
+      "hmacSha256": "b3a6e54dc8f3b0cfefea4f32ac2cdc89c14da554f157b2b49ae0832b1302b860",
+      "replacement": "| D-039 | Accepted | `PSP Full`, `PSP IS-SW Full`, pivot sheets, `SW Phases summary`, and other analysis sheets are consolidation/analysis examples, not authoritative calculation paths. | ScopeSigma reports and filters query normalized project data directly; the Power Query output is not persisted as a second source. |"
+    },
+    {
+      "id": "S09",
+      "file": "docs/adr/ADR-015-current-source-legacy-parity-boundary.md",
+      "category": "other",
+      "lines": 1,
+      "hmacSha256": "f098952d1977dd9838f36ba254065c0b6a6231abd29d5c2b26ab535c3d84939f",
+      "replacement": "  other analysis sheets are analysis examples. ScopeSigma provides equivalent"
+    },
+    {
+      "id": "S10",
+      "file": "docs/00_AUTHORITY_AND_V0_SCOPE.md",
+      "category": "other",
+      "lines": 1,
+      "hmacSha256": "a5cb97339b8c700a7d65c5ecd818aad0b221dfced0d632eb44ddf7001a9e53a0",
+      "replacement": "The other departmental source sheets are evidence for possible future profiles, not V0 parity targets. Their formulas must not be implemented implicitly by the accepted-source adapter."
+    },
+    {
+      "id": "S11",
+      "file": "docs/01_PRODUCT_CONTEXT.md",
+      "category": "other",
+      "lines": 1,
+      "hmacSha256": "bd269caf725a5ff7d74dcd5307488cdd3db0db234ab514cf4227077f5c72e82b",
+      "replacement": "| PSP/WBS code | Human-readable, versioned outline code such as `01.02.03.04` |"
+    },
+    {
+      "id": "S12",
+      "file": "docs/12_USER_INPUT_CHECKLIST.md",
+      "category": "other",
+      "lines": 1,
+      "hmacSha256": "f6f1d46d833acc508d36f6a81681f764f4675b2a29da45c2f3e6a0aac5bef456",
+      "replacement": "- [ ] Examples of numbering such as `01.02.03.04`"
+    },
+    {
+      "id": "D01",
+      "file": "docs/adr/ADR-020-legacy-package-and-content-fingerprints.md",
+      "category": "digest",
+      "lines": 4,
+      "hmacSha256": "47df539f7f2ddc60db5f80c05b7f392ef90b9d1fd88f7a4a8cbf2b80115b00fd",
+      "replacement": "The current censored `260722_XXX-PSP.xlsm` and the temporary snapshot inspected during M1\nhave different package SHA-256 digests. Both digests stay in the private record and are\nomitted from this public copy."
+    },
+    {
+      "id": "D02",
+      "file": "docs/adr/ADR-020-legacy-package-and-content-fingerprints.md",
+      "category": "digest",
+      "lines": 2,
+      "hmacSha256": "3651238455ea5c1460cfe2a344701f4b15edd254d65efc7703744e90b02468fb",
+      "replacement": "The current package's authoritative-content fingerprint (kept in the private record) is\nrecorded under the"
+    },
+    {
+      "id": "N01",
+      "file": "docs/promotion/2026-11/README.md",
+      "category": "demo-name",
+      "lines": 1,
+      "hmacSha256": "8732845f349ecc348f699f3bbd3a6f66d75bd9fb55fbe55abd105e85c013fdf9",
+      "replacement": "  shown without an outline code), Change Sets OFFER-01, CUST-REQ-07 (a second invented user) and CLARIFY-03 (René U.), baselines A 1,480 h and"
+    },
+    {
+      "id": "N02",
+      "file": "docs/promotion/2026-11/README.md",
+      "category": "demo-name",
+      "lines": 1,
+      "hmacSha256": "e0274171f43927fc5860994f3f08171485bb0c430795ee9d9c5e8e5014a3c124",
+      "replacement": "  Expand all icon, no faint leader), p9 (off \"Baseline A · #85\"), p10 (off the Refresh icon); p4 second invented user; stale"
+    }
+  ],
+  "allowed": [
+    {
+      "file": "docs/11_OPERATIONS_BACKUP_AND_SECURITY.md",
+      "literal": "B60205",
+      "reason": "Hex colour of the gate-red issue label, not a cell reference."
+    },
+    {
+      "file": "docs/operations/PUBLIC_SNAPSHOT.md",
+      "literal": "SHA256",
+      "reason": "Name of the HMAC-SHA256 algorithm, not a cell reference."
+    },
+    {
+      "file": "docs/operations/pilot/launch-checklist.md",
+      "literal": "SHA256",
+      "reason": "Get-FileHash algorithm name, not a cell reference."
+    }
+  ],
+  "refusedTokens": [
+    {
+      "id": "T01",
+      "category": "demo-name",
+      "shape": "name-initial",
+      "hmacSha256": "6a9b6b675ffcc17fc63e39bbe5d6413607520431267a73307fb6400c5e52fff1"
+    },
+    {
+      "id": "T02",
+      "category": "digest",
+      "shape": "sha256",
+      "hmacSha256": "2a262903d56696c211e5636267be09455f0177624ec3c7ee34751e0fea87e325"
+    },
+    {
+      "id": "T03",
+      "category": "digest",
+      "shape": "sha256",
+      "hmacSha256": "31a836056f0f11aa157014080eac5d82c07b71efbf10a09be7eac5c9a0d0954f"
+    },
+    {
+      "id": "T04",
+      "category": "digest",
+      "shape": "sha256",
+      "hmacSha256": "0c530cf72d21ffcec5e03399eb75454214f2a561d3cd7e00879a961b9c2252ae"
+    }
+  ]
+}

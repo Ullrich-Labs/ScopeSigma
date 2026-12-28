@@ -1,0 +1,8 @@
+diff --git a/scripts/build-release-bundle.sh b/scripts/build-release-bundle.sh
+--- a/scripts/build-release-bundle.sh
++++ b/scripts/build-release-bundle.sh
+@@ -104,3 +104,3 @@
+ if ! "$testing"; then
+-  tag_revision=$(git rev-parse --verify --quiet "refs/tags/$label^{commit}") || fail "Missing tag: $label"
++  tag_revision=$(git rev-parse --verify --quiet "refs/tags/$label^{commit}") || fail "Unknown release: $label"
+   [[ $dirty == false ]] || fail 'Dirty checkout: commit all changes before building a release.'

@@ -1,0 +1,50 @@
+# Add to the normal Compose file; this never replaces the running development app.
+# The built application binds to loopback and uses named local attribution; on the live Dell host
+# Caddy serves it to the trusted LAN (D-079 / ADR-039). Keep 127.0.0.1 in
+# SCOPESIGMA_ALLOWED_HOSTS: the healthcheck below requests it.
+services:
+  pilot:
+    profiles: ["pilot"]
+    build:
+      context: .
+      target: runtime
+    init: true
+    environment:
+      DATABASE_URL: ${PILOT_DATABASE_URL:-postgresql://${APP_DB_USER:-scopesigma_app}:${APP_DB_PASSWORD:-scopesigma_app_local_only}@postgres:5432/${POSTGRES_DB:-scopesigma}}
+      SCOPESIGMA_ADMIN_PASSWORD_HASH: ${SCOPESIGMA_ADMIN_PASSWORD_HASH-}
+      PURGE_DATABASE_URL: ${PURGE_DATABASE_URL:-postgresql://${PURGE_DB_USER:-scopesigma_purge}:${PURGE_DB_PASSWORD:-scopesigma_purge_local_only}@postgres:5432/${POSTGRES_DB:-scopesigma}}
+      SCOPESIGMA_ALLOWED_HOSTS: ${SCOPESIGMA_ALLOWED_HOSTS-localhost,127.0.0.1,[::1],app}
+      SCOPESIGMA_SIGN_IN: ${SCOPESIGMA_SIGN_IN-unprotected-local}
+      SCOPESIGMA_PUBLIC_ORIGIN: ${SCOPESIGMA_PUBLIC_ORIGIN-}
+      SCOPESIGMA_ENTRA_TENANT_ID: ${SCOPESIGMA_ENTRA_TENANT_ID-}
+      SCOPESIGMA_ENTRA_CLIENT_ID: ${SCOPESIGMA_ENTRA_CLIENT_ID-}
+      SCOPESIGMA_ENTRA_CLIENT_SECRET: ${SCOPESIGMA_ENTRA_CLIENT_SECRET-}
+      SCOPESIGMA_ENTRA_AUTHORITY: ${SCOPESIGMA_ENTRA_AUTHORITY-}
+      SCOPESIGMA_ENTRA_ALLOW_GUESTS: ${SCOPESIGMA_ENTRA_ALLOW_GUESTS-}
+      # #182: exact socket IP(s) of the host-side LAN reverse proxy as seen inside this container
+      # (on the Dell host the Docker bridge gateway). Empty trusts nobody: forwarding headers are ignored.
+      SCOPESIGMA_TRUSTED_PROXIES: ${SCOPESIGMA_TRUSTED_PROXIES-}
+      SCOPESIGMA_BACKUP_LABEL:
+      SCOPESIGMA_TIME_ZONE: ${SCOPESIGMA_TIME_ZONE-UTC}
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+      BACKUP_DIRECTORY: /backups
+      SOURCE_REVISION: ${SOURCE_REVISION:-UNRECORDED}
+      SOURCE_COMMITTED_AT: ${SOURCE_COMMITTED_AT:-UNRECORDED}
+      SOURCE_DIRTY: ${SOURCE_DIRTY:-UNKNOWN}
+      # Report a bug (D-170 / ADR-091): no default here; unset or empty means the ScopeΣ GitHub new-issue page.
+      SCOPESIGMA_BUG_REPORT_URL:
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PILOT_PORT:-3001}:3000"
+    volumes:
+      - ./reports/private/backups:/backups
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped

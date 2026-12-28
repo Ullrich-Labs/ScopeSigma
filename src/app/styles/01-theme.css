@@ -1,0 +1,157 @@
+/* Shared color roles keep dense grids, historical details, and native controls in sync.
+   Light is the soft palette accepted with the round-3 redesign mock (D-137 / ADR-075): a grey-blue
+   page, off-white panels (no pure white surfaces), tinted table headings and darker muted text and
+   control borders for contrast on the tinted surfaces. Dark stays close to the earlier palette.
+   Shell, message, grid and pane tokens below are defined for later redesign slices; each theme
+   block sets them, and the plain var() aliases resolve per theme. */
+/* Type scale (#764): nothing a user must read is below 12px; rows, fields, menus and tables are 13px.
+   Theme-independent; every interface font-size in src/app/styles uses one of these. */
+:root {
+  --type-hint:12px;
+  --type-caption:12px;
+  --type-grid-heading:12px;
+  --type-control:13px;
+  --type-grid-cell:13px;
+  --type-body:13px;
+  --type-section-heading:14px
+}
+:root {
+  color-scheme:light;
+  --text:#1f2733;
+  --text-secondary:#3f4a5a;
+  --muted:#526175;
+  --line:#bec6d1;
+  --line-subtle:#d3d8e0;
+  --control-line:#bec6d1;
+  --control-border:#66758a;
+  --control-hover:#4f6687;
+  --accent:#2458b8;
+  --accent-fill:#2458b8;
+  --accent-fill-hover:#1d4a9c;
+  --on-accent:#fff;
+  --accent-subtle:#dde6f5;
+  --accent-hover:#d0dcf2;
+  --secondary:#634a93;
+  --secondary-subtle:#e6e0f2;
+  --secondary-line:#cfc2e6;
+  --brand-accent:#235ac7; /* original wordmark colour (owner, 2026-11-05) */
+  --workspace:#dfe3e9;
+  --editing-bg:#fff0a8;
+  --editing-border:#946700;
+  --editing-text:#352500;
+  --surface:#f3f4f6;
+  --surface-subtle:#eaedf1;
+  --surface-heading:#e6e9ee;
+  --surface-group:#dfe3e9;
+  --surface-alternate:#f0f2f5;
+  --surface-code:#e9ecf0;
+  --surface-hover:#e5ebf5;
+  --surface-selected:#d5e1f5;
+  --warning:#714f17;
+  --warning-subtle:#f4e8cf;
+  --warning-line:#d9b46a;
+  --success:#2d5a47;
+  --success-subtle:#dfece4;
+  --success-line:#b5d2c0;
+  --error:#9c2424;
+  --error-subtle:#f5e0e0;
+  --error-line:#dfb1b1;
+  --focus:#3a63b3;
+  --scrollbar-thumb:#727f95;
+  --scrollbar-track:#e6e9ee;
+  --resize-handle:#718097;
+  --shadow-dialog:#17294355;
+  --shadow-popover:#1c2c3f22;
+  --shadow-sticky:#23395305;
+  --backdrop:#17294366;
+  /* Redesign shell: app bar with tabs, active tab, status bar. */
+  --app-bar:#e9ecf0;
+  --tab-active-bg:#d5e1f5;
+  --status-bar-bg:#e9ecf0;
+  /* Grid attention stripe and indent guides; info message border. */
+  --attention-stripe:#a86d14;
+  --indent-guide:#c3cbd6;
+  --message-info-line:#a9bfe3;
+  /* Theme-independent aliases (resolved per theme). */
+  --app-bar-line:var(--line);
+  --tab-active-text:var(--accent);
+  --tab-active-line:var(--accent);
+  --status-bar-text:var(--muted);
+  --status-bar-line:var(--line);
+  --message-info-bg:var(--accent-subtle);
+  --message-info-text:var(--text);
+  --message-info-icon:var(--accent);
+  --message-warning-bg:var(--warning-subtle);
+  --message-warning-line:var(--warning-line);
+  --message-warning-text:var(--text);
+  --message-warning-icon:var(--warning);
+  --message-error-bg:var(--error-subtle);
+  --message-error-line:var(--error-line);
+  --message-error-text:var(--text);
+  --message-error-icon:var(--error);
+  --selection-bar:var(--accent);
+  --splitter:var(--line);
+  --splitter-grip:var(--control-border);
+  --splitter-active:var(--accent);
+  --editing-bar-bg:var(--editing-bg);
+  --editing-bar-border:var(--editing-border);
+  --editing-bar-text:var(--editing-text);
+  /* Focus ring inside the amber bar: the dark editing text colour, >=3:1 on the amber surface in both themes. */
+  --editing-bar-focus:var(--editing-text)
+}
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --text:#e6edf8;
+  --text-secondary:#c3cfe2;
+  --muted:#a4b3cc;
+  --line:#2d3c55;
+  --line-subtle:#223049;
+  --control-line:#445571;
+  --control-border:#788cac;
+  --control-hover:#819ecc;
+  --accent:#92bbff;
+  --accent-fill:#3564b8;
+  --accent-fill-hover:#3f70c4;
+  --on-accent:#fff;
+  --accent-subtle:#1a2e4e;
+  --accent-hover:#233c62;
+  --secondary:#c3adff;
+  --secondary-subtle:#2b2544;
+  --secondary-line:#554572;
+  --brand-accent:var(--secondary);
+  --workspace:#0d1424;
+  --editing-bg:#ffdf70;
+  --editing-border:#e1af25;
+  --editing-text:#352500;
+  --surface:#141e31;
+  --surface-subtle:#18243a;
+  --surface-heading:#202d44;
+  --surface-group:#1f2b40;
+  --surface-alternate:#172238;
+  --surface-code:#101a2d;
+  --surface-hover:#21334f;
+  --surface-selected:#263e61;
+  --warning:#f1c477;
+  --warning-subtle:#32291d;
+  --warning-line:#615034;
+  --success:#94d8b7;
+  --success-subtle:#182f2c;
+  --success-line:#31524a;
+  --error:#ffaaa6;
+  --error-subtle:#372328;
+  --error-line:#68414a;
+  --focus:#b9a0ff;
+  --scrollbar-thumb:#62789a;
+  --scrollbar-track:#141e31;
+  --resize-handle:#788dae;
+  --shadow-dialog:#00000080;
+  --shadow-popover:#00000055;
+  --shadow-sticky:#00000025;
+  --backdrop:#060b16b3;
+  --app-bar:#141e31;
+  --tab-active-bg:#1a2e4e;
+  --status-bar-bg:#141e31;
+  --attention-stripe:#f2b544;
+  --indent-guide:#34445f;
+  --message-info-line:#34507c
+}

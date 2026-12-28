@@ -1,0 +1,33 @@
+import { expect, it, vi } from "vitest";
+import { VerboseSwitch } from "./verbose";
+import { DiagnosticLogger } from "./logger";
+it("restarts 30 minutes, expires by itself once, and starts off", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(0);
+    const emit = vi.fn(), v = new VerboseSwitch(emit);
+    expect(v.state()).toEqual({ on: false });
+    expect(v.turnOn()).toBe(new Date(1800000).toISOString());
+    vi.advanceTimersByTime(1000);
+    v.turnOn();
+    expect(v.state()).toEqual({ on: true, until: new Date(1801000).toISOString() });
+    vi.advanceTimersByTime(1800000);
+    expect(v.isOn()).toBe(false);
+    v.turnOff();
+    expect(emit.mock.calls.filter(([e]) => e.action === "diagnostics.verbose_off")).toHaveLength(1);
+    expect(new VerboseSwitch(emit).isOn()).toBe(false);
+    vi.useRealTimers();
+});
+it("controls debug storage and info/debug stdout", async () => {
+    let on = false;
+    const stdout = vi.fn(), write = vi.fn(async () => { }), l = new DiagnosticLogger({ stdout, write, verbose: () => on });
+    l.debug({ action: "http.request" });
+    l.info({ action: "http.request" });
+    expect(stdout).toHaveBeenCalledTimes(0);
+    expect(l.pending).toBe(1);
+    on = true;
+    l.debug({ action: "http.request" });
+    l.info({ action: "http.request" });
+    expect(l.pending).toBe(3);
+    expect(stdout).toHaveBeenCalledTimes(2);
+    await l.flush();
+});

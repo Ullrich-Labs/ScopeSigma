@@ -1,0 +1,8 @@
+diff --git a/scripts/dev/load-test.py b/scripts/dev/load-test.py
+--- a/scripts/dev/load-test.py
++++ b/scripts/dev/load-test.py
+@@ -199,3 +199,3 @@
+     require(not is_served_checkout(root, environ), "never run in the served checkout")
+-    require((root / ".git").is_file(), "run only in a linked task worktree")
++    require((root / ".git").is_file(), "invalid working directory")
+     project, _port = isolated_settings(root)

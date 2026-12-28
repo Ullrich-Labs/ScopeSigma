@@ -1,0 +1,24 @@
+{
+  "batch": "overnight-YYYY-MM-DD",
+  "timeline": {
+    "title": "Batch timeline",
+    "timezone": "Europe/Zurich",
+    "start_at": "2026-01-01T22:00:00Z",
+    "defaults": {"build": null, "merge": "1 h", "live": "45 min"},
+    "note": ""
+  },
+  "policy": "docs/agents/operating-policy.md#batch-runs-d-194",
+  "base": "<main sha at start>",
+  "reserved": {"migration": "<next free>", "decision": "<next free D->"},
+  "hosts": {"conductor": "<conductor host>", "gate_queue": "<gate-queue host>", "overflow": "<overflow host>", "worker_only": ["<worker-only host>"]},
+  "threads": {"conductor": "<id>", "gate_queue": {"environmentId": "<id>", "threadId": "<id>"}},
+  "order": [
+    {"id": "A", "label": "Small fixes", "worker": "Sol", "tickets": [1], "start_after": 0, "merge_after": 0, "review": "astra | opus | opus+astra", "gate": "full | none", "worker_host": "<planned worker host>", "est": "1–2 h",
+     "status": "todo | working | draft-pr | review | gate | ready | merged | blocked", "pr": null, "head": null, "gate_result": null, "actual": null}
+  ],
+  "deploys": [{"window": 1, "when": "start", "status": "todo"}, {"window": 2, "when": "end", "status": "todo"}],
+  "owner": [
+    {"label": "Customer report", "tickets": [2], "starts_when": "You share the layout", "est": "2–3 h"}
+  ],
+  "log": []
+}

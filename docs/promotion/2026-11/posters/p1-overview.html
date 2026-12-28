@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ScopeΣ overview poster</title>
+<link rel="stylesheet" href="../shared/fonts/inter/fonts.css">
+<link rel="stylesheet" href="../shared/fonts/patrickhand/fonts.css">
+<link rel="stylesheet" href="../shared/page.css">
+<style>
+  @page { size: 297mm 210mm; margin: 0 }
+  :root { --ink:#1e2a38; --gray:#5f6b7a; --amber:#b5700b; --blue:#235ac7; --bg:#f7f8fa; }
+  body { font-family: Inter, sans-serif; color: var(--ink) }
+  .page { width: 297mm; height: 210mm; background: var(--bg); padding: 9mm 12mm 6.5mm; display: flex; flex-direction: column }
+  .wordmark { font-size: 31pt; margin-top: 3mm; color: var(--ink) }
+  .sub { margin-top: 1.4mm; font-family: "Patrick Hand", Inter, cursive; font-size: 15pt; color: var(--gray) }
+  .art { margin-top: 2mm; width: 273mm; height: 160mm }
+  .art svg { display: block; width: 100%; height: 100% }
+  .spacer { flex: 1 }
+  .foot { display: flex; justify-content: space-between; font-size: 6.4pt; color: var(--gray) }
+</style>
+</head>
+<body data-wait>
+<main class="page">
+  <div class="wordmark">Scope<span>Σ</span></div>
+  <div class="sub">From workbook copies to an explained change</div>
+  <div class="art"><svg id="art" viewBox="0 0 1092 640" role="img" aria-label="Three-stage sketch. 1, the question: a manager asks why the total went up while the engineer searches workbook copies. 2, scope and estimates: one scope tree in ScopeΣ where groups roll up and work packages carry estimates; every edit is recorded in a Change Set. 3, baselines and delta: two frozen baselines, A 300.0 hours and B 336.0 hours, and a chart whose contributions add up exactly to the 36.0-hour change, shared as a customer report."></svg></div>
+  <div class="spacer"></div>
+  <footer class="foot">
+    <span>ScopeΣ v0.5.0 · November 2026</span>
+    <span>Sketch with invented illustrative values; not application or workbook evidence.</span>
+  </footer>
+</main>
+<script src="../shared/vendor/rough.js"></script>
+<script src="../shared/sketch.js"></script>
+<script>
+document.fonts.ready.then(function () {
+  var k = new SDSketch(document.getElementById("art"), 11);
+  var C = SDSketch.C;
+
+  /* Bracket over stages 2 and 3 */
+  k.text(721, 15, "In ScopeΣ · one web application", { size: 17, anchor: "middle", color: C.gray });
+  k.path("M352 33 L352 25 L1090 25 L1090 33", { strokeWidth: 1.4, stroke: C.gray });
+
+  /* ---------- 1  THE QUESTION ---------- */
+  k.header(0, 72, 1, "THE QUESTION");
+  k.person(0, 150, 1.08, { facing: "right", glasses: true, cut: 141 });
+  k.person(168, 150, 1.08, { facing: "left", hair: "bun", cut: 141 });
+  k.bubble(164, 120, 150, 70, 104, 174, ["Why did the", "total go up?"], 18.5);
+  k.desk(0, 296, 318, { leg: 32 });
+  k.laptop(128, 240, 118, 70, function (x, y, w, h) {
+    var gx = x + 5, gy = y + 5, gw = w - 10, gh = h - 10;
+    this.grid(gx, gy, gw, gh, 5, 4);
+    this.rect(gx + gw / 2, gy + gh * 0.6, gw / 4, gh / 5, { stroke: C.red, fill: "#fbe9e9", fillStyle: "solid", strokeWidth: 1.4, roughness: 0.3 });
+    this.text(gx + gw * 0.625, gy + gh * 0.6 + gh / 5 - 2.2, "#REF!", { size: 9, anchor: "middle", color: C.red });
+  });
+  k.g("rotate(-7 292 322)", function () {
+    this.paper(256, 290, 56, 44, { fold: 8 });
+    this.paper(262, 296, 56, 44, { fold: 8 });
+    this.paper(268, 302, 56, 44, { fold: 8 });
+    this.grid(273, 318, 46, 23, 4, 3);
+    this.text(272, 313, "v8_final2.xlsx", { size: 9 });
+  });
+  k.text(56, 386, "Formula broken?", { size: 17 });
+  k.arrow(126, 368, 160, 326, { bend: -0.15 });
+  k.text(214, 396, "Which version?", { size: 17 });
+  k.arrow(258, 378, 284, 354, { bend: -0.25 });
+  k.text(160, 456, ["Spreadsheets keep the numbers,", "but lose the explanation."], { size: 16.5, anchor: "middle", color: C.gray });
+
+  /* ---------- 2  SCOPE AND ESTIMATES ---------- */
+  k.header(350, 72, 2, "SCOPE AND ESTIMATES");
+  k.paper(366, 104, 42, 32, { fold: 7 });
+  k.paper(372, 110, 42, 32, { fold: 7 });
+  k.arrow(422, 120, 534, 117, { bend: 0.06, color: C.amber, dash: [6, 5] });
+  k.text(364, 166, ["Enter scope", "once"], { size: 14.5, color: C.amber });
+  var groups = [{ x: 474, n: "Mechanical", v: "150 h" }, { x: 566, n: "Electrical", v: "48 h" }, { x: 658, n: "Software", v: "138 h" }];
+  var leaves = [
+    { x: 465, n: "Conveyor", v: "60 h" }, { x: 514, n: "Robot", v: "90 h", edit: true },
+    { x: 579, n: "Cabinet", v: "48 h" }, { x: 642, n: "PLC", v: "96 h" }, { x: 691, n: "HMI", v: "42 h" }
+  ];
+  k.pen("M606 136 L606 152 M509 152 L693 152 M509 152 L509 166 M601 152 L601 166 M693 152 L693 166", 1.5);
+  k.pen("M509 202 L509 216 M487 216 L536 216 M487 216 L487 230 M536 216 L536 230 M601 202 L601 230 M693 202 L693 216 M664 216 L713 216 M664 216 L664 230 M713 216 L713 230", 1.5);
+  k.rect(540, 98, 132, 38, k.fillWhite({ strokeWidth: 1.9 }));
+  k.text(606, 114, "Packaging line", { size: 15.5, anchor: "middle" });
+  k.text(606, 130, "Σ 336 h", { size: 13, anchor: "middle", color: C.gray });
+  groups.forEach(function (g) {
+    k.rect(g.x, 166, 70, 36, k.fillWhite({ strokeWidth: 1.7 }));
+    k.text(g.x + 35, 181, g.n, { size: 12.5, anchor: "middle" });
+    k.text(g.x + 35, 196, "Σ " + g.v, { size: 12, anchor: "middle", color: C.gray });
+  });
+  leaves.forEach(function (l) {
+    k.rect(l.x, 230, 44, 40, { fill: C.blueFill, fillStyle: "solid", stroke: C.blue, strokeWidth: l.edit ? 2.9 : 1.6 });
+    k.text(l.x + 22, 246, l.n, { size: 11.5, anchor: "middle" });
+    k.text(l.x + 22, 262, l.v, { size: 12.5, anchor: "middle", color: C.blue });
+  });
+  k.text(372, 214, ["Groups", "roll up"], { size: 15 });
+  k.arrow(424, 206, 470, 190, { bend: -0.2 });
+  k.person(352, 304, 0.88, { facing: "right", hair: "bun", cut: 125 });
+  k.desk(345, 412, 224, { leg: 30 });
+  k.laptop(452, 350, 104, 64, function (x, y, w, h) {
+    for (var i = 0; i < 2; i++) {
+      this.pen("M" + (x + 7) + " " + (y + 11 + i * 12) + " L" + (x + 38) + " " + (y + 11 + i * 12), 1.2, C.hatchDark);
+      this.rect(x + w - 40, y + 6 + i * 12, 33, 8, { stroke: C.blue, strokeWidth: 1.1, roughness: 0.3 });
+    }
+    this.pen("M" + (x + 7) + " " + (y + h - 16) + " L" + (x + w - 7) + " " + (y + h - 16), 1, C.hatchDark);
+    this.text(x + w - 8, y + h - 3.5, "90 h", { size: 11.5, anchor: "end", color: C.blue });
+    this.text(x + 7, y + h - 3.5, "Robot", { size: 11, color: C.gray });
+  });
+  k.arrow(516, 346, 536, 276, { bend: 0.12 });
+  k.text(556, 312, ["Edit one", "work package"], { size: 15 });
+  k.paper(636, 338, 98, 100, { fold: 12 });
+  k.text(646, 361, "Change Set", { size: 15.5 });
+  ["reason", "your name", "history kept"].forEach(function (t, i) {
+    k.check(647, 373 + i * 19, 0.8, C.green);
+    k.text(664, 384 + i * 19, t, { size: 13.5 });
+  });
+  k.arrow(564, 384, 630, 386, { bend: -0.08 });
+  k.text(362, 470, ["Inputs, calculator version", "and rounding are saved"], { size: 14.5 });
+  k.text(634, 470, ["Conflicts are caught,", "never overwritten"], { size: 14.5 });
+
+  /* ---------- 3  BASELINES AND DELTA ---------- */
+  k.header(760, 72, 3, "BASELINES AND DELTA");
+  [["A", "300.0 h", 772], ["B", "336.0 h", 850]].forEach(function (d) {
+    k.paper(d[2], 100, 66, 84, { fold: 11 });
+    k.text(d[2] + 10, 126, d[0], { family: SDSketch.SANS, size: 22, weight: 700 });
+    k.lock(d[2] + 49, 116, 0.8);
+    k.lines(d[2] + 10, 146, 44, 2, 8);
+    k.text(d[2] + 10, 174, d[1], { size: 15, color: C.blue });
+  });
+  k.text(944, 114, ["Freeze the", "whole project"], { size: 15 });
+  k.arrow(950, 140, 922, 158, { bend: 0.18 });
+  k.arrow(870, 190, 884, 220, { bend: 0 });
+  k.monitor(786, 224, 250, 150, function (x, y, w, h) {
+    var base = y + h - 26, s = 1.95, bw = 25, gap = 13, x0 = x + 14;
+    var steps = [["new", 0, 21], ["removed", 21, 8], ["inputs", 8, 20], ["several", 20, 30], ["manual", 30, 36], ["B − A", 0, 36]];
+    this.pen("M" + (x + 6) + " " + base + " L" + (x + w - 6) + " " + base, 1.3);
+    var self = this;
+    steps.forEach(function (st, i) {
+      var bx = x0 + i * (bw + gap), y1 = base - st[1] * s, y2 = base - st[2] * s;
+      var top = Math.min(y1, y2), hh = Math.abs(y2 - y1), neg = st[2] < st[1], net = i === 5;
+      self.rect(bx, top, bw, hh, net ? { fill: C.ink, fillStyle: "solid", strokeWidth: 1.4, roughness: 0.35 }
+        : neg ? { fill: C.hatchDark, fillStyle: "hachure", hachureGap: 3.2, strokeWidth: 1.4, roughness: 0.35 }
+        : { fill: C.blue, fillStyle: "solid", stroke: C.blue, strokeWidth: 1.2, roughness: 0.35 });
+      if (i < 4) self.pen("M" + (bx + bw) + " " + y2 + " L" + (bx + bw + gap) + " " + y2, 1, C.gray, { dash: "2 2" });
+      var val = net ? "+36.0" : (neg ? "−" : "+") + String(Math.round(Math.abs(st[2] - st[1]) * 10) / 10);
+      self.text(bx + bw / 2, neg ? y2 + 12 : top - 4.5, val, { size: 11.5, anchor: "middle", color: net ? C.ink : neg ? C.gray : C.blue });
+      self.text(bx + bw / 2, base + 14, st[0], { size: 10.5, anchor: "middle", color: C.gray });
+    });
+    this.check(x + 9, y + 7, 0.78, C.green);
+    this.text(x + 25, y + 17.5, "adds up exactly", { size: 13, color: C.green });
+  });
+  k.person(972, 384, 0.85, { facing: "left", glasses: true, cut: 117 });
+  k.desk(904, 478, 186, { leg: 26 });
+  k.g("rotate(-6 960 470)", function () {
+    this.paper(930, 430, 60, 76, { fold: 10 });
+    this.text(939, 450, "Report", { size: 12.5 });
+    this.lines(939, 461, 38, 3, 8, C.hatchDark);
+    this.check(941, 484, 0.75, C.green);
+  });
+  k.text(794, 452, ["Customer report", "PDF · Excel"], { size: 15 });
+  k.arrow(892, 448, 924, 456, { bend: -0.1 });
+
+  /* ---------- Goal ---------- */
+  k.highlightText(k.text(546, 588, "Know exactly why the estimate changed.", { size: 40, anchor: "middle" }));
+  k.text(546, 626, "Every hour accounted for", { size: 20, anchor: "middle", color: C.gray });
+
+  document.body.dataset.ready = "1";
+});
+</script>
+</body>
+</html>

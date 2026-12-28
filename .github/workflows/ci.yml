@@ -1,0 +1,30 @@
+name: Linux CI preview
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    if: github.event.repository.visibility == 'public' && vars.SCOPESIGMA_CI_ENABLED == 'true'
+    uses: ./.github/workflows/ci-app.yml
+
+  platform:
+    if: github.event.repository.visibility == 'public' && vars.SCOPESIGMA_CI_ENABLED == 'true'
+    needs: app
+    uses: ./.github/workflows/ci-platform.yml
+
+  publish:
+    # Publication is a live-boundary action. ADR-096 requires a separate spec and explicit owner approval.
+    if: >-
+      github.event.repository.visibility == 'public' &&
+      vars.SCOPESIGMA_CI_ENABLED == 'true' &&
+      github.event_name == 'release' &&
+      vars.SCOPESIGMA_CI_PUBLISH == 'approved'
+    needs: [app, platform]
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - run: exit 1 # Disabled stub. No GitHub Release, artifact upload or registry push.

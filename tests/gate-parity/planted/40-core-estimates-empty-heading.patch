@@ -1,0 +1,8 @@
+diff --git a/src/features/scope/loaded-workspace.tsx b/src/features/scope/loaded-workspace.tsx
+--- a/src/features/scope/loaded-workspace.tsx
++++ b/src/features/scope/loaded-workspace.tsx
+@@ -229,3 +229,3 @@
+           : reviewing && !profiles.length ? <StatePanel title="No stored calculations" message="This project has no estimates yet. Open the Scope tab to view work packages and add estimates." />
+-          : !gridShown ? <StatePanel title="No matching work packages" message="Change the search or clear filters to see the project scope." />
++          : !gridShown ? <StatePanel title={reviewing ? "No matching estimates" : "No matching work packages"} message="Change the search or clear filters to see the project scope." />
+           : <DailyGrid widthsOpen={gridShown && widthsOpen} returnWidthsFocus={returnWidthsFocus} onWidthsClose={() => setWidthsOpen(false)} navigationCursor={navigationCursor} key={`${view.mode}/${profile}/${view.reviewMode}`} rows={derived.rows} expanded={expanded} selectedId={view.selectedId} onToggle={toggle} onOpen={onOpen} restoreScroll={restoreScroll} saveScroll={saveScroll} review={reviewing ? columns : undefined} sizingColumnIds={reviewing ? sizingColumnIds : undefined} onColumnsInView={setColumnsInView}

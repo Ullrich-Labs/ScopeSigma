@@ -1,0 +1,52 @@
+/* Estimate editor: controls fit their values; actions remain outside body scrolling. */
+.editing-dialog[data-size="standard"] { width:min(720px,calc(100vw - 48px)) }
+.editing-field.field-hours { --control-width:10rem }
+.editing-field.field-percent { --control-width:8.5rem }
+.editing-field.field-weight { --control-width:8rem }
+.editing-field.field-select-md { --control-width:18rem }
+.editing-field.field-select-lg { --control-width:24rem }
+.editing-field>input,.editing-field>select,.editing-field>.numeric-field-control>div:first-child { width:var(--control-width,100%); max-width:100% }
+.editing-footer-actions { display:flex; align-items:center; justify-content:flex-end; gap:9px; flex-wrap:wrap }
+.editing-footer-note { flex:1; min-width:0 }
+.editing-dialog[data-size="standard"] .editing-allocation-headings,
+.editing-dialog[data-size="standard"] .editing-allocation-row,
+.pane-editor[data-size="standard"] .editing-allocation-headings,
+.pane-editor[data-size="standard"] .editing-allocation-row { grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 11rem 3rem; gap:8px }
+.editing-dialog[data-size="standard"] .editing-allocation-row,
+.pane-editor[data-size="standard"] .editing-allocation-row { padding:8px }
+.editing-dialog[data-size="standard"] .editing-allocation-row>.text-action,
+.pane-editor[data-size="standard"] .editing-allocation-row>.text-action { grid-column:auto; align-self:start; min-height:34px }
+@media (max-width:1300px) {
+  .editing-dialog[data-size="standard"] { width:min(720px,calc(100vw - 32px)) }
+}
+@media (max-width:800px) {
+  .editing-dialog[data-size="standard"] .editing-dialog-footer { flex-wrap:wrap }
+  .editing-dialog[data-size="standard"] .editing-footer-note { display:block; flex-basis:100% }
+  .editing-dialog[data-size="standard"] .editing-footer-actions { margin-left:auto }
+  .editing-dialog[data-size="standard"] .editing-allocation-headings { display:none }
+  .editing-dialog[data-size="standard"] .editing-allocation-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr) }
+}
+
+.editing-dialog[data-size="standard"] .editing-allocation-headings,
+.pane-editor[data-size="standard"] .editing-allocation-headings { padding-inline:9px }
+
+/* D-135: workflow actions never scroll out of modal view. */
+.editing-dialog-footer { flex-wrap:wrap }
+.editing-footer-actions { margin-left:auto }
+.editing-footer-note { min-width:min(18rem,100%) }
+.editing-footer-note .import-readiness { display:block; margin:0; padding:6px 8px }
+.dialog-workflow-footer { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:9px; padding:12px 20px; border-top:1px solid var(--line); background:var(--surface-subtle); flex-shrink:0 }
+.backup-dialog,.baseline-dialog,.cell-value-dialog { overflow:hidden }
+.backup-dialog[open],.baseline-dialog[open],.cell-value-dialog[open] { display:flex; flex-direction:column }
+.backup-dialog>header,.backup-dialog>footer,.baseline-dialog>header,.baseline-dialog>footer,.cell-value-dialog>header,.cell-value-dialog>footer { flex-shrink:0 }
+.backup-dialog-body,.baseline-dialog-body { overflow:auto; min-height:0; overscroll-behavior:contain }
+.backup-dialog>form { display:flex; flex-direction:column; overflow:hidden; min-height:0 }
+.backup-dialog>footer,.backup-dialog>form>footer { gap:9px }
+.cell-value-dialog { padding:0 }
+.cell-value-dialog>header { padding:18px }
+.cell-value-dialog>.cell-value-text { padding:0 18px 18px; margin:0; min-height:0; max-height:none }
+@media (max-width:800px) {
+  .editing-dialog-footer>.editing-footer-note { display:block; flex-basis:100% }
+}
+.cell-value-dialog>header { max-height:25dvh; overflow:auto }
+

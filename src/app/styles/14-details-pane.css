@@ -1,0 +1,96 @@
+/* Docked details pane (D-137 / ADR-075 §3). A non-modal region beside the grid column, full height from below
+   the tabs to the status bar. Fixed bar and D-135 footer, one scrolling body with sticky tabs. Forms and
+   detail lists reflow by container width, not by viewport breakpoints (§3.9). */
+.workspace-body { flex:1; min-height:0; min-width:0; display:flex }
+.workspace-column { flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; container:workspace-column / inline-size }
+/* Beside the pane the grid column is narrower than the window, so the narrow layout follows the column width,
+   not a viewport breakpoint: the toolbar wraps and the summary scrolls sideways. */
+@container workspace-column (max-width:980px) {
+  .grid-toolbar { flex-wrap:wrap; row-gap:6px }
+  .grid-toolbar .search-box { flex:1 1 200px; width:auto }
+  /* Estimates: with the 13px Profile field (#764) the first row (search, expand/collapse, Profile, modes) needs the
+     search to start from its 180px minimum; it still grows into spare room. */
+  .grid-toolbar--estimates .search-box { flex-basis:180px }
+  /* Beside a wide editor activity the column can be at its 520 px minimum: the end group wraps inside itself. */
+  .grid-toolbar__end { flex-wrap:wrap; justify-content:flex-end; flex-shrink:1; min-width:0; row-gap:6px }
+  /* The Edit tools (Add, Phases, Project setup) wrap inside themselves too: in a column narrower than the group
+     (a phone width) a right-aligned, unwrapping group would stick out past the toolbar's left edge. */
+  .grid-toolbar__edit,.grid-toolbar__edit-commands { flex-wrap:wrap; justify-content:flex-end; min-width:0; row-gap:6px }
+  /* Chips need room: in a narrow column they move to the second toolbar row beside Refresh and Export. */
+  .filter-chips:not(.filter-chips--empty) { flex-basis:320px }
+  .summary-bar { overflow-x:auto; scrollbar-width:thin }
+  .summary-tile { flex-shrink:0 }
+}
+.details-pane-host { display:contents }
+.workspace-body:has(.details-pane:not([data-full])) .workspace,
+.workspace-body:has(.details-pane:not([data-full])) .message-stack { padding-right:16px }
+.workspace-body[data-resizing] { cursor:col-resize; user-select:none }
+/* Inside the Details landmark (a11y audit F-6), drawn over the pane's left border: 4 px over the grid column and
+   4 px over the pane, the same hit area as the former flex sibling; above the sticky pane tabs (z-index 2). */
+.details-splitter { position:absolute; top:0; bottom:0; left:-5px; width:8px; cursor:col-resize; touch-action:none; z-index:3 }
+/* Resting grip (review fix): a persistent affordance in --splitter-grip, ≥3:1 on --workspace and --surface in both
+   themes; the full-height line appears on hover, drag and focus. */
+.details-splitter::before { content:""; position:absolute; top:50%; left:2px; width:4px; height:40px; margin-top:-20px; border-radius:2px; background:var(--splitter-grip) }
+.details-splitter::after { content:""; position:absolute; top:0; bottom:0; left:3px; width:2px; border-radius:1px; background:transparent; transition:background .12s }
+.details-splitter:hover::after,.workspace-body[data-resizing] .details-splitter::after { background:var(--splitter-active) }
+.details-splitter:hover::before,.workspace-body[data-resizing] .details-splitter::before { background:var(--splitter-active) }
+.details-splitter:focus-visible { outline:2px solid var(--focus); outline-offset:-2px; border-radius:3px }
+.details-splitter:focus-visible::after { background:var(--focus) }
+.details-pane { position:relative; flex:0 0 auto; min-width:0; min-height:0; display:flex; flex-direction:column; background:var(--surface); color:var(--text); border-left:1px solid var(--control-line); container:details-pane / inline-size }
+/* The docked pane keeps the 4 px gutter the splitter used to take as a flex item, so the grid column width is
+   unchanged; the absolutely positioned splitter covers that gutter. */
+.details-pane:not([data-full]) { margin-left:4px }
+.details-pane[data-full] { flex:1; width:auto; border-left:0; border-top:1px solid var(--control-line) }
+.workspace-body:has(.details-pane[data-full]) { flex-direction:column }
+.workspace-body:has(.details-pane[data-full]) .workspace-column { flex:0 0 auto }
+/* The full-width view hides the grid content but not main itself: retained modal editors and confirmations
+   are rendered inside main and must stay visible in the top layer. The sr-only page heading stays. */
+.workspace-body:has(.details-pane[data-full]) .workspace { flex:0 0 auto; min-height:0; padding:0 }
+.workspace-body:has(.details-pane[data-full]) .workspace>:not(dialog):not(h1):not(.editing-toolbar):not(.editing-notice):not(.editing-error) { display:none }
+/* Editing notices (loading, Retry editing, "Choose a Change Set…", "no longer active") stay visible above it. */
+.workspace-body:has(.details-pane[data-full]) .workspace>:is(.editing-toolbar,.editing-notice,.editing-error) { margin:8px 24px }
+.details-pane__bar { flex-shrink:0; display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:40px; padding:4px 10px 4px 20px; border-bottom:1px solid var(--line-subtle) }
+.details-pane__bar .icon-button { flex:none; width:26px; height:26px }
+.details-pane__label { margin-right:auto; font-size:var(--type-control); font-weight:650; color:var(--text-secondary) }
+.details-pane__back { gap:6px; margin-right:auto }
+.details-pane__scroll { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track) }
+.details-pane__state { padding:22px 20px }
+.details-pane__state h2 { margin:0 0 8px; font-size:15px; font-weight:650; color:var(--text) }
+.details-pane__state p { margin:0; font-size:var(--type-control); line-height:1.6; color:var(--text-secondary); max-width:52ch }
+.details-header { padding:16px 20px 14px }
+.details-kind { display:flex; align-items:center; gap:7px; margin:0 0 8px; color:var(--muted); font-size:var(--type-hint); letter-spacing:.6px }
+.details-kind .sequence-label { margin-left:auto; letter-spacing:0; white-space:nowrap }
+.details-code { color:var(--muted); font-family:ui-monospace,Consolas,monospace; font-size:var(--type-control); margin:0 0 6px; overflow-wrap:anywhere }
+.details-code span { font-family:Arial,Helvetica,sans-serif; font-size:var(--type-hint) }
+.details-header h2 { font-size:20px; font-weight:650; line-height:1.25; letter-spacing:-.4px; margin:0; overflow-wrap:anywhere }
+.details-header .hierarchy-path { margin-top:6px; overflow-wrap:anywhere }
+.details-effort { display:flex; align-items:baseline; gap:8px; margin:12px 0 0 }
+.details-effort>strong { font-variant-numeric:tabular-nums; font-size:22px; font-weight:650; color:var(--accent) }
+.details-effort>span { color:var(--muted); font-size:var(--type-caption) }
+.details-hidden-note { display:flex; align-items:flex-start; gap:8px; margin:12px 0 0; padding:8px 10px; border:1px solid var(--line); border-radius:4px; background:var(--surface-subtle); color:var(--text-secondary); font-size:var(--type-caption); line-height:1.5 }
+.details-hidden-note svg { flex-shrink:0; margin-top:2px }
+.details-header .warning-note { padding:8px 10px; border-radius:4px; line-height:1.5 }
+.details-tabs { position:sticky; top:0; z-index:2; display:flex; overflow-x:auto; gap:2px; padding:0 14px; background:var(--surface); border-bottom:1px solid var(--line); scrollbar-width:none }
+.details-tabs button { flex-shrink:0; border:0; border-bottom:2px solid transparent; background:none; white-space:nowrap; font-size:var(--type-caption); color:var(--muted); padding:11px 8px 10px }
+.details-tabs button:hover { color:var(--text-secondary) }
+.details-tabs button[aria-selected="true"] { border-bottom-color:var(--accent); color:var(--accent); font-weight:600 }
+.details-tabs button:focus-visible { outline:2px solid var(--focus); outline-offset:-2px; border-radius:3px }
+.details-content { padding:0 20px 20px }
+.details-content:focus-visible { outline:2px solid var(--focus); outline-offset:-2px }
+.details-pane__footer { flex-shrink:0 }
+/* Saved technical values (history JSON, identifiers) wrap inside narrow table cells instead of spilling over. */
+.details-pane pre { max-width:100%; white-space:pre-wrap; overflow-wrap:anywhere }
+@container details-pane (max-width:520px) {
+  .detail-list>div { grid-template-columns:minmax(96px,38%) minmax(0,1fr); gap:12px }
+  .details-header h2 { font-size:18px }
+  /* All six tabs stay visible at the 400 px minimum: tighter tabs, wrapping as the last resort. */
+  .details-tabs { flex-wrap:wrap; gap:0; padding:0 8px }
+  .details-tabs button { padding:10px 5px 9px }
+}
+/* Pinned grid columns (slice 7): when Outline + title would leave less than 160 px to scroll (enlarged saved
+   widths beside the pane), the title scrolls, and if needed the Outline too. Saved widths are unchanged. */
+.scope-grid[data-pinned="code"] .cell-title,.scope-grid[data-pinned="none"] .cell-title,
+.scope-grid[data-pinned="none"] .cell-code { position:relative; left:auto; box-shadow:none }
+.scope-grid[data-pinned="code"] .grid-heading .cell-title,.scope-grid[data-pinned="none"] .grid-heading .cell-title,
+.scope-grid[data-pinned="none"] .grid-heading .cell-code { position:relative }
+

@@ -1,0 +1,107 @@
+{
+  "service": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "baseHours": {
+        "type": "string",
+        "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+      },
+      "complexity": {
+        "type": "string",
+        "enum": [
+          "HIGH",
+          "MEDIUM",
+          "LOW"
+        ]
+      },
+      "experienced": {
+        "type": "boolean"
+      },
+      "fteCount": {
+        "type": "string",
+        "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+      },
+      "machineTimeNeeded": {
+        "type": "boolean"
+      },
+      "commercialMode": {
+        "type": "string",
+        "enum": [
+          "EFFORT_DRIVEN",
+          "FIXED"
+        ]
+      },
+      "commercialBufferRate": {
+        "default": null,
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "baseHours",
+      "complexity",
+      "experienced",
+      "fteCount",
+      "machineTimeNeeded",
+      "commercialMode"
+    ],
+    "additionalProperties": false
+  },
+  "admin_duration": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "hoursPerWeek": {
+        "type": "string",
+        "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+      },
+      "durationWorkingDays": {
+        "type": "string",
+        "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+      },
+      "fteCount": {
+        "type": "string",
+        "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+      },
+      "shareRatio": {
+        "type": "string",
+        "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+      },
+      "commercialMode": {
+        "type": "string",
+        "enum": [
+          "EFFORT_DRIVEN",
+          "FIXED"
+        ]
+      },
+      "commercialBufferRate": {
+        "default": null,
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "hoursPerWeek",
+      "durationWorkingDays",
+      "fteCount",
+      "shareRatio",
+      "commercialMode"
+    ],
+    "additionalProperties": false
+  }
+}

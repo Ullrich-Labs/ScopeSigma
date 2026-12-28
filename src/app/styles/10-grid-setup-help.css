@@ -1,0 +1,104 @@
+.grid-heading .grid-cell { position:relative; padding-right:12px }
+/* Pinned header cells stay above the resizers and funnels of columns scrolled beneath them. */
+.grid-heading .cell-code,.grid-heading .cell-title { position:sticky; z-index:8 }
+.column-label { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis }
+.column-resizer { position:absolute; top:0; bottom:0; right:0; width:8px; cursor:col-resize; touch-action:none; user-select:none; z-index:7; border-right:2px solid var(--resize-handle) }
+.column-resizer:hover,.column-resizer:focus-visible { background:var(--accent-subtle); border-right-color:var(--accent); outline:2px solid var(--focus); outline-offset:-2px }
+@media(max-width:1440px) and (min-width:851px) {
+  .app-header { grid-template-columns:160px minmax(150px,1fr) auto; gap:14px; padding-inline:18px }
+  .header-status { gap:8px }
+}
+
+.setup-row { display:flex; flex-wrap:wrap; align-items:flex-start; gap:10px; margin:10px 0 }
+.setup-row .editing-field { flex:1; min-width:140px }
+.setup-row .text-action { margin-top:30px }
+.setup-dimension { border:1px solid var(--line); border-radius:4px; padding:12px; margin:10px 0 }
+
+/* D-099: supplementary field help, shared across editors and dense grids. */
+.field-label-row { display:flex; align-items:center; gap:5px; min-width:0; min-height:22px; font-weight:600 }
+.field-help-trigger { display:inline-flex; align-items:center; justify-content:center; flex:none; width:22px; height:22px; padding:3px; border:0; border-radius:4px; background:transparent; color:var(--text-secondary); cursor:help; vertical-align:middle }
+.field-help-trigger:hover { color:var(--accent); background:var(--accent-subtle) }
+.field-help-trigger:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+.field-help-bubble { position:fixed; z-index:1000; inset:auto; margin:0; width:300px; max-width:calc(100vw - 16px); max-height:calc(100dvh - 16px); overflow:auto; box-sizing:border-box; padding:12px 14px; border:1px solid var(--control-line); border-radius:6px; background:var(--surface); color:var(--text); box-shadow:0 5px 24px var(--shadow-popover); font-size:var(--type-control); line-height:1.45; text-align:left; font-weight:400; white-space:normal }
+.field-help-bubble strong { font-size:var(--type-body) }
+.field-help-bubble dl { margin:8px 0 0 }
+.field-help-bubble dt { color:var(--text-secondary); font-size:var(--type-caption); font-weight:600; margin-top:8px }
+.field-help-bubble dd { margin:2px 0 0 }
+.editing-field { position:relative }
+.editing-field-hidden-label .field-label-row { position:absolute; inset:0 0 auto; height:34px; min-height:0; pointer-events:none }
+.editing-field-hidden-label .field-help-trigger { position:absolute; right:22px; top:50%; transform:translateY(-50%); pointer-events:auto }
+.editing-field-hidden-label:has(.field-help-trigger) input,.editing-field-hidden-label:has(.field-help-trigger) select { padding-right:48px }
+.column-heading-content { display:flex; align-items:center; gap:2px; min-width:0; max-width:100% }
+.column-heading-content .column-label { min-width:0 }
+.column-heading-content .field-help-trigger { width:24px; height:24px; padding:2px }
+.baseline-help-field { position:relative; min-width:0 }
+.baseline-help-field>label { display:flex; flex-direction:column; gap:5px }
+.baseline-help-field>.field-help-trigger { position:absolute; top:-3px; right:0 }
+.baseline-help-field>label { padding-top:0 }
+.baseline-help-field>label { padding-right:24px }
+.baseline-help-field select,.baseline-help-field input { width:calc(100% + 24px) }
+
+.baseline-form>.baseline-help-field { width:100%; max-width:600px }
+.editing-choice-set-help { display:flex; justify-content:flex-end }
+
+.project-export-action { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.workspace-title > div:first-child { min-width: 0; }
+.workspace-title > div:first-child > p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.import-preview { overflow-wrap: anywhere; }
+.file-picker { display:flex; gap:8px; min-width:0; }
+.file-picker>.tool-button { flex:0 0 auto; }
+.file-picker-field { display:flex; align-items:center; gap:8px; flex:1; min-width:0; min-height:34px; padding:7px 9px; border:1px solid var(--control-border); border-radius:4px; background:var(--surface-subtle); color:var(--text); font:inherit; text-align:left; cursor:pointer; }
+.file-picker-field span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.file-picker-field:hover:not(:disabled) { border-color:var(--accent-fill); }
+.file-picker-field:disabled { opacity:.6; cursor:default; }
+.editing-field input.file-picker-input { width:1px; height:1px; min-height:0; padding:0; border:0; }
+.file-picker-next:empty { margin:0; }
+.warnings-select-all { display:flex; align-items:center; gap:.65rem; margin:.75rem 0; font-weight:600; }
+.warnings-select-all input { flex:0 0 auto; accent-color:var(--accent-fill); }
+/* Import readiness stays beside the actions; warnings also have a text label. */
+.import-warnings { min-width:0; margin:16px 0; padding:12px; border:1px solid var(--warning-line); border-radius:4px; background:var(--warning-subtle) }
+.import-warnings legend { font-weight:700; color:var(--warning); padding:0 6px }
+.import-readiness { margin-top:16px; padding:12px; border:1px solid var(--line); border-radius:4px }
+.import-readiness-blocked { background:var(--warning-subtle); border-color:var(--warning-line) }
+.import-warning { display: flex; align-items: start; gap: .65rem; margin: .75rem 0; overflow-wrap: anywhere; }
+.import-warning input { flex: 0 0 auto; margin-top: .25rem; }
+.import-table { overflow-x: auto; margin-block: 1rem; }
+.import-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.import-table th, .import-table td { padding: .4rem; border-bottom: 1px solid var(--control-line); }
+.import-table caption { text-align: left; font-weight: 600; margin-bottom: .5rem; }
+
+
+.refresh-preview { min-width:0; overflow-wrap:anywhere; }
+.refresh-preview pre { white-space:pre-wrap; overflow-wrap:anywhere; font-size:var(--type-control); margin:6px 0; }
+.refresh-preview details { margin:10px 0; }
+.refresh-preview summary { cursor:pointer; }
+.refresh-conflict { min-width:0; margin:12px 0; padding:12px; border:1px solid var(--control-line); border-radius:4px; }
+.refresh-conflict legend { font-weight:600; }
+.refresh-conflict-values { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.refresh-conflict-values>div { min-width:0; padding:8px; background:var(--surface-subtle); }
+.refresh-conflict .editing-choices label { display:flex; align-items:center; gap:6px; }
+
+/* D-123: enlarge only the transparent, absolutely positioned help hit area (24px, WCAG 2.5.8);
+   the icon, row height and layout are unchanged; the margin keeps the icon centred. */
+.editing-field-hidden-label .field-help-trigger { width:24px; height:24px; margin:-1px; }
+/* Keep adjacent disclosure targets distinct without changing table row height. */
+.delta-table td > details > summary { width:fit-content; max-width:100%; }
+
+.numeric-field-control { min-width:0; width:100% }
+.numeric-input-with-unit { position:relative }
+.numeric-input-with-unit input { padding-right:2.5rem }
+.numeric-input-unit { position:absolute; right:12px; top:50%; transform:translateY(-50%); pointer-events:none; font-weight:600 }
+.numeric-input-error { display:block; margin-top:6px; color:var(--error); font-size:var(--type-control) }
+
+.editing-field-hidden-label:has(.numeric-input-unit) .field-help-trigger { right:30px }
+.editing-field-hidden-label:has(.numeric-input-unit) input { padding-right:58px }
+.editing-field .numeric-input-error { color:var(--error) }
+.editing-field-hidden-label .field-label-row { z-index:1 }
+
+
+.column-widths-actions { display:flex; flex-wrap:wrap; gap:4px }
+.column-widths-actions .tool-button { min-width:24px; min-height:24px }
+
+.column-widths-dialog .detail-table th[scope="row"] { font-size:var(--type-grid-cell); font-weight:400; color:var(--text); background:none; vertical-align:top }
+.column-widths-dialog .detail-table th:last-child,.column-widths-dialog .detail-table td:last-child { text-align:left }
+.column-widths-kind { display:block; color:var(--text-secondary); font-size:var(--type-hint) }

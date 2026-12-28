@@ -1,0 +1,198 @@
+import { and, count, desc, eq, inArray, lte, sql } from "drizzle-orm";
+import { NotFoundError, ValidationError } from "@/application/errors";
+import type { ScopeSigmaDatabase, ScopeSigmaTransaction } from "@/db/client";
+import {
+  baselineEstimateRevisions, baselinePhaseRevisions, baselines, baselineScopeItemRevisions,
+  calculationModelFamilies, calculationModelVersions, changeSets, estimateComponents,
+  estimateRevisionLookupVersions, estimateRevisions, lookupSets, lookupSetVersions,
+  phaseAllocations, phaseRevisions, projectDimensions, projectDimensionValues, projects,
+  resourceTypes, scopeItemRevisionDimensionValues, scopeItemRevisionResourceAssignments,
+  scopeItemRevisions, scopeItemRevisionTags, tags, users,
+} from "@/db/schema";
+import type { BaselineChangeContext, BaselineEstimate, BaselineSnapshot, BaselineSummary, ComparisonMetric } from "@/contracts/baseline-delta";
+import type { WorkspacePhase } from "@/contracts/scope-workspace";
+import { compareBaselines } from "@/domain/delta/compare-baselines";
+import { aggregateFteDemand } from "@/domain/resources/aggregate-fte";
+
+function phaseDto(row: typeof phaseRevisions.$inferSelect): WorkspacePhase {
+  return { id: row.phaseId, revisionId: row.id, revisionNumber: row.revisionNumber,
+    name: row.name, code: row.phaseCode, workingDurationMinutes: row.workingDurationMinutes,
+    startDate: row.startDate, finishDate: row.finishDate, calendarName: row.calendarName };
+}
+function groupBy<T>(rows: T[], key: (row: T) => string) {
+  const grouped = new Map<string, T[]>();
+  for (const row of rows) {
+    const id = key(row); const group = grouped.get(id);
+    if (group) group.push(row); else grouped.set(id, [row]);
+  }
+  return grouped;
+}
+
+/** Historical reads use sealed memberships and exact owned revisions, never current pointers. */
+export class BaselineQueries {
+  constructor(readonly database: ScopeSigmaDatabase,
+    private readonly snapshotOwner: "self" | "caller" = "self") {}
+
+  async list(projectId: string): Promise<{ project: { id: string; code: string; name: string; changeSequence: number }; baselines: BaselineSummary[] }> {
+    if (this.snapshotOwner === "caller") {
+      // Recovery already owns an exported snapshot shared with pg_dump. Never end it.
+      const settings = await this.database.execute<{ isolation: string; readOnly: string }>(sql`
+        select current_setting('transaction_isolation') as isolation,
+          current_setting('transaction_read_only') as "readOnly"`);
+      if (settings.rows[0]?.isolation !== "repeatable read" || settings.rows[0]?.readOnly !== "on") {
+        throw new Error("Caller-owned baseline reads require a read-only REPEATABLE READ transaction.");
+      }
+      return this.listFromSnapshot(this.database, projectId);
+    }
+    return this.database.transaction(tx => this.listFromSnapshot(tx, projectId),
+      { isolationLevel: "repeatable read", accessMode: "read only" });
+  }
+
+  private async listFromSnapshot(tx: ScopeSigmaDatabase | ScopeSigmaTransaction, projectId: string) {
+    const [project] = await tx.select({ id: projects.id, code: projects.code,
+      name: projects.name, changeSequence: projects.changeSequence }).from(projects).where(eq(projects.id, projectId));
+    if (!project) throw new NotFoundError("Project was not found.", { projectId });
+    // A transaction owns one connection; issue its queries sequentially.
+    const scopeCounts = await tx.select({ baselineId: baselineScopeItemRevisions.baselineId, scopeCount: count(),
+        workPackageCount: sql<number>`count(*) filter (where ${scopeItemRevisions.nodeType} = 'WORK_PACKAGE')`.mapWith(Number) })
+        .from(baselineScopeItemRevisions).innerJoin(scopeItemRevisions, and(
+          eq(scopeItemRevisions.projectId, baselineScopeItemRevisions.projectId), eq(scopeItemRevisions.id, baselineScopeItemRevisions.scopeItemRevisionId)))
+        .where(eq(baselineScopeItemRevisions.projectId, projectId)).groupBy(baselineScopeItemRevisions.baselineId);
+    const estimateTotals = await tx.select({ baselineId: baselineEstimateRevisions.baselineId, estimateCount: count(),
+        expectedEffortHours: sql<string>`sum(${estimateRevisions.expectedEffortHours})::text`,
+        contingencyHours: sql<string>`sum(${estimateRevisions.contingencyHours})::text`,
+        commercialBufferHours: sql<string>`sum(${estimateRevisions.commercialBufferHours})::text`,
+        quotedEffortHours: sql<string>`sum(${estimateRevisions.quotedEffortHours})::text` })
+        .from(baselineEstimateRevisions).innerJoin(estimateRevisions, and(
+          eq(estimateRevisions.projectId, baselineEstimateRevisions.projectId), eq(estimateRevisions.id, baselineEstimateRevisions.estimateRevisionId)))
+        .where(eq(baselineEstimateRevisions.projectId, projectId)).groupBy(baselineEstimateRevisions.baselineId);
+    const phaseCounts = await tx.select({ baselineId: baselinePhaseRevisions.baselineId, phaseCount: count() })
+        .from(baselinePhaseRevisions).where(eq(baselinePhaseRevisions.projectId, projectId)).groupBy(baselinePhaseRevisions.baselineId);
+    const rows = await tx.select({ baseline: baselines, actorName: users.name }).from(baselines)
+        .innerJoin(users, eq(users.id, baselines.createdBy)).where(eq(baselines.projectId, projectId))
+        .orderBy(desc(baselines.snapshotSequence), baselines.id);
+    const scopes = new Map(scopeCounts.map(row => [row.baselineId, row]));
+    const estimates = new Map(estimateTotals.map(row => [row.baselineId, row]));
+    const phases = new Map(phaseCounts.map(row => [row.baselineId, row.phaseCount]));
+    return { project, baselines: rows.map(({ baseline, actorName }) => {
+      const totals = estimates.get(baseline.id);
+      return { id: baseline.id, projectId, name: baseline.name, versionLabel: baseline.versionLabel,
+        snapshotSequence: baseline.snapshotSequence, createdAt: baseline.createdAt.toISOString(), actorName,
+        actorAssurance: baseline.actorAssurance, scopeCount: scopes.get(baseline.id)?.scopeCount ?? 0,
+        workPackageCount: scopes.get(baseline.id)?.workPackageCount ?? 0, estimateCount: totals?.estimateCount ?? 0,
+        phaseCount: phases.get(baseline.id) ?? 0,
+        totals: { expectedEffortHours: totals?.expectedEffortHours ?? "0.000000", contingencyHours: totals?.contingencyHours ?? "0.000000",
+          commercialBufferHours: totals?.commercialBufferHours ?? "0.000000", quotedEffortHours: totals?.quotedEffortHours ?? "0.000000" } };
+    }) };
+  }
+
+  async snapshot(projectId: string, baselineId: string): Promise<BaselineSnapshot> {
+    const listed = await this.list(projectId);
+    const baseline = listed.baselines.find(row => row.id === baselineId);
+    if (!baseline) throw new NotFoundError("Baseline was not found in this project.", { projectId, baselineId });
+    const [scopes, estimates, phaseRows, changes] = await Promise.all([
+      this.database.select({ scope: scopeItemRevisions }).from(baselineScopeItemRevisions)
+        .innerJoin(scopeItemRevisions, and(eq(scopeItemRevisions.projectId, baselineScopeItemRevisions.projectId),
+          eq(scopeItemRevisions.id, baselineScopeItemRevisions.scopeItemRevisionId)))
+        .where(and(eq(baselineScopeItemRevisions.projectId, projectId), eq(baselineScopeItemRevisions.baselineId, baselineId)))
+        .orderBy(scopeItemRevisions.sortOrder, scopeItemRevisions.id),
+      this.database.select({ estimate: estimateRevisions, model: calculationModelVersions, family: calculationModelFamilies })
+        .from(baselineEstimateRevisions).innerJoin(estimateRevisions, and(eq(estimateRevisions.projectId, baselineEstimateRevisions.projectId),
+          eq(estimateRevisions.id, baselineEstimateRevisions.estimateRevisionId)))
+        .innerJoin(calculationModelVersions, eq(calculationModelVersions.id, estimateRevisions.modelVersionId))
+        .innerJoin(calculationModelFamilies, eq(calculationModelFamilies.id, calculationModelVersions.familyId))
+        .where(and(eq(baselineEstimateRevisions.projectId, projectId), eq(baselineEstimateRevisions.baselineId, baselineId))),
+      this.database.select({ phase: phaseRevisions }).from(baselinePhaseRevisions)
+        .innerJoin(phaseRevisions, and(eq(phaseRevisions.projectId, baselinePhaseRevisions.projectId), eq(phaseRevisions.id, baselinePhaseRevisions.phaseRevisionId)))
+        .where(and(eq(baselinePhaseRevisions.projectId, projectId), eq(baselinePhaseRevisions.baselineId, baselineId)))
+        .orderBy(phaseRevisions.sortOrder, phaseRevisions.id),
+      this.changes(projectId, baseline.snapshotSequence),
+    ]);
+    const scopeIds = scopes.map(row => row.scope.id); const estimateIds = estimates.map(row => row.estimate.id);
+    const [tagRows, dimensionRows, resourceRows, components, allocations, lookups] = await Promise.all([
+      scopeIds.length ? this.database.select({ revisionId: scopeItemRevisionTags.scopeItemRevisionId, tag: tags })
+        .from(scopeItemRevisionTags).innerJoin(tags, and(eq(tags.projectId, scopeItemRevisionTags.projectId), eq(tags.id, scopeItemRevisionTags.tagId)))
+        .where(and(eq(scopeItemRevisionTags.projectId, projectId), inArray(scopeItemRevisionTags.scopeItemRevisionId, scopeIds))).orderBy(tags.id) : [],
+      scopeIds.length ? this.database.select({ revisionId: scopeItemRevisionDimensionValues.scopeItemRevisionId, dimension: projectDimensions, value: projectDimensionValues })
+        .from(scopeItemRevisionDimensionValues).innerJoin(projectDimensions, and(eq(projectDimensions.projectId, scopeItemRevisionDimensionValues.projectId), eq(projectDimensions.id, scopeItemRevisionDimensionValues.dimensionId)))
+        .innerJoin(projectDimensionValues, and(eq(projectDimensionValues.projectId, scopeItemRevisionDimensionValues.projectId), eq(projectDimensionValues.id, scopeItemRevisionDimensionValues.valueId)))
+        .where(and(eq(scopeItemRevisionDimensionValues.projectId, projectId), inArray(scopeItemRevisionDimensionValues.scopeItemRevisionId, scopeIds))).orderBy(projectDimensions.id, projectDimensionValues.id) : [],
+      scopeIds.length ? this.database.select({ assignment: scopeItemRevisionResourceAssignments, name: resourceTypes.name, phase: phaseRevisions })
+        .from(scopeItemRevisionResourceAssignments).innerJoin(resourceTypes, and(eq(resourceTypes.projectId, scopeItemRevisionResourceAssignments.projectId), eq(resourceTypes.id, scopeItemRevisionResourceAssignments.resourceTypeId)))
+        .leftJoin(phaseRevisions, and(eq(phaseRevisions.projectId, scopeItemRevisionResourceAssignments.projectId), eq(phaseRevisions.id, scopeItemRevisionResourceAssignments.phaseRevisionId)))
+        .where(and(eq(scopeItemRevisionResourceAssignments.projectId, projectId), inArray(scopeItemRevisionResourceAssignments.scopeItemRevisionId, scopeIds)))
+        .orderBy(scopeItemRevisionResourceAssignments.sortOrder, scopeItemRevisionResourceAssignments.id) : [],
+      estimateIds.length ? this.database.select().from(estimateComponents).where(and(eq(estimateComponents.projectId, projectId), inArray(estimateComponents.estimateRevisionId, estimateIds)))
+        .orderBy(estimateComponents.sortOrder, estimateComponents.componentKey) : [],
+      estimateIds.length ? this.database.select({ allocation: phaseAllocations, phase: phaseRevisions }).from(phaseAllocations)
+        .innerJoin(phaseRevisions, and(eq(phaseRevisions.projectId, phaseAllocations.projectId), eq(phaseRevisions.id, phaseAllocations.phaseRevisionId)))
+        .where(and(eq(phaseAllocations.projectId, projectId), inArray(phaseAllocations.estimateRevisionId, estimateIds)))
+        .orderBy(phaseAllocations.sortOrder, phaseAllocations.id) : [],
+      estimateIds.length ? this.database.select({ revisionId: estimateRevisionLookupVersions.estimateRevisionId,
+        id: lookupSetVersions.id, name: lookupSets.name, version: lookupSetVersions.version })
+        .from(estimateRevisionLookupVersions).innerJoin(lookupSetVersions, eq(lookupSetVersions.id, estimateRevisionLookupVersions.lookupSetVersionId))
+        .innerJoin(lookupSets, eq(lookupSets.id, lookupSetVersions.lookupSetId))
+        .where(and(eq(estimateRevisionLookupVersions.projectId, projectId), inArray(estimateRevisionLookupVersions.estimateRevisionId, estimateIds))).orderBy(lookupSetVersions.id) : [],
+    ]);
+    const tagMap = groupBy(tagRows, row => row.revisionId); const dimensionMap = groupBy(dimensionRows, row => row.revisionId);
+    const resourceMap = groupBy(resourceRows, row => row.assignment.scopeItemRevisionId);
+    const componentMap = groupBy(components, row => row.estimateRevisionId);
+    const allocationMap = groupBy(allocations, row => row.allocation.estimateRevisionId);
+    const lookupMap = groupBy(lookups, row => row.revisionId);
+    const estimateMap = new Map<string, BaselineEstimate>(estimates.map(({ estimate, model, family }) => [estimate.scopeItemId, {
+      id: estimate.estimateId, revisionId: estimate.id, revisionNumber: estimate.revisionNumber, projectSequence: estimate.projectSequence,
+      changeSetId: estimate.changeSetId, modelVersionId: estimate.modelVersionId, modelFamilyKey: family.key,
+      modelName: family.name, modelVersion: model.version, inputs: estimate.inputsJson, overrideSummary: estimate.overrideSummary,
+      expectedEffortHours: estimate.expectedEffortHours, contingencyHours: estimate.contingencyHours,
+      commercialBufferHours: estimate.commercialBufferHours, quotedEffortHours: estimate.quotedEffortHours,
+      lookups: (lookupMap.get(estimate.id) ?? []).map(({ id, name, version }) => ({ id, name, version })),
+      components: (componentMap.get(estimate.id) ?? []).map(row => ({ key: row.componentKey, label: row.label, category: row.metricCategory,
+        hours: row.hours, sourceKind: row.sourceKind, isOverridden: row.isOverridden, overrideReason: row.overrideReason, trace: row.traceJson })),
+      allocations: (allocationMap.get(estimate.id) ?? []).map(({ allocation, phase }) => {
+        const category = model.componentManifestJson.allocationTargets.find(target => target.key === allocation.allocationTargetKey)?.metricCategory;
+        if (!category || category === "COMMERCIAL_BUFFER") throw new ValidationError("A baseline contains an invalid phase allocation target.", { baselineId, estimateRevisionId: estimate.id });
+        return { target: allocation.allocationTargetKey, category, hours: allocation.resolvedHours,
+          basisType: allocation.basisType, basisValue: allocation.basisValue, phase: phaseDto(phase) };
+      }),
+    }]));
+    return { project: { id: listed.project.id, code: listed.project.code, name: listed.project.name }, baseline,
+      phases: phaseRows.map(({ phase }) => phaseDto(phase)), changes,
+      items: scopes.map(({ scope }) => ({ id: scope.scopeItemId, revisionId: scope.id, revisionNumber: scope.revisionNumber,
+        projectSequence: scope.projectSequence, changeSetId: scope.changeSetId, nodeType: scope.nodeType, parentId: scope.parentScopeItemId,
+        sortOrder: scope.sortOrder, code: scope.outlineCode, title: scope.title, description: scope.description,
+        discipline: scope.discipline, status: scope.statusCode,
+        tags: (tagMap.get(scope.id) ?? []).map(({ tag }) => ({ id: tag.id, category: tag.category, name: tag.name })),
+        dimensions: (dimensionMap.get(scope.id) ?? []).map(({ dimension, value }) => ({ id: dimension.id, key: dimension.key,
+          name: dimension.name, valueId: value.id, valueKey: value.key, label: value.label })),
+        resources: (resourceMap.get(scope.id) ?? []).map(({ assignment, name, phase }) => ({
+          resourceTypeId: assignment.resourceTypeId, name, assignmentUnits: assignment.assignmentUnits,
+          phase: phase ? phaseDto(phase) : null,
+          resourceDemandHours: aggregateFteDemand([{ ...assignment, workingDurationMinutes: phase?.workingDurationMinutes ?? null }])[0]?.resourceDemandHours ?? null,
+        })), estimate: estimateMap.get(scope.scopeItemId) ?? null })),
+    };
+  }
+
+  async compare(projectId: string, baselineAId: string, baselineBId: string, metric: ComparisonMetric = "EXPECTED_EFFORT") {
+    const [a, b] = await Promise.all([this.snapshot(projectId, baselineAId), this.snapshot(projectId, baselineBId)]);
+    return compareBaselines(a, b, metric);
+  }
+
+  private async changes(projectId: string, sequence: number): Promise<BaselineChangeContext[]> {
+    const [scopes, estimates, phases] = await Promise.all([
+      this.database.select({ change: changeSets, sequence: scopeItemRevisions.projectSequence, scopeItemId: scopeItemRevisions.scopeItemId })
+        .from(scopeItemRevisions).innerJoin(changeSets, and(eq(changeSets.projectId, scopeItemRevisions.projectId), eq(changeSets.id, scopeItemRevisions.changeSetId)))
+        .where(and(eq(scopeItemRevisions.projectId, projectId), lte(scopeItemRevisions.projectSequence, sequence))),
+      this.database.select({ change: changeSets, sequence: estimateRevisions.projectSequence, scopeItemId: estimateRevisions.scopeItemId })
+        .from(estimateRevisions).innerJoin(changeSets, and(eq(changeSets.projectId, estimateRevisions.projectId), eq(changeSets.id, estimateRevisions.changeSetId)))
+        .where(and(eq(estimateRevisions.projectId, projectId), lte(estimateRevisions.projectSequence, sequence))),
+      this.database.select({ change: changeSets, sequence: phaseRevisions.projectSequence, phaseId: phaseRevisions.phaseId })
+        .from(phaseRevisions).innerJoin(changeSets, and(eq(changeSets.projectId, phaseRevisions.projectId), eq(changeSets.id, phaseRevisions.changeSetId)))
+        .where(and(eq(phaseRevisions.projectId, projectId), lte(phaseRevisions.projectSequence, sequence))),
+    ]);
+    return [...scopes, ...estimates, ...phases].map(row => ({ changeSetId: row.change.id, code: row.change.code,
+      reasonCode: row.change.reasonCode, internalReason: row.change.internalReason, customerExplanation: row.change.customerExplanation,
+      sourceType: row.change.sourceType, sourceReference: row.change.sourceReference, sequence: row.sequence,
+      scopeItemId: "scopeItemId" in row ? row.scopeItemId : null, phaseId: "phaseId" in row ? row.phaseId : null,
+    })).sort((a, b) => a.sequence - b.sequence || a.changeSetId.localeCompare(b.changeSetId));
+  }
+}

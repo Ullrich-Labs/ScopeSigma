@@ -1,0 +1,1363 @@
+{
+  "tour-start": {
+    "id": "tour-start",
+    "width": 560,
+    "height": 349,
+    "marks": [
+      {
+        "label": "Fresh synthetic practice",
+        "x": 346.25,
+        "y": 302.484375,
+        "w": 192.75,
+        "h": 34
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:51:48.233Z"
+  },
+  "orientation": {
+    "id": "orientation",
+    "width": 1440,
+    "height": 900,
+    "marks": [
+      {
+        "label": "Project switcher",
+        "x": 192,
+        "y": 18,
+        "w": 520,
+        "h": 35
+      },
+      {
+        "label": "Viewing is the starting mode",
+        "x": 1123.28125,
+        "y": 18.5,
+        "w": 91.890625,
+        "h": 34
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:51:49.676Z"
+  },
+  "orientation-compact": {
+    "id": "orientation-compact",
+    "width": 1280,
+    "height": 720,
+    "marks": [
+      {
+        "label": "Project switcher",
+        "x": 192,
+        "y": 18,
+        "w": 520,
+        "h": 35
+      },
+      {
+        "label": "Read the scope hierarchy",
+        "x": 25,
+        "y": 284,
+        "w": 674,
+        "h": 403
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:51:49.880Z"
+  },
+  "keyboard-shortcuts": {
+    "id": "keyboard-shortcuts",
+    "width": 700,
+    "height": 868,
+    "marks": [
+      {
+        "label": "Browser-local shortcut preference",
+        "x": 21,
+        "y": 110.484375,
+        "w": 13,
+        "h": 13
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:51:50.195Z"
+  },
+  "your-name": {
+    "id": "your-name",
+    "width": 560,
+    "height": 437,
+    "marks": [
+      {
+        "label": "Local attribution",
+        "x": 21,
+        "y": 163.5,
+        "w": 518,
+        "h": 38.796875
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:51:50.527Z"
+  },
+  "search": {
+    "id": "search",
+    "width": 836,
+    "height": 657,
+    "marks": [
+      {
+        "label": "Search scope",
+        "x": 43,
+        "y": 14.25,
+        "w": 133.71875,
+        "h": 19.5
+      },
+      {
+        "label": "Open the matching work package",
+        "x": 197,
+        "y": 167.75,
+        "w": 72.265625,
+        "h": 25.5
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:51:50.961Z"
+  },
+  "overview": {
+    "id": "overview",
+    "width": 560,
+    "height": 764,
+    "marks": [
+      {
+        "label": "Work package details",
+        "x": 21,
+        "y": 107.5,
+        "w": 519,
+        "h": 25
+      },
+      {
+        "label": "Inspect each topic",
+        "x": 1,
+        "y": 217,
+        "w": 559,
+        "h": 42
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:51:52.628Z"
+  },
+  "calculation": {
+    "id": "calculation",
+    "width": 560,
+    "height": 764,
+    "marks": [
+      {
+        "label": "Saved model version",
+        "x": 21,
+        "y": 283,
+        "w": 519,
+        "h": 19.5
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:51:52.819Z"
+  },
+  "review": {
+    "id": "review",
+    "width": 1440,
+    "height": 900,
+    "marks": [
+      {
+        "label": "Choose one calculator family",
+        "x": 413.859375,
+        "y": 238,
+        "w": 111,
+        "h": 32
+      },
+      {
+        "label": "Inspect inputs and components",
+        "x": 533.859375,
+        "y": 240,
+        "w": 50.703125,
+        "h": 28
+      },
+      {
+        "label": "Export only visible rows",
+        "x": 1078.25,
+        "y": 379,
+        "w": 206,
+        "h": 32
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:51:53.574Z"
+  },
+  "edit-tools": {
+    "id": "edit-tools",
+    "width": 1440,
+    "height": 900,
+    "marks": [
+      {
+        "label": "Choose a reason in Details",
+        "x": 569,
+        "y": 154,
+        "w": 871,
+        "h": 724
+      },
+      {
+        "label": "Create a separate reason",
+        "x": 589,
+        "y": 539.484375,
+        "w": 133.734375,
+        "h": 34
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:51:57.679Z"
+  },
+  "discard": {
+    "id": "discard",
+    "width": 872,
+    "height": 764,
+    "marks": [
+      {
+        "label": "Keep or discard the draft",
+        "x": 740.609375,
+        "y": 663,
+        "w": 111.390625,
+        "h": 34
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:51:58.588Z"
+  },
+  "item-editor": {
+    "id": "item-editor",
+    "width": 872,
+    "height": 764,
+    "marks": [
+      {
+        "label": "Change only the title",
+        "x": 21,
+        "y": 230.09375,
+        "w": 831,
+        "h": 34.1875
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:51:59.679Z"
+  },
+  "item-editor-compact": {
+    "id": "item-editor-compact",
+    "width": 1280,
+    "height": 720,
+    "marks": [
+      {
+        "label": "Proposed title",
+        "x": 589,
+        "y": 344.09375,
+        "w": 671,
+        "h": 34.1875
+      },
+      {
+        "label": "Item editor at compact width",
+        "x": 589,
+        "y": 188,
+        "w": 671,
+        "h": 22.09375
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:51:59.864Z"
+  },
+  "edit-mode": {
+    "id": "edit-mode",
+    "width": 1440,
+    "height": 900,
+    "marks": [
+      {
+        "label": "Edit remains on",
+        "x": 1128.125,
+        "y": 18.5,
+        "w": 87.046875,
+        "h": 34
+      },
+      {
+        "label": "Amber editing bar",
+        "x": 24,
+        "y": 122,
+        "w": 836,
+        "h": 38
+      },
+      {
+        "label": "Editing under your local name",
+        "x": 65,
+        "y": 132,
+        "w": 197.9375,
+        "h": 18
+      },
+      {
+        "label": "Selected Change Set stays active",
+        "x": 483.765625,
+        "y": 128,
+        "w": 69.671875,
+        "h": 26
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:01.167Z"
+  },
+  "estimate-input": {
+    "id": "estimate-input",
+    "width": 759,
+    "height": 724,
+    "marks": [
+      {
+        "label": "Expected engineering hours",
+        "x": 20,
+        "y": 390.265625,
+        "w": 160,
+        "h": 34.1875
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:02.498Z"
+  },
+  "estimate-preview": {
+    "id": "estimate-preview",
+    "width": 759,
+    "height": 724,
+    "marks": [
+      {
+        "label": "Read proposed totals",
+        "x": 35,
+        "y": 359.46875,
+        "w": 690,
+        "h": 21
+      },
+      {
+        "label": "Commit only after preview",
+        "x": 641.953125,
+        "y": 680,
+        "w": 98.046875,
+        "h": 34
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:02.851Z"
+  },
+  "estimate-saved": {
+    "id": "estimate-saved",
+    "width": 1440,
+    "height": 900,
+    "marks": [
+      {
+        "label": "Saved project total",
+        "x": 183,
+        "y": 243.5,
+        "w": 103,
+        "h": 19
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:03.745Z"
+  },
+  "staffing-editor": {
+    "id": "staffing-editor",
+    "width": 872,
+    "height": 764,
+    "marks": [
+      {
+        "label": "20% is 0.2 FTE",
+        "x": 716.625,
+        "y": 237.265625,
+        "w": 122.359375,
+        "h": 34.1875
+      },
+      {
+        "label": "200% is allowed",
+        "x": 716.625,
+        "y": 431.40625,
+        "w": 122.359375,
+        "h": 34.1875
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:05.812Z"
+  },
+  "staffing-result": {
+    "id": "staffing-result",
+    "width": 560,
+    "height": 764,
+    "marks": [
+      {
+        "label": "Independent demand",
+        "x": 21,
+        "y": 315.5,
+        "w": 519,
+        "h": 309.0625
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:06.820Z"
+  },
+  "history": {
+    "id": "history",
+    "width": 560,
+    "height": 764,
+    "marks": [
+      {
+        "label": "Saved before and after",
+        "x": 414.5,
+        "y": 217,
+        "w": 57.34375,
+        "h": 41
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:07.010Z"
+  },
+  "baseline-create": {
+    "id": "baseline-create",
+    "width": 1000,
+    "height": 436,
+    "marks": [
+      {
+        "label": "Whole-project validation",
+        "x": 21,
+        "y": 285.296875,
+        "w": 148.15625,
+        "h": 15
+      },
+      {
+        "label": "Freeze the exact saved state",
+        "x": 868.96875,
+        "y": 388.6875,
+        "w": 110.03125,
+        "h": 34
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:10.070Z"
+  },
+  "delta": {
+    "id": "delta",
+    "width": 1440,
+    "height": 900,
+    "marks": [
+      {
+        "label": "Before and after snapshots",
+        "x": 96.71875,
+        "y": 238,
+        "w": 240,
+        "h": 32
+      },
+      {
+        "label": "B minus A",
+        "x": 323,
+        "y": 193,
+        "w": 21.671875,
+        "h": 19
+      },
+      {
+        "label": "Trace every contribution",
+        "x": 1231.109375,
+        "y": 174.25,
+        "w": 165.890625,
+        "h": 33.5
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:11.827Z"
+  },
+  "contributions": {
+    "id": "contributions",
+    "width": 872,
+    "height": 764,
+    "marks": [
+      {
+        "label": "Exact signed contributions",
+        "x": 21,
+        "y": 151.484375,
+        "w": 831,
+        "h": 32
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:12.116Z"
+  },
+  "plan-unscheduled": {
+    "id": "plan-unscheduled",
+    "width": 1440,
+    "height": 900,
+    "marks": [
+      {
+        "label": "Recorded project summary",
+        "x": 24,
+        "y": 200,
+        "w": 1390,
+        "h": 58
+      },
+      {
+        "label": "All three phases need dates",
+        "x": 24,
+        "y": 516.796875,
+        "w": 1390,
+        "h": 114
+      },
+      {
+        "label": "Phase duration and calendar",
+        "x": 39,
+        "y": 681.296875,
+        "w": 1360,
+        "h": 192
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:13.821Z"
+  },
+  "phase-dates": {
+    "id": "phase-dates",
+    "width": 871,
+    "height": 724,
+    "marks": [
+      {
+        "label": "Recorded start",
+        "x": 444.5,
+        "y": 336.46875,
+        "w": 406.5,
+        "h": 34.1875
+      },
+      {
+        "label": "Recorded end",
+        "x": 20,
+        "y": 409.65625,
+        "w": 406.5,
+        "h": 34.1875
+      },
+      {
+        "label": "Working days derived from the dates",
+        "x": 444.5,
+        "y": 409.65625,
+        "w": 406.5,
+        "h": 34.1875
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:16.107Z"
+  },
+  "plan-dated": {
+    "id": "plan-dated",
+    "width": 1440,
+    "height": 900,
+    "marks": [
+      {
+        "label": "Recorded project span and counts",
+        "x": 24,
+        "y": 200,
+        "w": 1390,
+        "h": 58
+      },
+      {
+        "label": "Recorded Design dates",
+        "x": 305,
+        "y": 381.5,
+        "w": 316.5625,
+        "h": 28
+      },
+      {
+        "label": "Today (dashed line)",
+        "x": 1281.09375,
+        "y": 346,
+        "w": 45.328125,
+        "h": 23.5
+      },
+      {
+        "label": "Verification still needs both dates",
+        "x": 24,
+        "y": 524,
+        "w": 1390,
+        "h": 109
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:16.851Z"
+  },
+  "phase": {
+    "id": "phase",
+    "width": 871,
+    "height": 724,
+    "marks": [
+      {
+        "label": "Working days update the end date",
+        "x": 444.5,
+        "y": 409.65625,
+        "w": 406.5,
+        "h": 34.1875
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:18.020Z"
+  },
+  "phase-demand": {
+    "id": "phase-demand",
+    "width": 1440,
+    "height": 900,
+    "marks": [
+      {
+        "label": "Effective Implementation phase",
+        "x": 909,
+        "y": 591.6875,
+        "w": 137.828125,
+        "h": 19.1875
+      },
+      {
+        "label": "PLC demand: 56.8 hours",
+        "x": 1201.59375,
+        "y": 556.6875,
+        "w": 218.40625,
+        "h": 90.6875
+      },
+      {
+        "label": "Service demand: 568 hours",
+        "x": 1201.59375,
+        "y": 647.375,
+        "w": 218.40625,
+        "h": 90.6875
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:18.913Z"
+  },
+  "override": {
+    "id": "override",
+    "width": 759,
+    "height": 724,
+    "marks": [
+      {
+        "label": "Record an explicit reason",
+        "x": 389,
+        "y": 435.140625,
+        "w": 351,
+        "h": 34.1875
+      },
+      {
+        "label": "Approved replacement effort",
+        "x": 20,
+        "y": 435.140625,
+        "w": 160,
+        "h": 34.1875
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:20.245Z"
+  },
+  "override-preview": {
+    "id": "override-preview",
+    "width": 759,
+    "height": 724,
+    "marks": [
+      {
+        "label": "Previewed override result",
+        "x": 641.953125,
+        "y": 285,
+        "w": 98.046875,
+        "h": 34
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:20.686Z"
+  },
+  "new-item": {
+    "id": "new-item",
+    "width": 872,
+    "height": 764,
+    "marks": [
+      {
+        "label": "A leaf owns one estimate",
+        "x": 21,
+        "y": 210.59375,
+        "w": 831,
+        "h": 34.1875
+      },
+      {
+        "label": "Place it in a group",
+        "x": 445.5,
+        "y": 283.78125,
+        "w": 406.5,
+        "h": 34
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:22.173Z"
+  },
+  "new-estimate": {
+    "id": "new-estimate",
+    "width": 760,
+    "height": 764,
+    "marks": [
+      {
+        "label": "Defaults to the last saved estimate’s calculator; change it if needed",
+        "x": 21,
+        "y": 210.59375,
+        "w": 384,
+        "h": 34
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:24.105Z"
+  },
+  "retirement": {
+    "id": "retirement",
+    "width": 871,
+    "height": 724,
+    "marks": [
+      {
+        "label": "Review every affected item",
+        "x": 20,
+        "y": 164.09375,
+        "w": 831,
+        "h": 218.375
+      },
+      {
+        "label": "Explicit acknowledgement",
+        "x": 33,
+        "y": 498.96875,
+        "w": 15,
+        "h": 15
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:25.122Z"
+  },
+  "conflict": {
+    "id": "conflict",
+    "width": 872,
+    "height": 764,
+    "marks": [
+      {
+        "label": "Compare original, proposal, and current value",
+        "x": 21,
+        "y": 420.1875,
+        "w": 831,
+        "h": 276.78125
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:30.324Z"
+  },
+  "backup": {
+    "id": "backup",
+    "width": 560,
+    "height": 290,
+    "marks": [
+      {
+        "label": "All projects are included",
+        "x": 339.875,
+        "y": 242.890625,
+        "w": 199.125,
+        "h": 34
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:30.562Z"
+  },
+  "delta-example": {
+    "id": "delta-example",
+    "width": 1440,
+    "height": 900,
+    "marks": [
+      {
+        "label": "Synthetic A to B",
+        "x": 323,
+        "y": 165,
+        "w": 48.078125,
+        "h": 19
+      },
+      {
+        "label": "Download a human-readable explanation",
+        "x": 1308.421875,
+        "y": 210,
+        "w": 98.578125,
+        "h": 32
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:33.164Z"
+  },
+  "compact-delta": {
+    "id": "compact-delta",
+    "width": 1280,
+    "height": 720,
+    "marks": [
+      {
+        "label": "Same workflow at compact laptop width",
+        "x": 807.765625,
+        "y": 199,
+        "w": 170,
+        "h": 32
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:55.562Z"
+  },
+  "history-comparison": {
+    "id": "history-comparison",
+    "width": 495,
+    "height": 107,
+    "marks": [
+      {
+        "label": "Before and after saved values",
+        "x": 0,
+        "y": 0.546875,
+        "w": 495,
+        "h": 106.453125
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:36.836Z"
+  },
+  "invalid-estimate": {
+    "id": "invalid-estimate",
+    "width": 720,
+    "height": 107,
+    "marks": [
+      {
+        "label": "Field and rejection message",
+        "x": 0,
+        "y": 0.265625,
+        "w": 720,
+        "h": 106.734375
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:38.526Z"
+  },
+  "hidden-projects": {
+    "id": "hidden-projects",
+    "width": 1440,
+    "height": 900,
+    "marks": [
+      {
+        "label": "Find hidden practice projects",
+        "x": 199,
+        "y": 235,
+        "w": 506,
+        "h": 34
+      },
+      {
+        "label": "Selected hidden project",
+        "x": 192,
+        "y": 18,
+        "w": 520,
+        "h": 35
+      },
+      {
+        "label": "Show it in the project list again",
+        "x": 199,
+        "y": 506,
+        "w": 506,
+        "h": 32
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:39.451Z"
+  },
+  "field-help": {
+    "id": "field-help",
+    "width": 1440,
+    "height": 900,
+    "marks": [
+      {
+        "label": "Open calculator help",
+        "x": 826.5,
+        "y": 297.59375,
+        "w": 22,
+        "h": 22
+      },
+      {
+        "label": "Meaning, expected input and example",
+        "x": 826.5,
+        "y": 325.59375,
+        "w": 300,
+        "h": 258.921875
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:40.326Z"
+  },
+  "new-project": {
+    "id": "new-project",
+    "width": 1440,
+    "height": 900,
+    "marks": [
+      {
+        "label": "Stable project code",
+        "x": 263,
+        "y": 477.25,
+        "w": 448,
+        "h": 34.1875
+      },
+      {
+        "label": "Synthetic project name",
+        "x": 729,
+        "y": 477.25,
+        "w": 448,
+        "h": 34.1875
+      },
+      {
+        "label": "Create only after review",
+        "x": 1079.625,
+        "y": 538.4375,
+        "w": 97.375,
+        "h": 34
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:41.102Z"
+  },
+  "project-created": {
+    "id": "project-created",
+    "width": 1440,
+    "height": 900,
+    "marks": [
+      {
+        "label": "Editing stays on",
+        "x": 1128.125,
+        "y": 18.5,
+        "w": 87.046875,
+        "h": 34
+      },
+      {
+        "label": "Choose the first Change Set",
+        "x": 569,
+        "y": 154,
+        "w": 871,
+        "h": 724
+      },
+      {
+        "label": "Next steps",
+        "x": 24,
+        "y": 192,
+        "w": 524,
+        "h": 48
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:41.926Z"
+  },
+  "project-setup": {
+    "id": "project-setup",
+    "width": 1440,
+    "height": 900,
+    "marks": [
+      {
+        "label": "Controlled tag draft",
+        "x": 684.953125,
+        "y": 575.53125,
+        "w": 411.953125,
+        "h": 34.1875
+      },
+      {
+        "label": "Machine is a controlled dimension",
+        "x": 263,
+        "y": 709.109375,
+        "w": 914,
+        "h": 21
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:43.294Z"
+  },
+  "project-export": {
+    "id": "project-export",
+    "width": 1440,
+    "height": 900,
+    "marks": [
+      {
+        "label": "Export menu for the project JSON file",
+        "x": 1192.671875,
+        "y": 255,
+        "w": 98.578125,
+        "h": 32
+      },
+      {
+        "label": "What project export contains",
+        "x": 1132,
+        "y": 288,
+        "w": 300,
+        "h": 315.453125
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:44.831Z"
+  },
+  "import-preview": {
+    "id": "import-preview",
+    "width": 1440,
+    "height": 900,
+    "marks": [
+      {
+        "label": "Review before creating a project",
+        "x": 263,
+        "y": 200.6875,
+        "w": 914,
+        "h": 21
+      },
+      {
+        "label": "Synthetic transfer file",
+        "x": 353.046875,
+        "y": 165.1875,
+        "w": 823.953125,
+        "h": 35.5
+      },
+      {
+        "label": "Validate changed code/name before import",
+        "x": 891.09375,
+        "y": 831,
+        "w": 113.1875,
+        "h": 34
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:45.770Z"
+  },
+  "refresh-preview": {
+    "id": "refresh-preview",
+    "width": 1440,
+    "height": 900,
+    "marks": [
+      {
+        "label": "Review the base sequence and preview summary",
+        "x": 263,
+        "y": 220.1875,
+        "w": 914,
+        "h": 21
+      },
+      {
+        "label": "Before and after project hours",
+        "x": 263,
+        "y": 355.1875,
+        "w": 914,
+        "h": 193.90625
+      },
+      {
+        "label": "Review the file change",
+        "x": 263,
+        "y": 749.09375,
+        "w": 914,
+        "h": 19.5
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:47.937Z"
+  },
+  "about": {
+    "id": "about",
+    "width": 1440,
+    "height": 900,
+    "marks": [
+      {
+        "label": "About ScopeΣ",
+        "x": 461,
+        "y": 323.921875,
+        "w": 114.21875,
+        "h": 27
+      },
+      {
+        "label": "Build and database details",
+        "x": 461,
+        "y": 496.28125,
+        "w": 518,
+        "h": 20.796875
+      },
+      {
+        "label": "Copy recorded details",
+        "x": 829.265625,
+        "y": 546.078125,
+        "w": 88.046875,
+        "h": 34
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:48.487Z"
+  },
+  "customer-report": {
+    "id": "customer-report",
+    "width": 1440,
+    "height": 900,
+    "marks": [
+      {
+        "label": "Customer headline",
+        "x": 228,
+        "y": 286.671875,
+        "w": 540,
+        "h": 70.78125
+      },
+      {
+        "label": "Adds up exactly",
+        "x": 1064,
+        "y": 394.453125,
+        "w": 127,
+        "h": 21.84375
+      },
+      {
+        "label": "Download a spreadsheet",
+        "x": 394,
+        "y": 34,
+        "w": 128,
+        "h": 18
+      },
+      {
+        "label": "Print or save PDF",
+        "x": 241,
+        "y": 29,
+        "w": 139,
+        "h": 28
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:52.606Z"
+  },
+  "customer-report-compact": {
+    "id": "customer-report-compact",
+    "width": 1280,
+    "height": 720,
+    "marks": [
+      {
+        "label": "Report controls",
+        "x": 148,
+        "y": 20,
+        "w": 984,
+        "h": 90
+      },
+      {
+        "label": "Reconciled change",
+        "x": 1028.625,
+        "y": 309.453125,
+        "w": 72.40625,
+        "h": 31
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:52.710Z"
+  },
+  "report-print": {
+    "id": "report-print",
+    "width": 1440,
+    "height": 900,
+    "marks": [
+      {
+        "label": "Print headline",
+        "x": 0,
+        "y": 120.96875,
+        "w": 432,
+        "h": 56.625
+      },
+      {
+        "label": "Exact report totals",
+        "x": 460,
+        "y": 107.59375,
+        "w": 293.234375,
+        "h": 70
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:52:55.459Z"
+  },
+  "vocabulary-rename": {
+    "id": "vocabulary-rename",
+    "width": 1440,
+    "height": 900,
+    "marks": [
+      {
+        "label": "Current name",
+        "x": 263,
+        "y": 413.25,
+        "w": 36.359375,
+        "h": 15
+      },
+      {
+        "label": "New name",
+        "x": 263,
+        "y": 477.25,
+        "w": 914,
+        "h": 34.1875
+      },
+      {
+        "label": "Save this name",
+        "x": 1094.296875,
+        "y": 538.4375,
+        "w": 82.703125,
+        "h": 34
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:53:00.795Z"
+  },
+  "vocabulary-retire": {
+    "id": "vocabulary-retire",
+    "width": 1440,
+    "height": 900,
+    "marks": [
+      {
+        "label": "Read the permanent effect",
+        "x": 263,
+        "y": 413.09375,
+        "w": 914,
+        "h": 39
+      },
+      {
+        "label": "Acknowledge final retirement",
+        "x": 263,
+        "y": 487.09375,
+        "w": 15,
+        "h": 34
+      },
+      {
+        "label": "Retire this choice",
+        "x": 1084.96875,
+        "y": 556.09375,
+        "w": 92.03125,
+        "h": 34
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:53:02.429Z"
+  },
+  "vocabulary-setup": {
+    "id": "vocabulary-setup",
+    "width": 1440,
+    "height": 900,
+    "marks": [
+      {
+        "label": "Rename an active choice",
+        "x": 332.703125,
+        "y": 737.8125,
+        "w": 45.359375,
+        "h": 26.390625
+      },
+      {
+        "label": "Retired tag has no actions",
+        "x": 263,
+        "y": 490.640625,
+        "w": 914,
+        "h": 20.390625
+      },
+      {
+        "label": "Renamed Machine choice",
+        "x": 276,
+        "y": 737.8125,
+        "w": 888,
+        "h": 46.78125
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:53:03.483Z"
+  },
+  "vocabulary-old-names": {
+    "id": "vocabulary-old-names",
+    "width": 1440,
+    "height": 900,
+    "marks": [
+      {
+        "label": "Names saved at each baseline",
+        "x": 39,
+        "y": 456.796875,
+        "w": 1362,
+        "h": 47.34375
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:53:05.034Z"
+  },
+  "refresh-vocabulary-blocked": {
+    "id": "refresh-vocabulary-blocked",
+    "width": 1440,
+    "height": 900,
+    "marks": [
+      {
+        "label": "Errors block refresh",
+        "x": 263,
+        "y": 351.1875,
+        "w": 914,
+        "h": 98
+      },
+      {
+        "label": "Refresh is disabled",
+        "x": 1073.625,
+        "y": 831,
+        "w": 103.375,
+        "h": 34
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:53:06.521Z"
+  },
+  "legacy-size-error": {
+    "id": "legacy-size-error",
+    "width": 351,
+    "height": 220,
+    "marks": [
+      {
+        "label": "Correct Size before preview or save",
+        "x": 0,
+        "y": 0.265625,
+        "w": 351,
+        "h": 219.53125
+      }
+    ],
+    "sourceRevision": "3675e216df8b88eaeca0f2e23c5cd161ef74954d",
+    "captureDate": "2026-12-09",
+    "capturedAt": "2026-12-09T23:53:14.053Z"
+  }
+}

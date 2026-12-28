@@ -1,0 +1,13 @@
+diff --git a/src/application/request-actor.ts b/src/application/request-actor.ts
+index dfe043a7..8fb932ad 100644
+--- a/src/application/request-actor.ts
++++ b/src/application/request-actor.ts
+@@ -35,7 +35,7 @@ export function signInRequired() {
+ }
+ 
+ export function hasLocalActorHeaders(request: Request): boolean {
+-  return request.headers.has(actorKeyHeader) || request.headers.has(actorNameHeader);
++  return request.headers.has(actorKeyHeader) && request.headers.has(actorNameHeader);
+ }
+ 
+ function rejectLocalActor(request: Request): void {

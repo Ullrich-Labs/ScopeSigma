@@ -1,0 +1,87 @@
+/* Editor activities in the docked details pane (D-137 / ADR-075 §3.10, slice 8): the Change Set chooser and the
+   item editor. A non-scrolling header and D-135 footer (Cancel → Save/Create, 9px gaps) around one scrolling body;
+   the inline discard confirmation sits above the footer. Forms reflow by the pane's width (container query), not
+   by viewport breakpoints. */
+.pane-editor { flex:1; min-height:0; display:flex; flex-direction:column }
+.pane-editor__header { flex-shrink:0; padding:12px 20px 10px; border-bottom:1px solid var(--line) }
+.pane-editor__header h2 { margin:0; font-size:17px; font-weight:650; line-height:1.3; overflow-wrap:anywhere }
+.pane-editor__header h2:focus { outline:none }
+.pane-editor__header h2:focus-visible { outline:2px solid var(--focus); outline-offset:2px; border-radius:3px }
+.pane-editor__body { padding:14px 20px 16px }
+.pane-editor__footer { padding:10px 20px }
+.pane-editor .editing-discard { padding:12px 20px }
+.change-set-options { display:flex; flex-direction:column; gap:6px; margin:0 0 4px; padding:0; border:0; min-width:0 }
+.change-set-options>legend { display:flex; align-items:center; gap:6px; margin-bottom:8px; padding:0; font-size:var(--type-control); font-weight:600; color:var(--text-secondary) }
+.change-set-option { display:flex; align-items:flex-start; gap:10px; padding:9px 12px; border:1px solid var(--line); border-radius:4px; background:var(--surface-subtle); cursor:pointer }
+.change-set-option:has(input:checked) { border-color:var(--accent); box-shadow:inset 3px 0 0 var(--accent) }
+.change-set-option input { flex-shrink:0; width:15px; height:15px; margin:2px 0 0; accent-color:var(--accent-fill) }
+.change-set-option__text { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; min-width:0; font-size:var(--type-control); color:var(--text) }
+.change-set-option__text strong { font-weight:650; overflow-wrap:anywhere }
+.change-set-option__reason { color:var(--text-secondary) }
+.change-set-option__internal { flex-basis:100%; color:var(--muted); overflow-wrap:anywhere }
+.change-set-actions { justify-content:flex-start }
+.change-set-waiting { margin-top:0 }
+/* Item editor in the pane: the two-column form and the four-column resource rows fit 640 px and wider. */
+@container details-pane (max-width:640px) {
+  .pane-editor .editing-form-grid { grid-template-columns:1fr }
+  /* Stacked resource rows lose the shared column headings, so each field shows its own label (Resource 1, Phase for
+     resource 1, Qualitative only, Assignment 1 · %); the labels stay the controls' accessible names. */
+  .pane-editor .editing-resource-headings { display:none }
+  .pane-editor .editing-resource-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr) }
+  .pane-editor .editing-resource-row>.editing-qualitative-field { padding-top:0 }
+  .pane-editor .editing-resource-row .field-label-row label>.sr-only,
+  .pane-editor .editing-resource-row .editing-check>.sr-only { position:static; width:auto; height:auto; margin:0; overflow:visible; clip:auto; clip-path:none; white-space:normal }
+  .pane-editor .editing-resource-row .editing-field-hidden-label { position:relative }
+  .pane-editor .editing-resource-row .editing-field-hidden-label .field-label-row { position:static; height:auto; min-height:22px; pointer-events:auto }
+  .pane-editor .editing-resource-row .editing-field-hidden-label .field-help-trigger { position:static; transform:none }
+  .pane-editor .editing-resource-row .editing-field-hidden-label input,
+  .pane-editor .editing-resource-row .editing-field-hidden-label select { padding-right:9px }
+  .pane-editor .editing-resource-row .editing-field-hidden-label:has(.numeric-input-unit) input { padding-right:30px }
+  .pane-editor__footer>.editing-footer-note { display:block; flex-basis:100% }
+}
+/* Estimate editor in the pane (D-137 slice 9, D-134 / D1): the header, body, confirmation and footer keep a 720 px
+   content column with the D-134 control widths. Docked, the pane is 760 px including its 1 px left border, so the
+   right padding is 19 px there (exactly 720 px of content); a wider manual resize keeps the column at the start. In the
+   full-width view (no border) the column is centred. The bands stay full width, so the body's scrollbar sits at the
+   pane edge (a scrolling body gives the scrollbar's width from its column, as the modal did). */
+.pane-editor[data-size="standard"]>:is(.pane-editor__header,.pane-editor__body,.editing-discard,.pane-editor__footer) { padding-inline:20px max(19px,calc(100% - 740px)) }
+.details-pane[data-full] .pane-editor[data-size="standard"]>:is(.pane-editor__header,.pane-editor__body,.editing-discard,.pane-editor__footer) { padding-inline:max(20px,calc((100% - 720px) / 2)) }
+/* The estimate layout follows the pane's width only, never the viewport: the modal's ≤800 px viewport rules (one-column
+   form, two-column totals, hidden footer note) do not apply in the pane. */
+.pane-editor[data-size="standard"] .editing-form-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.pane-editor[data-size="standard"] .editing-total-strip { grid-template-columns:repeat(4,minmax(0,1fr)) }
+/* The footer explanation (why Save is disabled, the current preview) stays visible in every pane editor at every
+   window width (D-134/D-135); it outranks the modal's ≤800 px rule that hides dialog footer notes. */
+.details-pane .pane-editor>.pane-editor__footer>.editing-footer-note { display:block }
+/* Focus not obscured (WCAG 2.4.11): fields and the preview totals scrolled into view keep a 12 px margin from the
+   body's edges next to the fixed header and footer. */
+.pane-editor>.pane-editor__body { scroll-padding-block:12px }
+/* Well below the 720 px column (a full-width view on a window under 740 px) the D-134 narrow layout applies, as the
+   modal did below 800 px: one-column form, two-column allocation rows without headings, the footer note on its own
+   line. The four totals stay on one row while they fit (down to a 520 px pane), so a short body can show them whole. */
+@container details-pane (max-width:739px) {
+  .pane-editor[data-size="standard"] .editing-form-grid { grid-template-columns:1fr }
+  .pane-editor[data-size="standard"] .editing-allocation-headings { display:none }
+  .pane-editor[data-size="standard"] .editing-allocation-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr) }
+  .pane-editor[data-size="standard"]>.pane-editor__footer>.editing-footer-note { flex-basis:100% }
+}
+@container details-pane (max-width:520px) {
+  .pane-editor[data-size="standard"] .editing-total-strip { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+/* Short windows (≤ 560 px high, for example 1280×720 at 200 % zoom = 640×360): the D-135 structure stays (fixed
+   header and footer, one scrolling body); the pane bar, the editor header (eyebrow and title on one line) and the
+   footer (note beside the actions) are compacted so the body keeps room. */
+@media (max-height:560px) {
+  .details-pane__bar { min-height:30px; padding-block:2px }
+  .details-pane__bar .tool-button { padding-block:3px }
+  .details-pane__bar .icon-button { padding:3px }
+  .pane-editor>.pane-editor__header { display:flex; align-items:baseline; gap:10px; min-width:0; padding-block:5px }
+  .pane-editor>.pane-editor__header .editing-eyebrow { flex-shrink:0; margin:0 }
+  .pane-editor>.pane-editor__header h2 { min-width:0; font-size:14px; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .pane-editor>.pane-editor__body { padding-block:8px }
+  .details-pane .pane-editor>.pane-editor__footer { flex-wrap:nowrap; gap:9px; padding-block:5px }
+  .details-pane .pane-editor>.pane-editor__footer>.editing-footer-note { flex:1 1 auto; flex-basis:auto; min-width:0 }
+  .details-pane .pane-editor>.pane-editor__footer>.editing-footer-actions { flex-shrink:0; flex-wrap:nowrap }
+  .details-pane .pane-editor>.pane-editor__footer .tool-button { padding-block:5px }
+  .pane-editor>.editing-discard { padding-block:6px }
+}

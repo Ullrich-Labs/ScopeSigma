@@ -1,0 +1,13 @@
+diff --git a/drizzle/0001_m2a_core.sql b/drizzle/0001_m2a_core.sql
+index 48763e00..d48dd6f9 100644
+--- a/drizzle/0001_m2a_core.sql
++++ b/drizzle/0001_m2a_core.sql
+@@ -549,7 +549,7 @@ CREATE TRIGGER "change_sets_protect" BEFORE UPDATE OR DELETE ON "change_sets"
+   FOR EACH ROW EXECUTE FUNCTION "protect_change_set_row"();--> statement-breakpoint
+ CREATE TRIGGER "users_immutable" BEFORE UPDATE OR DELETE ON "users"
+   FOR EACH ROW EXECUTE FUNCTION "reject_immutable_row_change"();--> statement-breakpoint
+-CREATE TRIGGER "scope_item_revisions_immutable" BEFORE UPDATE OR DELETE ON "scope_item_revisions"
++CREATE TRIGGER "scope_item_revisions_immutable" BEFORE DELETE ON "scope_item_revisions"
+   FOR EACH ROW EXECUTE FUNCTION "reject_immutable_row_change"();--> statement-breakpoint
+ CREATE TRIGGER "scope_item_revision_tags_immutable" BEFORE UPDATE OR DELETE ON "scope_item_revision_tags"
+   FOR EACH ROW EXECUTE FUNCTION "reject_immutable_row_change"();--> statement-breakpoint

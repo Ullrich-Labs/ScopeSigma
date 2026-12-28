@@ -1,0 +1,12 @@
+{
+  "source": "Archived v0.1.0 release bundle: SHA256SUMS verified; manifest revision matches tag v0.1.0.",
+  "minimumUpdateFrom": "0.1.0",
+  "knownSources": [
+    {
+      "version": "0.1.0",
+      "tag": "v0.1.0",
+      "revision": "8663dcaa5d2aeb09e57ab7132627625ebed9c75b",
+      "composeSha256": "cdda932938bed970ccf76867cf72a4cb9915c7ca02cd97df232bbb8e51abd995"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "confidenceLevel": {
+      "default": "P80",
+      "type": "string",
+      "enum": [
+        "P50",
+        "P80",
+        "P90"
+      ]
+    },
+    "lines": {
+      "minItems": 1,
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "optimisticHours": {
+            "type": "string",
+            "allOf": [
+              {
+                "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+              },
+              {
+                "pattern": "^(?:0*\\d{1,5}(?:\\.\\d{1,6})?|0*100000(?:\\.0{1,6})?)$"
+              }
+            ]
+          },
+          "mostLikelyHours": {
+            "type": "string",
+            "allOf": [
+              {
+                "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+              },
+              {
+                "pattern": "^(?:0*\\d{1,5}(?:\\.\\d{1,6})?|0*100000(?:\\.0{1,6})?)$"
+              }
+            ]
+          },
+          "pessimisticHours": {
+            "type": "string",
+            "allOf": [
+              {
+                "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+              },
+              {
+                "pattern": "^(?:0*\\d{1,5}(?:\\.\\d{1,6})?|0*100000(?:\\.0{1,6})?)$"
+              }
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "optimisticHours",
+          "mostLikelyHours",
+          "pessimisticHours"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "lines"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,48 @@
+/* Shell message stack under the tabs and the status bar (D-137 / ADR-075). Empty slots take no
+   space, so the stack has no height without messages. Icon shape and text carry each message's
+   meaning; the tone colours only repeat it (invariant 20). */
+.message-stack { flex-shrink:0; display:flex; flex-direction:column; padding:0 24px; min-width:0 }
+/* A bar already separates the tabs from the content; tighten the gap below it (1280×720 budget). */
+.message-stack:has(.message-bar:not(.message-bar--empty),.editing-bar)+.workspace { padding-top:10px }
+.message-stack__row,.message-stack__pinned,.message-stack__errors,.message-stack__view { display:flex; flex-direction:column; min-width:0 }
+/* Concurrent messages scroll inside a capped area so they never take the grid's minimum height;
+   the pinned incomplete-totals warning stays outside it. */
+.message-stack__scroll { display:flex; flex-direction:column; min-width:0; max-height:116px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin }
+.message-stack__scroll:focus-visible { outline:2px solid var(--focus); outline-offset:2px; border-radius:4px }
+/* Short viewports (1280×720): the pinned warning and scrolling area share a line.
+   One bar of up to two lines fits; more messages scroll inside. */
+@media(max-height:820px) {
+  /* The amber editing bar (the stack's lead) keeps its own row above this shared line. */
+  .message-stack__row { flex-direction:row; align-items:flex-start }
+  .message-stack__pinned { flex:0 1 auto; max-width:60% }
+  .message-stack__pinned .message-bar:not(.message-bar--empty) { margin-right:8px }
+  .message-stack__scroll { flex:1 1 0; max-height:56px }
+}
+/* A persistent live region with no message: no box, still in the accessibility tree. */
+.message-bar.message-bar--empty { margin:0; padding:0; border:0; background:none; min-height:0 }
+.message-bar { display:flex; align-items:flex-start; gap:10px; margin-top:8px; padding:5px 10px 5px 12px; border:1px solid var(--message-info-line); border-radius:5px; background:var(--message-info-bg); color:var(--message-info-text); font-size:var(--type-control); line-height:18px }
+.message-bar__icon { display:flex; flex-shrink:0; padding-top:1px; color:var(--message-info-icon) }
+.message-bar__text { flex:0 1 auto; min-width:0; overflow-wrap:anywhere }
+.message-bar__text strong { font-weight:700 }
+.message-bar__actions { display:flex; flex-shrink:0; align-items:center; gap:12px }
+.message-bar__action { padding:0 2px; border:0; border-radius:3px; background:none; color:var(--accent); font:inherit; font-weight:700; cursor:pointer }
+.message-bar__action:hover:not(:disabled) { text-decoration:underline }
+.message-bar__action:disabled { color:var(--muted); cursor:default }
+.message-bar__dismiss { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; width:22px; height:22px; margin:-2px -2px -2px auto; padding:0; border:0; border-radius:4px; background:none; color:var(--text-secondary); cursor:pointer }
+.message-bar__dismiss:hover { background:var(--surface-hover); color:var(--text) }
+.message-bar--warning { border-color:var(--message-warning-line); background:var(--message-warning-bg); color:var(--message-warning-text) }
+.message-bar--warning .message-bar__icon { color:var(--message-warning-icon) }
+.message-bar--error { border-color:var(--message-error-line); background:var(--message-error-bg); color:var(--message-error-text) }
+.message-bar--error .message-bar__icon { color:var(--message-error-icon) }
+.status-bar { flex-shrink:0; display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:22px; padding:2px 24px; border-top:1px solid var(--status-bar-line); background:var(--status-bar-bg); color:var(--status-bar-text); font-size:var(--type-caption); line-height:16px; white-space:nowrap }
+.status-bar__view { min-width:0; overflow:hidden; text-overflow:ellipsis }
+.status-bar__items { display:flex; flex-shrink:0; align-items:center; gap:18px }
+.status-bar .text-action { padding-block:0 }
+.status-bar__tag { font-weight:700; color:var(--text-secondary) }
+@media(max-width:850px) { .message-stack { padding:0 12px } .status-bar { padding:2px 16px } .status-bar__items { gap:12px } }
+
+.status-bar__fact { display:inline-flex; align-items:center; gap:4px }
+.status-bar__fact svg { flex-shrink:0 }
+.message-bar__link { display:inline-flex; align-items:center; gap:4px; text-decoration:none }
+.message-bar__link:hover { text-decoration:underline }
+.message-bar__link:focus-visible { outline:2px solid var(--focus); outline-offset:2px }

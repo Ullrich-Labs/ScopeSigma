@@ -1,0 +1,1616 @@
+{
+  "id": "387c4832-7f6f-4d63-9641-af4fecc4412f",
+  "prevId": "13af925f-b82e-4b65-a291-77c78a7ab4b6",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.scaffold_migration_smoke": {
+      "name": "scaffold_migration_smoke",
+      "schema": "",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "applied_at": {
+          "name": "applied_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.audit_events": {
+      "name": "audit_events",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "project_id": {
+          "name": "project_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "project_sequence": {
+          "name": "project_sequence",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "change_set_id": {
+          "name": "change_set_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event_type": {
+          "name": "event_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subject_type": {
+          "name": "subject_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subject_id": {
+          "name": "subject_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subject_revision_id": {
+          "name": "subject_revision_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "summary_json": {
+          "name": "summary_json",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_assurance": {
+          "name": "actor_assurance",
+          "type": "actor_assurance",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "audit_events_project_sequence_index": {
+          "name": "audit_events_project_sequence_index",
+          "columns": [
+            {
+              "expression": "project_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "project_sequence",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "audit_events_project_id_projects_id_fk": {
+          "name": "audit_events_project_id_projects_id_fk",
+          "tableFrom": "audit_events",
+          "tableTo": "projects",
+          "columnsFrom": [
+            "project_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "audit_events_created_by_users_id_fk": {
+          "name": "audit_events_created_by_users_id_fk",
+          "tableFrom": "audit_events",
+          "tableTo": "users",
+          "columnsFrom": [
+            "created_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "audit_events_change_set_fk": {
+          "name": "audit_events_change_set_fk",
+          "tableFrom": "audit_events",
+          "tableTo": "change_sets",
+          "columnsFrom": [
+            "project_id",
+            "change_set_id"
+          ],
+          "columnsTo": [
+            "project_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "audit_events_project_id_id_unique": {
+          "name": "audit_events_project_id_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "project_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "audit_events_sequence_positive": {
+          "name": "audit_events_sequence_positive",
+          "value": "\"audit_events\".\"project_sequence\" > 0"
+        },
+        "audit_events_event_type_nonblank": {
+          "name": "audit_events_event_type_nonblank",
+          "value": "btrim(\"audit_events\".\"event_type\") <> ''"
+        },
+        "audit_events_subject_type_nonblank": {
+          "name": "audit_events_subject_type_nonblank",
+          "value": "btrim(\"audit_events\".\"subject_type\") <> ''"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.change_sets": {
+      "name": "change_sets",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "project_id": {
+          "name": "project_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_sequence": {
+          "name": "created_sequence",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reason_code": {
+          "name": "reason_code",
+          "type": "change_reason_code",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "internal_reason": {
+          "name": "internal_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "customer_explanation": {
+          "name": "customer_explanation",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "source_type": {
+          "name": "source_type",
+          "type": "change_source_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_reference": {
+          "name": "source_reference",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_assurance": {
+          "name": "actor_assurance",
+          "type": "actor_assurance",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "closed_at": {
+          "name": "closed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "change_sets_project_sequence_index": {
+          "name": "change_sets_project_sequence_index",
+          "columns": [
+            {
+              "expression": "project_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_sequence",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "change_sets_project_id_projects_id_fk": {
+          "name": "change_sets_project_id_projects_id_fk",
+          "tableFrom": "change_sets",
+          "tableTo": "projects",
+          "columnsFrom": [
+            "project_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "change_sets_created_by_users_id_fk": {
+          "name": "change_sets_created_by_users_id_fk",
+          "tableFrom": "change_sets",
+          "tableTo": "users",
+          "columnsFrom": [
+            "created_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "change_sets_project_id_id_unique": {
+          "name": "change_sets_project_id_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "project_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "change_sets_internal_reason_nonblank": {
+          "name": "change_sets_internal_reason_nonblank",
+          "value": "btrim(\"change_sets\".\"internal_reason\") <> ''"
+        },
+        "change_sets_closed_after_creation": {
+          "name": "change_sets_closed_after_creation",
+          "value": "\"change_sets\".\"closed_at\" is null or \"change_sets\".\"closed_at\" >= \"change_sets\".\"created_at\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.project_dimension_values": {
+      "name": "project_dimension_values",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "project_id": {
+          "name": "project_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dimension_id": {
+          "name": "dimension_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "project_dimension_values_project_id_projects_id_fk": {
+          "name": "project_dimension_values_project_id_projects_id_fk",
+          "tableFrom": "project_dimension_values",
+          "tableTo": "projects",
+          "columnsFrom": [
+            "project_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "project_dimension_values_dimension_fk": {
+          "name": "project_dimension_values_dimension_fk",
+          "tableFrom": "project_dimension_values",
+          "tableTo": "project_dimensions",
+          "columnsFrom": [
+            "project_id",
+            "dimension_id"
+          ],
+          "columnsTo": [
+            "project_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "project_dimension_values_project_id_id_unique": {
+          "name": "project_dimension_values_project_id_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "project_id",
+            "id"
+          ]
+        },
+        "project_dimension_values_project_dimension_id_id_unique": {
+          "name": "project_dimension_values_project_dimension_id_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "project_id",
+            "dimension_id",
+            "id"
+          ]
+        },
+        "project_dimension_values_project_dimension_key_unique": {
+          "name": "project_dimension_values_project_dimension_key_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "project_id",
+            "dimension_id",
+            "key"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "project_dimension_values_key_nonblank": {
+          "name": "project_dimension_values_key_nonblank",
+          "value": "btrim(\"project_dimension_values\".\"key\") <> ''"
+        },
+        "project_dimension_values_label_nonblank": {
+          "name": "project_dimension_values_label_nonblank",
+          "value": "btrim(\"project_dimension_values\".\"label\") <> ''"
+        },
+        "project_dimension_values_sort_nonnegative": {
+          "name": "project_dimension_values_sort_nonnegative",
+          "value": "\"project_dimension_values\".\"sort_order\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.project_dimensions": {
+      "name": "project_dimensions",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "project_id": {
+          "name": "project_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value_type": {
+          "name": "value_type",
+          "type": "dimension_value_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'CONTROLLED'"
+        },
+        "is_multi_value": {
+          "name": "is_multi_value",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "project_dimensions_project_id_projects_id_fk": {
+          "name": "project_dimensions_project_id_projects_id_fk",
+          "tableFrom": "project_dimensions",
+          "tableTo": "projects",
+          "columnsFrom": [
+            "project_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "project_dimensions_project_id_id_unique": {
+          "name": "project_dimensions_project_id_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "project_id",
+            "id"
+          ]
+        },
+        "project_dimensions_project_key_unique": {
+          "name": "project_dimensions_project_key_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "project_id",
+            "key"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "project_dimensions_key_nonblank": {
+          "name": "project_dimensions_key_nonblank",
+          "value": "btrim(\"project_dimensions\".\"key\") <> ''"
+        },
+        "project_dimensions_name_nonblank": {
+          "name": "project_dimensions_name_nonblank",
+          "value": "btrim(\"project_dimensions\".\"name\") <> ''"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.project_mutation_requests": {
+      "name": "project_mutation_requests",
+      "schema": "",
+      "columns": {
+        "project_id": {
+          "name": "project_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "request_id": {
+          "name": "request_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "command_type": {
+          "name": "command_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "request_payload_json": {
+          "name": "request_payload_json",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "mutation_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'COMMITTED'"
+        },
+        "result_entity_type": {
+          "name": "result_entity_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "result_entity_id": {
+          "name": "result_entity_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "committed_sequence": {
+          "name": "committed_sequence",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "project_mutation_requests_request_id_unique": {
+          "name": "project_mutation_requests_request_id_unique",
+          "columns": [
+            {
+              "expression": "request_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "project_mutation_requests_sequence_index": {
+          "name": "project_mutation_requests_sequence_index",
+          "columns": [
+            {
+              "expression": "project_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "committed_sequence",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "project_mutation_requests_project_id_projects_id_fk": {
+          "name": "project_mutation_requests_project_id_projects_id_fk",
+          "tableFrom": "project_mutation_requests",
+          "tableTo": "projects",
+          "columnsFrom": [
+            "project_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "project_mutation_requests_pk": {
+          "name": "project_mutation_requests_pk",
+          "columns": [
+            "project_id",
+            "request_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "project_mutation_requests_command_nonblank": {
+          "name": "project_mutation_requests_command_nonblank",
+          "value": "btrim(\"project_mutation_requests\".\"command_type\") <> ''"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.projects": {
+      "name": "projects",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "project_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'ACTIVE'"
+        },
+        "change_sequence": {
+          "name": "change_sequence",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "projects_created_by_users_id_fk": {
+          "name": "projects_created_by_users_id_fk",
+          "tableFrom": "projects",
+          "tableTo": "users",
+          "columnsFrom": [
+            "created_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "projects_code_unique": {
+          "name": "projects_code_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "code"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "projects_change_sequence_nonnegative": {
+          "name": "projects_change_sequence_nonnegative",
+          "value": "\"projects\".\"change_sequence\" >= 0"
+        },
+        "projects_code_nonblank": {
+          "name": "projects_code_nonblank",
+          "value": "btrim(\"projects\".\"code\") <> ''"
+        },
+        "projects_name_nonblank": {
+          "name": "projects_name_nonblank",
+          "value": "btrim(\"projects\".\"name\") <> ''"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.scope_item_revision_dimension_values": {
+      "name": "scope_item_revision_dimension_values",
+      "schema": "",
+      "columns": {
+        "project_id": {
+          "name": "project_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "scope_item_revision_id": {
+          "name": "scope_item_revision_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dimension_id": {
+          "name": "dimension_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value_id": {
+          "name": "value_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "scope_item_revision_dimension_values_revision_fk": {
+          "name": "scope_item_revision_dimension_values_revision_fk",
+          "tableFrom": "scope_item_revision_dimension_values",
+          "tableTo": "scope_item_revisions",
+          "columnsFrom": [
+            "project_id",
+            "scope_item_revision_id"
+          ],
+          "columnsTo": [
+            "project_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "scope_item_revision_dimension_values_value_fk": {
+          "name": "scope_item_revision_dimension_values_value_fk",
+          "tableFrom": "scope_item_revision_dimension_values",
+          "tableTo": "project_dimension_values",
+          "columnsFrom": [
+            "project_id",
+            "dimension_id",
+            "value_id"
+          ],
+          "columnsTo": [
+            "project_id",
+            "dimension_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "scope_item_revision_dimension_values_pk": {
+          "name": "scope_item_revision_dimension_values_pk",
+          "columns": [
+            "project_id",
+            "scope_item_revision_id",
+            "dimension_id",
+            "value_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.scope_item_revision_tags": {
+      "name": "scope_item_revision_tags",
+      "schema": "",
+      "columns": {
+        "project_id": {
+          "name": "project_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "scope_item_revision_id": {
+          "name": "scope_item_revision_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tag_id": {
+          "name": "tag_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "scope_item_revision_tags_revision_fk": {
+          "name": "scope_item_revision_tags_revision_fk",
+          "tableFrom": "scope_item_revision_tags",
+          "tableTo": "scope_item_revisions",
+          "columnsFrom": [
+            "project_id",
+            "scope_item_revision_id"
+          ],
+          "columnsTo": [
+            "project_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "scope_item_revision_tags_tag_fk": {
+          "name": "scope_item_revision_tags_tag_fk",
+          "tableFrom": "scope_item_revision_tags",
+          "tableTo": "tags",
+          "columnsFrom": [
+            "project_id",
+            "tag_id"
+          ],
+          "columnsTo": [
+            "project_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "scope_item_revision_tags_pk": {
+          "name": "scope_item_revision_tags_pk",
+          "columns": [
+            "project_id",
+            "scope_item_revision_id",
+            "tag_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.scope_item_revisions": {
+      "name": "scope_item_revisions",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "project_id": {
+          "name": "project_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "scope_item_id": {
+          "name": "scope_item_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "revision_number": {
+          "name": "revision_number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "project_sequence": {
+          "name": "project_sequence",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "node_type": {
+          "name": "node_type",
+          "type": "scope_node_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "parent_scope_item_id": {
+          "name": "parent_scope_item_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "outline_code": {
+          "name": "outline_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "discipline": {
+          "name": "discipline",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status_code": {
+          "name": "status_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lifecycle_state": {
+          "name": "lifecycle_state",
+          "type": "lifecycle_state",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "retired_reason": {
+          "name": "retired_reason",
+          "type": "retired_reason",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "change_set_id": {
+          "name": "change_set_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_assurance": {
+          "name": "actor_assurance",
+          "type": "actor_assurance",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "scope_item_revisions_as_of_index": {
+          "name": "scope_item_revisions_as_of_index",
+          "columns": [
+            {
+              "expression": "project_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "project_sequence",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "scope_item_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "scope_item_revisions_project_id_projects_id_fk": {
+          "name": "scope_item_revisions_project_id_projects_id_fk",
+          "tableFrom": "scope_item_revisions",
+          "tableTo": "projects",
+          "columnsFrom": [
+            "project_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "scope_item_revisions_created_by_users_id_fk": {
+          "name": "scope_item_revisions_created_by_users_id_fk",
+          "tableFrom": "scope_item_revisions",
+          "tableTo": "users",
+          "columnsFrom": [
+            "created_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "scope_item_revisions_scope_item_fk": {
+          "name": "scope_item_revisions_scope_item_fk",
+          "tableFrom": "scope_item_revisions",
+          "tableTo": "scope_items",
+          "columnsFrom": [
+            "project_id",
+            "scope_item_id"
+          ],
+          "columnsTo": [
+            "project_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "scope_item_revisions_parent_fk": {
+          "name": "scope_item_revisions_parent_fk",
+          "tableFrom": "scope_item_revisions",
+          "tableTo": "scope_items",
+          "columnsFrom": [
+            "project_id",
+            "parent_scope_item_id"
+          ],
+          "columnsTo": [
+            "project_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "scope_item_revisions_change_set_fk": {
+          "name": "scope_item_revisions_change_set_fk",
+          "tableFrom": "scope_item_revisions",
+          "tableTo": "change_sets",
+          "columnsFrom": [
+            "project_id",
+            "change_set_id"
+          ],
+          "columnsTo": [
+            "project_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "scope_item_revisions_project_id_id_unique": {
+          "name": "scope_item_revisions_project_id_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "project_id",
+            "id"
+          ]
+        },
+        "scope_item_revisions_number_unique": {
+          "name": "scope_item_revisions_number_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "project_id",
+            "scope_item_id",
+            "revision_number"
+          ]
+        },
+        "scope_item_revisions_sequence_unique": {
+          "name": "scope_item_revisions_sequence_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "project_id",
+            "scope_item_id",
+            "project_sequence"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "scope_item_revisions_revision_positive": {
+          "name": "scope_item_revisions_revision_positive",
+          "value": "\"scope_item_revisions\".\"revision_number\" > 0"
+        },
+        "scope_item_revisions_sequence_positive": {
+          "name": "scope_item_revisions_sequence_positive",
+          "value": "\"scope_item_revisions\".\"project_sequence\" > 0"
+        },
+        "scope_item_revisions_sort_nonnegative": {
+          "name": "scope_item_revisions_sort_nonnegative",
+          "value": "\"scope_item_revisions\".\"sort_order\" >= 0"
+        },
+        "scope_item_revisions_title_nonblank": {
+          "name": "scope_item_revisions_title_nonblank",
+          "value": "btrim(\"scope_item_revisions\".\"title\") <> ''"
+        },
+        "scope_item_revisions_retirement_consistent": {
+          "name": "scope_item_revisions_retirement_consistent",
+          "value": "(\"scope_item_revisions\".\"lifecycle_state\" = 'ACTIVE' and \"scope_item_revisions\".\"retired_reason\" is null)\n        or (\"scope_item_revisions\".\"lifecycle_state\" = 'RETIRED' and \"scope_item_revisions\".\"retired_reason\" is not null)"
+        },
+        "scope_item_revisions_root_is_group": {
+          "name": "scope_item_revisions_root_is_group",
+          "value": "\"scope_item_revisions\".\"parent_scope_item_id\" is not null or \"scope_item_revisions\".\"node_type\" = 'GROUP'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.scope_items": {
+      "name": "scope_items",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "project_id": {
+          "name": "project_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "current_revision_id": {
+          "name": "current_revision_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lifecycle_state": {
+          "name": "lifecycle_state",
+          "type": "lifecycle_state",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'ACTIVE'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "scope_items_project_lifecycle_index": {
+          "name": "scope_items_project_lifecycle_index",
+          "columns": [
+            {
+              "expression": "project_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lifecycle_state",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "scope_items_project_id_projects_id_fk": {
+          "name": "scope_items_project_id_projects_id_fk",
+          "tableFrom": "scope_items",
+          "tableTo": "projects",
+          "columnsFrom": [
+            "project_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "scope_items_project_id_id_unique": {
+          "name": "scope_items_project_id_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "project_id",
+            "id"
+          ]
+        },
+        "scope_items_project_current_revision_unique": {
+          "name": "scope_items_project_current_revision_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "project_id",
+            "current_revision_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.tags": {
+      "name": "tags",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "project_id": {
+          "name": "project_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "category": {
+          "name": "category",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "normalized_name": {
+          "name": "normalized_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "tags_project_id_projects_id_fk": {
+          "name": "tags_project_id_projects_id_fk",
+          "tableFrom": "tags",
+          "tableTo": "projects",
+          "columnsFrom": [
+            "project_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "tags_project_id_id_unique": {
+          "name": "tags_project_id_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "project_id",
+            "id"
+          ]
+        },
+        "tags_project_category_name_unique": {
+          "name": "tags_project_category_name_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "project_id",
+            "category",
+            "normalized_name"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "tags_category_nonblank": {
+          "name": "tags_category_nonblank",
+          "value": "btrim(\"tags\".\"category\") <> ''"
+        },
+        "tags_name_nonblank": {
+          "name": "tags_name_nonblank",
+          "value": "btrim(\"tags\".\"name\") <> ''"
+        },
+        "tags_normalized_name_nonblank": {
+          "name": "tags_normalized_name_nonblank",
+          "value": "btrim(\"tags\".\"normalized_name\") <> ''"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.users": {
+      "name": "users",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "external_key": {
+          "name": "external_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "identity_source": {
+          "name": "identity_source",
+          "type": "identity_source",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'LOCAL'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "users_external_key_unique": {
+          "name": "users_external_key_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "external_key"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.actor_assurance": {
+      "name": "actor_assurance",
+      "schema": "public",
+      "values": [
+        "LOCAL_UNVERIFIED",
+        "ENTRA_VERIFIED"
+      ]
+    },
+    "public.change_reason_code": {
+      "name": "change_reason_code",
+      "schema": "public",
+      "values": [
+        "NEW_CUSTOMER_REQUIREMENT",
+        "CLARIFIED_SCOPE",
+        "MISSING_SCOPE_ADDED",
+        "SCOPE_REMOVED",
+        "ARCHITECTURE_CHANGE",
+        "ADDITIONAL_INTERFACE",
+        "SAFETY_REQUIREMENT",
+        "REUSE_ASSUMPTION_CHANGED",
+        "TESTING_STRATEGY_CHANGED",
+        "DOCUMENTATION_REQUIREMENT",
+        "ESTIMATION_CORRECTION",
+        "MODEL_OR_LOOKUP_CHANGE",
+        "PHASE_ALLOCATION_CHANGED",
+        "STRUCTURAL_REORGANISATION",
+        "LEGACY_IMPORT",
+        "OTHER"
+      ]
+    },
+    "public.change_source_type": {
+      "name": "change_source_type",
+      "schema": "public",
+      "values": [
+        "MANUAL",
+        "LEGACY_IMPORT",
+        "SYSTEM"
+      ]
+    },
+    "public.dimension_value_type": {
+      "name": "dimension_value_type",
+      "schema": "public",
+      "values": [
+        "CONTROLLED"
+      ]
+    },
+    "public.identity_source": {
+      "name": "identity_source",
+      "schema": "public",
+      "values": [
+        "LOCAL"
+      ]
+    },
+    "public.lifecycle_state": {
+      "name": "lifecycle_state",
+      "schema": "public",
+      "values": [
+        "ACTIVE",
+        "RETIRED"
+      ]
+    },
+    "public.mutation_status": {
+      "name": "mutation_status",
+      "schema": "public",
+      "values": [
+        "COMMITTED"
+      ]
+    },
+    "public.project_status": {
+      "name": "project_status",
+      "schema": "public",
+      "values": [
+        "ACTIVE",
+        "ARCHIVED"
+      ]
+    },
+    "public.retired_reason": {
+      "name": "retired_reason",
+      "schema": "public",
+      "values": [
+        "CREATED_IN_ERROR",
+        "SCOPE_REMOVED",
+        "REPLACED"
+      ]
+    },
+    "public.scope_node_type": {
+      "name": "scope_node_type",
+      "schema": "public",
+      "values": [
+        "GROUP",
+        "WORK_PACKAGE"
+      ]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

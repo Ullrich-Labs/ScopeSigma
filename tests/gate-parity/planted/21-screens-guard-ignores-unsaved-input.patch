@@ -1,0 +1,13 @@
+diff --git a/src/features/editing/editor-session-state.ts b/src/features/editing/editor-session-state.ts
+index b51f0e40..07f3bc98 100644
+--- a/src/features/editing/editor-session-state.ts
++++ b/src/features/editing/editor-session-state.ts
+@@ -44,7 +44,7 @@ export function aggregateReports(reports: Iterable<EditorReport>): EditorSession
+     if (report.uncertain) { uncertain = true; unchecked ||= !report.uncertainChecked; }
+     if (report.busy) { pending = true; busyReason ??= report.busyReason ?? null; }
+   }
+-  return { unsaved: dirty || unsavedInput, unsavedInput, pending, busyReason, uncertain, uncertainChecked: uncertain && !unchecked };
++  return { unsaved: dirty, unsavedInput, pending, busyReason, uncertain, uncertainChecked: uncertain && !unchecked };
+ }
+ 
+ export function sameSessionStatus(a: EditorSessionStatus, b: EditorSessionStatus) {

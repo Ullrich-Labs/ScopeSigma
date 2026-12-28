@@ -1,0 +1,13 @@
+diff --git a/src/application/project-export-mapping.ts b/src/application/project-export-mapping.ts
+index 29faaa0a..731de1e5 100644
+--- a/src/application/project-export-mapping.ts
++++ b/src/application/project-export-mapping.ts
+@@ -110,7 +110,7 @@ export function mapProjectExport(snapshot: ProjectExportSnapshot, metadata: Proj
+   for (const phase of snapshot.phases) {
+     if (phase.parentPhaseId !== null && !phaseIds.has(phase.parentPhaseId)) throw new ProjectExportError(phase.name, "parentPhaseId", "Missing parent phase.");
+   }
+-  const active = snapshot.scope.filter(row => row.lifecycleState === "ACTIVE");
++  const active = snapshot.scope;
+   const scopeIds = new Set(active.map(row => row.scopeItemId));
+   const childrenByParent = groupBy(active, row => row.parentScopeItemId);
+   for (const item of active) {

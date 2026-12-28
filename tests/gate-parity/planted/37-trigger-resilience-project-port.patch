@@ -1,0 +1,8 @@
+diff --git a/scripts/dev/resilience-drill.py b/scripts/dev/resilience-drill.py
+--- a/scripts/dev/resilience-drill.py
++++ b/scripts/dev/resilience-drill.py
+@@ -37,3 +37,3 @@
+     project, port = values.get("COMPOSE_PROJECT_NAME", ""), values.get("SCOPESIGMA_PORT", "")
+-    if not re.fullmatch(PROJECT_PATTERN, project) or not port.isdigit() or port == "3000":
++    if not re.fullmatch(PROJECT_PATTERN, project) or not port.isdigit() or port in ("3000", "3401"):
+         return None, None

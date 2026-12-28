@@ -1,0 +1,66 @@
+/* Plan (D-137 / ADR-075 §2, slice 13c): the shared frame with a slim summary bar, one card holding the
+   timeline toolbar and the timeline, then the Not scheduled list and the records table. The whole view
+   scrolls inside the workspace; the timeline and the table scroll sideways inside their own regions. */
+.plan-workspace { flex:1; min-height:0; min-width:0; overflow:auto; padding-right:2px; display:flex; flex-direction:column }
+.plan-workspace>* { flex-shrink:0 }
+/* Empty states sit inside the timeline card; do not fill the view. */
+.plan-workspace .workspace-state { height:auto; min-height:140px; padding:20px 0 }
+.plan-summary { margin-top:0 }
+.plan-summary dt { color:var(--muted); font-size:var(--type-caption) }
+.plan-summary dd { display:flex; align-items:baseline; gap:4px; margin:0; font-size:19px; font-weight:650; line-height:1; font-variant-numeric:tabular-nums; white-space:nowrap }
+.plan-summary dd small { color:var(--muted); font-size:var(--type-caption); font-weight:400 }
+.plan-summary__empty { color:var(--text-secondary); font-size:var(--type-body); font-weight:500 }
+.plan-card { border:1px solid var(--control-line); border-radius:6px; background:var(--surface); min-width:0 }
+.plan-card__title { padding:0 4px; color:var(--text-secondary); font-size:var(--type-control); font-weight:600 }
+.plan-card__body { border-top:1px solid var(--control-line); min-width:0 }
+.plan-chart-scroll { max-width:100%; overflow:auto; border-radius:0 0 6px 6px }
+.plan-chart { --plan-phase-width:280px; position:relative; display:grid; grid-template-columns:var(--plan-phase-width) minmax(0,1fr); min-width:max(900px,calc(var(--plan-phase-width) + var(--plan-axis-width))); font-size:var(--type-control) }
+.timeline-resolution { display:flex; align-items:center; gap:8px; color:var(--text-secondary); font-size:var(--type-control); font-weight:600 }
+.timeline-resolution select { min-height:30px; padding:4px 8px; border:1px solid var(--control-border); border-radius:4px; background:var(--surface); color:var(--text); font-weight:400 }
+.timeline-resolution select:hover { border-color:var(--control-hover) }
+/* #932: the Phase column stays frozen while the timeline scrolls sideways, with the grid's sticky shadow. It sits above
+   the bars, the Today line and the Today label (z-index 1–2), which pass underneath it. */
+.plan-chart-heading,.plan-phase-label { position:sticky; left:0; z-index:3; box-shadow:3px 0 5px var(--shadow-sticky) }
+.plan-chart-heading { padding:8px 12px; background:var(--surface-heading); border-right:1px solid var(--line); border-bottom:1px solid var(--line); font-weight:650 }
+.plan-chart-heading small { display:block; margin-top:2px; font-weight:400; font-size:var(--type-caption); color:var(--muted) }
+.plan-axis { position:relative; min-height:54px; background:var(--surface-heading); border-bottom:1px solid var(--line) }
+.plan-grid-lines { position:absolute; inset:0 0 0 var(--plan-phase-width); pointer-events:none }
+.plan-grid-lines>span { position:absolute; inset-block:0; border-left:1px solid var(--line-subtle) }
+.plan-tick { position:absolute; inset-block:0; white-space:nowrap; padding:8px; border-left:1px solid var(--line-subtle); color:var(--text-secondary); font-size:var(--type-caption); font-variant-numeric:tabular-nums }
+.plan-chart-row { display:contents }
+.plan-phase-label { padding:11px 12px; border-top:1px solid var(--line-subtle); border-right:1px solid var(--line); background:var(--surface); overflow-wrap:anywhere }
+.plan-axis+.plan-chart-row>.plan-phase-label,.plan-axis+.plan-chart-row>.plan-track { border-top:0 }
+.plan-phase-label small { display:block; margin-top:1px; color:var(--muted); font-size:var(--type-caption); font-weight:400 }
+.plan-chart-row.is-parent .plan-phase-label { font-weight:700; background:var(--surface-group) }
+.plan-track { position:relative; min-height:46px; border-top:1px solid var(--line-subtle) }
+.plan-bar { position:absolute; top:9px; height:28px; min-width:2px; border:1px solid var(--accent); border-radius:4px; background:var(--accent-subtle); color:var(--text); overflow:hidden; z-index:1 }
+.plan-bar>span { display:block; padding:6px 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:var(--type-control); font-variant-numeric:tabular-nums }
+/* Parent phases read without colour: square heavy brackets, bold text and the "Parent phase" label. */
+.plan-bar-parent { border-radius:0; border-width:4px 3px 1px; border-color:var(--text-secondary); background:var(--surface-heading); font-weight:700 }
+.plan-bar-parent>span { padding-top:3px }
+.plan-track-empty { display:block; padding:14px 12px; color:var(--muted) }
+.plan-today-label { position:absolute; bottom:2px; padding:1px 4px; background:var(--surface); color:var(--text); border-bottom:2px dashed var(--text); font-weight:700; white-space:nowrap; z-index:2 }
+.plan-today-line { position:absolute; top:0; bottom:0; border-left:2px dashed var(--text); pointer-events:none; z-index:2 }
+.plan-unscheduled,.plan-records { margin-top:10px; padding:10px 14px; border:1px solid var(--line); border-radius:6px; background:var(--surface); font-size:var(--type-control) }
+.plan-unscheduled h2 { margin:0 0 6px; font-size:var(--type-body); font-weight:650 }
+.plan-unscheduled ul { margin:0; padding-left:20px }
+.plan-unscheduled li { margin-bottom:4px }
+.plan-unscheduled li:last-child { margin-bottom:0 }
+.plan-unscheduled p { margin:0; color:var(--text-secondary) }
+.plan-records { margin-bottom:12px }
+.plan-records>summary { font-size:var(--type-body); font-weight:650; cursor:pointer }
+.plan-table-scroll { max-width:100%; overflow:auto; margin-top:10px }
+.plan-table-scroll caption { text-align:left; padding-bottom:8px; color:var(--muted) }
+.plan-table-scroll table { min-width:850px; font-size:var(--type-control) }
+.plan-table-scroll thead th { font-size:var(--type-caption); color:var(--text-secondary) }
+.plan-table-scroll td { color:var(--text); font-variant-numeric:tabular-nums }
+/* Row headers read as phase names, not as column captions; the calendar name is free text, left aligned. */
+.plan-table-scroll tbody th { text-align:left; min-width:200px; color:var(--text); font-size:var(--type-control); background:none; border-bottom-color:var(--line-subtle); vertical-align:top }
+.plan-table-scroll tbody th small { display:block; margin-top:2px; color:var(--muted); font-size:var(--type-caption); font-weight:400 }
+.plan-table-scroll .detail-table th:last-child,.plan-table-scroll .detail-table td:last-child { text-align:left; white-space:normal }
+.plan-records[open]>summary { margin-bottom:2px }
+/* #767: today outside the shown periods is pinned to the nearer edge of the axis, with an arrow toward it. */
+.plan-today-label--edge { display:inline-flex; align-items:center; gap:3px }
+.plan-today-label--start { left:0 }
+.plan-today-label--end { right:0 }
+.plan-unscheduled__action { margin-top:8px }

@@ -1,0 +1,3 @@
+ALTER TABLE "scope_item_revisions" ADD COLUMN "completion_percent" numeric(5, 2);--> statement-breakpoint
+ALTER TABLE "scope_item_revisions" ADD CONSTRAINT "scope_item_revisions_completion_percent_range" CHECK ("scope_item_revisions"."completion_percent" is null or ("scope_item_revisions"."completion_percent" >= 0 and "scope_item_revisions"."completion_percent" <= 100));--> statement-breakpoint
+ALTER TABLE "scope_item_revisions" ADD CONSTRAINT "scope_item_revisions_completion_percent_work_package_only" CHECK ("scope_item_revisions"."completion_percent" is null or "scope_item_revisions"."node_type" = 'WORK_PACKAGE');

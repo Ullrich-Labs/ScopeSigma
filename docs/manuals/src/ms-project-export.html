@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScopeΣ Export to MS Project</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/manual.css">
+<style>
+  .t.sm { font-size: 9.2pt } .t.sm td { padding-top: 1.6mm; padding-bottom: 1.6mm }
+</style>
+</head>
+<body>
+
+<section class="page cover">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Export to MS Project · v0.8.2</span></header>
+  <h1>Export to <em>MS Project</em></h1>
+  <p class="lede">Schedule in MS Project, keep the scope and hours in ScopeΣ</p>
+  <div class="cards">
+    <div class="card"><div class="k">Download</div><h3>One Excel file</h3><p>ScopeΣ writes a workbook for the MS Project Import Wizard. It does not connect to MS Project.</p></div>
+    <div class="card"><div class="k">Import once</div><h3>“ScopeSigma first import”</h3><p>Creates the MS Project file with tasks, work, actual work, % complete and dates.</p></div>
+    <div class="card"><div class="k">Merge later</div><h3>“ScopeSigma merge”</h3><p>Updates the same tasks by their ScopeSigma ID and leaves your scheduling alone.</p></div>
+  </div>
+  <ol class="contents" style="margin-top:8mm; line-height:1.8">
+    <li>Download the file<span class="pg">page 2</span></li>
+    <li>What is in the file<span class="pg">page 3</span></li>
+    <li>Set up MS Project and import once<span class="pg">page 4</span></li>
+    <li>Every later export: merge<span class="pg">page 5</span></li>
+    <li>Good to know<span class="pg">page 6</span></li>
+  </ol>
+  <div class="note"><span class="lbl">The export never:</span> changes the project, keeps a record of the export, reads a baseline or the grid filter, or brings anything back from MS Project into ScopeΣ.</div>
+  <div class="note warn"><span class="lbl">Status:</span> the file and both maps follow the MS Project Import Wizard’s documented behaviour. <span class="nv">NOT VERIFIED</span> a full first import and merge in MS Project desktop for this edition.</div>
+  <p class="who">For project managers who plan the schedule in MS Project desktop. The screen shows the invented demo project DEMO-PLAN. The Markdown copy is the <a href="../../user-guides/MS_PROJECT_EXPORT_GUIDE.md">MS Project export guide</a>.</p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ v0.8.2 · December 2026</span><span>1</span></footer>
+</section>
+
+<section class="page" id="download">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Export to MS Project</span></header>
+  <h1><span class="n">1</span>Download the file</h1>
+  <p class="intro">Everyone who can open the project may export, Viewers included. It works in <b>Viewing</b> and uses the current saved state.</p>
+  <figure class="shot w80 center"><img src="../../promotion/2026-11/manual/img/pm-18-msproject.jpg" alt="The Export to MS Project dialog: the explanation, the note about the import maps ScopeSigma first import and ScopeSigma merge, the choice Whole project or Ticked groups, the totals 5 summary tasks, 10 tasks, 568 hours, and Download for MS Project (.xlsx).">
+    <span class="mark" style="left:24.5%;top:66%">2</span>
+    <span class="mark" style="left:37%;top:83%">3</span>
+    <span class="mark" style="left:52.7%;top:95%">4</span>
+  </figure>
+  <ol class="steps">
+    <li>In <b>Scope</b> or <b>Estimates</b>, open <b>Export ▾</b> and choose <b>Export to MS Project…</b></li>
+    <li>Keep <b>Whole project</b>, or choose <b>Ticked groups</b> and tick them. A ticked group brings everything inside it, and its parent groups come along as summary tasks so outline levels stay the same in every export. Work packages outside any group are exported only with the whole project. The arrow before a group, or <b>Expand all</b>, shows the groups inside it.</li>
+    <li>Check <b>In the file</b>: summary tasks, tasks and hours.</li>
+    <li>Click <b>Download for MS Project (.xlsx)</b>. The file name carries the project code and the time of the export.</li>
+  </ol>
+  <p class="tip"><span>Export the whole project unless only one part is scheduled in MS Project.</span></p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ Export to MS Project · synthetic project DEMO-PLAN</span><span>2</span></footer>
+</section>
+
+<section class="page" id="columns">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Export to MS Project</span></header>
+  <h1><span class="n">2</span>What is in the file</h1>
+  <p class="intro">One worksheet, <b>Tasks</b>, with one row per group (a summary task) and per work package (a task).</p>
+  <table class="t sm w30">
+    <tr><th>Column</th><th>Meaning</th></tr>
+    <tr><td>Outline Level</td><td>1 for the top level of the project, 2 inside a group, and so on</td></tr>
+    <tr><td>Name</td><td>Title of the group or work package</td></tr>
+    <tr><td>ScopeSigma code</td><td>The item’s outline code in ScopeΣ</td></tr>
+    <tr><td>Department/Expertise, Contract type</td><td>Work packages only</td></tr>
+    <tr><td>Phase</td><td>The phases of the work package’s expected effort, as text, for example “Design, Build”</td></tr>
+    <tr><td>Work</td><td>Expected hours of the work package. Contingency and commercial buffer are not included</td></tr>
+    <tr><td>Start, Finish</td><td>Earliest start and latest finish of those phases; empty when the phases have no dates</td></tr>
+    <tr><td>Actual Work</td><td>Recorded actual hours</td></tr>
+    <tr><td>% Complete</td><td>The recorded completion, as in Progress</td></tr>
+    <tr><td>ScopeSigma ID</td><td>The item’s permanent ID. MS Project uses it to recognise the task on later imports</td></tr>
+    <tr><td>Status</td><td>“Active”, or “Removed in ScopeSigma” for an item removed in ScopeΣ</td></tr>
+  </table>
+  <p>Groups fill only name, code, ID and status; MS Project adds up their work and dates. Items removed in ScopeΣ stay in the file with the status “Removed in ScopeSigma”, so a later import never loses a task you have scheduled.</p>
+  <div class="note"><span class="lbl">Why “ScopeSigma”?</span> MS Project field names and map names stay in plain ASCII letters, so the file and the maps spell the product name without Σ.</div>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ Export to MS Project</span><span>3</span></footer>
+</section>
+
+<section class="page" id="first-import">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Export to MS Project</span></header>
+  <h1><span class="n">3</span>Set up MS Project and import once</h1>
+  <h2>One-time setup</h2>
+  <ol class="steps">
+    <li><span class="ui">File › Options › Schedule</span>: set <b>Work is entered in</b> to <b>Hours</b>. Work and Actual Work in the file are hours.</li>
+    <li><span class="ui">File › Options › Trust Center › Trust Center Settings › Legacy Formats</span>: choose <b>Allow loading files with legacy or non-default file formats</b>. Without it, MS Project refuses Excel files.</li>
+  </ol>
+  <h2>First import: map “ScopeSigma first import”</h2>
+  <ol class="steps">
+    <li><span class="ui">File › Open</span>, set the file type to <b>Excel Workbook</b> and open the downloaded file.</li>
+    <li>In the Import Wizard choose <b>New map</b>, then <b>As a new project</b>. Tick <b>Tasks</b> and <b>Import includes headers</b>. Select the worksheet <b>Tasks</b>.</li>
+    <li>Map the columns as in the table, then <b>Save Map</b> as <b>ScopeSigma first import</b> and click <b>Finish</b>.</li>
+  </ol>
+  <table class="t sm w38" style="margin-top:4mm">
+    <tr><th>From the file</th><th>To MS Project field</th></tr>
+    <tr><td>Outline Level, Name, Work, Start, Finish, Actual Work, % Complete</td><td>The field of the same name</td></tr>
+    <tr><td>ScopeSigma ID</td><td>Text30</td></tr>
+    <tr><td>Status</td><td>Text29</td></tr>
+    <tr><td>ScopeSigma code</td><td>Text28</td></tr>
+    <tr><td>Department/Expertise</td><td>Text27</td></tr>
+    <tr><td>Contract type</td><td>Text26</td></tr>
+    <tr><td>Phase</td><td>Text25</td></tr>
+  </table>
+  <div class="note"><span class="lbl">Dates only once.</span> Start and Finish reach MS Project only in this first import, and only for work packages whose phases have dates. From then on MS Project owns the schedule: links, resources, constraints and dates.</div>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ Export to MS Project</span><span>4</span></footer>
+</section>
+
+<section class="page" id="merge">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Export to MS Project</span></header>
+  <h1><span class="n">4</span>Every later export: merge</h1>
+  <p class="intro">Download a new file from ScopeΣ whenever scope or hours change, then merge it into your MS Project file.</p>
+  <ol class="steps">
+    <li>Open your MS Project file. Then <span class="ui">File › Open</span> the new export.</li>
+    <li>In the Import Wizard choose <b>New map</b> the first time, or the saved <b>ScopeSigma merge</b>. Choose <b>Merge the data into the active project</b>. Tick <b>Tasks</b> and <b>Import includes headers</b>; select <b>Tasks</b>.</li>
+    <li>Map the columns as in the first import, with three differences: leave <b>Outline Level</b> unmapped, so your indenting stays; map <b>Start</b> to <b>Date1</b> and <b>Finish</b> to <b>Date2</b>, never to Start and Finish; select the <b>ScopeSigma ID</b> row (Text30) and click <b>Set Merge Key</b>.</li>
+    <li>The first time, <b>Save Map</b> as <b>ScopeSigma merge</b>. Click <b>Finish</b>.</li>
+  </ol>
+  <table class="t w30" style="margin-top:6mm">
+    <tr><th>On a merge</th><th>What happens</th></tr>
+    <tr><td>Task with a matching ScopeSigma ID</td><td>Only the mapped fields change: name, work, actual work, % complete and the text fields. Start and Finish stay as you scheduled them.</td></tr>
+    <tr><td>New item (no matching ID)</td><td>Added at the bottom. Move it under its group once. Its ScopeΣ dates are in Date1 and Date2 if you want them.</td></tr>
+    <tr><td>Task you created in MS Project</td><td>Has no ScopeSigma ID and is never touched.</td></tr>
+    <tr><td>Item removed in ScopeΣ</td><td>Shows “Removed in ScopeSigma” in Text29. Filter on Text29 and <b>inactivate</b> it (<span class="ui">Task › Inactivate</span>). Do not delete it: it stays in every export, so a deleted task comes back at the bottom on each merge.</td></tr>
+  </table>
+  <p class="tip"><span>Inactivate, never delete, tasks removed in ScopeΣ.</span></p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ Export to MS Project</span><span>5</span></footer>
+</section>
+
+<section class="page" id="good-to-know">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Export to MS Project</span></header>
+  <h1><span class="n">5</span>Good to know</h1>
+  <table class="t lg w30">
+    <tr><th>You see</th><th>Why, and what to do</th></tr>
+    <tr><td>Tasks get “Start No Earlier Than”</td><td>Setting Start in the first import adds that constraint to auto-scheduled tasks. Change the constraint in MS Project if you link the tasks instead.</td></tr>
+    <tr><td>% Complete is rounded</td><td>ScopeΣ exports decimals such as 37.5. MS Project stores whole percents and rounds on import.</td></tr>
+    <tr><td>Actual Work or % Complete changed by itself</td><td>MS Project calculates each from the other. When the two disagree, it keeps the value imported last.</td></tr>
+    <tr><td>MS Project refuses the file</td><td>Allow legacy and non-default file formats in the Trust Center (page 4).</td></tr>
+    <tr><td>Work shows in days</td><td>Set <b>Work is entered in</b> to <b>Hours</b> before the import (page 4).</td></tr>
+    <tr><td>Indenting lost after a merge</td><td>Outline Level was mapped in the merge map. Edit <b>ScopeSigma merge</b> and leave it unmapped.</td></tr>
+    <tr><td>Your dates were overwritten</td><td>Start or Finish was mapped in the merge map. Map them to Date1 and Date2 only.</td></tr>
+  </table>
+  <h2>Not part of the export</h2>
+  <p>Importing from MS Project back into ScopeΣ, Project for the web, resources and dependencies. A macro that places new tasks under their group directly is not available.</p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ Export to MS Project</span><span>6</span></footer>
+</section>
+
+</body>
+</html>

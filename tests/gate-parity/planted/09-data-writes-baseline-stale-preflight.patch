@@ -1,0 +1,13 @@
+diff --git a/src/application/baseline-service.ts b/src/application/baseline-service.ts
+index 34b762c5..9d6a0cd3 100644
+--- a/src/application/baseline-service.ts
++++ b/src/application/baseline-service.ts
+@@ -141,7 +141,7 @@ export class BaselineService {
+           if (this.afterProjectLock) {
+             await this.afterProjectLock();
+           }
+-          if (parsed.observedSequence !== undefined && parsed.observedSequence !== project.changeSequence) {
++          if (parsed.observedSequence !== undefined && parsed.observedSequence > project.changeSequence) {
+             throw new ConflictError("The project changed after preflight. Run preflight again before creating a baseline.", {
+               observedSequence: parsed.observedSequence, currentSequence: project.changeSequence,
+             });

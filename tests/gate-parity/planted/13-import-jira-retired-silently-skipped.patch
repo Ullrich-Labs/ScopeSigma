@@ -1,0 +1,12 @@
+diff --git a/src/domain/jira-logged-effort/analyze.ts b/src/domain/jira-logged-effort/analyze.ts
+index 6dbe8d40..b99dda8d 100644
+--- a/src/domain/jira-logged-effort/analyze.ts
++++ b/src/domain/jira-logged-effort/analyze.ts
+@@ -35,7 +35,6 @@ export function analyzeJiraEffort(rows: readonly JiraIssueRow[], scope: readonly
+     else if (workPackageIds.length > 1) reason = "More than one work-package label.";
+     else if (!item) reason = "The label names no work package in this project.";
+     else if (item.nodeType === "GROUP") reason = "The label names a group.";
+-    else if (item.lifecycleState === "RETIRED") reason = "The work package is retired.";
+     else if (seconds && !/^\d+$/.test(seconds)) reason = "Time Spent must be a whole number of seconds, zero or above.";
+     else if (significantSeconds.length > 16) reason = "Time Spent is too large to record.";
+ 

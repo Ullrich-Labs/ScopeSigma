@@ -1,0 +1,37 @@
+/* ScopeΣ install guides: flowing reference text rendered from Markdown, same type and colours
+   as the paged manuals, A4 print with margins and a running page number left to the browser. */
+@page { size: A4; margin: 16mm 15mm 16mm }
+*, *::before, *::after { box-sizing: border-box }
+:root { --ink:#1e2a38; --gray:#5f6b7a; --rule:#cfd6e0; --blue:#235ac7; --blue-soft:#e6edfa; --bg:#f7f8fa; --card:#eef1f5; --warn:#8a5a00; --warn-soft:#fdf3dc }
+html { background: var(--bg) }
+body { margin: 0 auto; max-width: 180mm; padding: 10mm 6mm 16mm; font-family: Inter, sans-serif; color: var(--ink);
+  font-size: 10.5pt; line-height: 1.55; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; background: var(--bg) }
+@media print { html, body { background: none } body { padding: 0; max-width: none; font-size: 9.6pt } }
+a { color: var(--blue); text-underline-offset: 2px; overflow-wrap: anywhere }
+.mast { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 2mm; border-bottom: 1.5px solid var(--ink); margin-bottom: 6mm }
+.wordmark { font-weight: 750; letter-spacing: -0.04em; line-height: 1; font-size: 13pt }
+.wordmark span { color: var(--blue) }
+.doc { font-size: 8.6pt; font-weight: 500; color: var(--gray) }
+h1 { font-size: 24pt; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; margin: 0 0 4mm }
+h2 { font-size: 15pt; font-weight: 700; letter-spacing: -.01em; margin: 9mm 0 2mm; padding-top: 3mm; border-top: 1px solid var(--rule); break-after: avoid }
+h3 { font-size: 11.5pt; font-weight: 650; margin: 6mm 0 1.5mm; break-after: avoid }
+h4 { font-size: 10.5pt; font-weight: 650; margin: 4mm 0 1mm; break-after: avoid }
+p { margin: 2mm 0 }
+strong { font-weight: 650 }
+ol, ul { padding-left: 6mm }
+li { margin: 1.4mm 0 }
+li > p { margin: 1mm 0 }
+code { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .88em; background: var(--card); border-radius: 3px; padding: .05em .3em; overflow-wrap: anywhere }
+pre { background: #1e2a38; color: #eef1f5; border-radius: 6px; padding: 3mm 4mm; overflow-x: auto; font-size: 8.6pt; line-height: 1.5; break-inside: avoid; white-space: pre-wrap; overflow-wrap: anywhere }
+pre code { background: none; color: inherit; padding: 0; font-size: inherit }
+blockquote { margin: 4mm 0; padding: 2.5mm 4mm; border-left: 3px solid var(--blue); background: var(--blue-soft); border-radius: 0 6px 6px 0 }
+blockquote p { margin: 1mm 0 }
+blockquote.alert-warning, blockquote.alert-important, blockquote.alert-caution { border-left-color: var(--warn); background: var(--warn-soft) }
+.alert-label { display: block; font-size: 8pt; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink) }
+table { border-collapse: collapse; width: 100%; margin: 3mm 0; font-size: .92em; break-inside: auto }
+th { text-align: left; font-weight: 600; color: var(--gray); border-bottom: 1.5px solid var(--ink); padding: 0 3mm 1.5mm 0 }
+td { border-top: 1px solid var(--rule); padding: 1.6mm 3mm 1.6mm 0; vertical-align: top }
+.source { margin-top: 10mm; padding-top: 2mm; border-top: 1px solid var(--rule); font-size: 8.6pt; color: var(--gray) }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: block;
+  src: url(../../../promotion/2026-11/shared/fonts/plexmono/plexmono-latin-normal-400.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }

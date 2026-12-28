@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "D-182 pull request statistics (schema 1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "pr", "rev", "schema", "ticket", "size", "branch", "base", "head", "outcome",
+    "deployed", "rules_sha", "t", "change", "worker", "reviews", "triage", "corrections",
+    "gates", "env", "incidents"
+  ],
+  "properties": {
+    "pr": {"type": "integer", "minimum": 1},
+    "rev": {"type": "integer", "minimum": 1},
+    "schema": {"type": "integer", "const": 1},
+    "ticket": {"type": ["integer", "null"], "minimum": 1},
+    "size": {"enum": ["S", "L", null]},
+    "branch": {"$ref": "#/$defs/text"},
+    "base": {"$ref": "#/$defs/sha"},
+    "head": {"$ref": "#/$defs/sha"},
+    "outcome": {"enum": ["merged", "closed-unmerged", "abandoned"]},
+    "deployed": {"$ref": "#/$defs/flag"},
+    "rules_sha": {"$ref": "#/$defs/sha"},
+    "t": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["opened", "first_review_start", "last_review_end", "merged_or_closed", "worker_seconds"],
+      "properties": {
+        "opened": {"$ref": "#/$defs/utc_or_null"},
+        "first_review_start": {"$ref": "#/$defs/utc_or_null"},
+        "last_review_end": {"$ref": "#/$defs/utc_or_null"},
+        "merged_or_closed": {"$ref": "#/$defs/utc"},
+        "worker_seconds": {"$ref": "#/$defs/count"}
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gate_tier", "files", "added", "removed", "migration", "decision", "touched_areas"],
+      "properties": {
+        "gate_tier": {"$ref": "#/$defs/tier"},
+        "files": {"$ref": "#/$defs/count"},
+        "added": {"$ref": "#/$defs/count"},
+        "removed": {"$ref": "#/$defs/count"},
+        "migration": {"$ref": "#/$defs/flag"},
+        "decision": {"$ref": "#/$defs/flag"},
+        "touched_areas": {"$ref": "#/$defs/text_list"}
+      }
+    },
+    "worker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model_requested", "model_effective", "effort_requested", "effort_effective",
+        "speed_requested", "speed_effective", "harness", "harness_version", "seconds"
+      ],
+      "properties": {
+        "model_requested": {"$ref": "#/$defs/text"},
+        "model_effective": {"$ref": "#/$defs/text"},
+        "effort_requested": {"$ref": "#/$defs/text"},
+        "effort_effective": {"$ref": "#/$defs/text"},
+        "speed_requested": {"$ref": "#/$defs/text"},
+        "speed_effective": {"$ref": "#/$defs/text"},
+        "harness": {"$ref": "#/$defs/text"},
+        "harness_version": {"$ref": "#/$defs/text"},
+        "seconds": {"$ref": "#/$defs/count"}
+      }
+    },
+    "reviews": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role", "model_requested", "model_effective", "effort_requested", "effort_effective",
+          "speed_requested", "speed_effective", "base", "head", "seconds", "findings", "verdict"
+        ],
+        "properties": {
+          "role": {"enum": ["pre-filter", "primary", "secondary", "merge-review", "re-check", null]},
+          "model_requested": {"$ref": "#/$defs/text"},
+          "model_effective": {"$ref": "#/$defs/text"},
+          "effort_requested": {"$ref": "#/$defs/text"},
+          "effort_effective": {"$ref": "#/$defs/text"},
+          "speed_requested": {"$ref": "#/$defs/text"},
+          "speed_effective": {"$ref": "#/$defs/text"},
+          "base": {"$ref": "#/$defs/sha"},
+          "head": {"$ref": "#/$defs/sha"},
+          "seconds": {"$ref": "#/$defs/count"},
+          "findings": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "required": ["blocker", "major", "minor", "nit"],
+            "properties": {
+              "blocker": {"$ref": "#/$defs/count"},
+              "major": {"$ref": "#/$defs/count"},
+              "minor": {"$ref": "#/$defs/count"},
+              "nit": {"$ref": "#/$defs/count"}
+            }
+          },
+          "verdict": {"$ref": "#/$defs/text"}
+        }
+      }
+    },
+    "triage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fix", "defer", "not_relevant", "disputed", "fix_rounds", "rechecks"],
+      "properties": {
+        "fix": {"$ref": "#/$defs/count"},
+        "defer": {"$ref": "#/$defs/count"},
+        "not_relevant": {"$ref": "#/$defs/count"},
+        "disputed": {"$ref": "#/$defs/count"},
+        "fix_rounds": {"$ref": "#/$defs/count"},
+        "rechecks": {"$ref": "#/$defs/count"}
+      }
+    },
+    "corrections": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tag", "source", "finding_ids"],
+        "properties": {
+          "tag": {"enum": ["stale-records", "gate-carryover", "fail-open-script", "install-docs-link", "missing-test", "a11y-focus", "other"]},
+          "source": {"enum": ["reviewer", "gate", "merge_check", "owner", null]},
+          "finding_ids": {"$ref": "#/$defs/text_list"}
+        }
+      }
+    },
+    "gates": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["head", "tier", "host", "result", "seconds", "shards", "flaky_retries", "baseline_failure", "evidence"],
+        "properties": {
+          "head": {"$ref": "#/$defs/sha"},
+          "tier": {"$ref": "#/$defs/tier"},
+          "host": {"type": ["string", "null"], "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)+$"},
+          "result": {"$ref": "#/$defs/text"},
+          "seconds": {"$ref": "#/$defs/count"},
+          "shards": {"$ref": "#/$defs/count"},
+          "flaky_retries": {"$ref": "#/$defs/count"},
+          "baseline_failure": {"$ref": "#/$defs/flag"},
+          "evidence": {
+            "type": ["string", "null"],
+            "pattern": "^(?![A-Za-z]:)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^/\\\\\\u0000-\\u001f]+(?:/[^/\\\\\\u0000-\\u001f]+)*$"
+          },
+          "lanes": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "lane",
+                "seconds",
+                "tests",
+                "files",
+                "budgetSeconds",
+                "recordedSeconds",
+                "overBudget",
+                "growthWarning"
+              ],
+              "properties": {
+                "lane": {"type": "string", "minLength": 1},
+                "seconds": {"type": ["number", "null"], "minimum": 0},
+                "tests": {"$ref": "#/$defs/count"},
+                "files": {"$ref": "#/$defs/count"},
+                "budgetSeconds": {"type": ["number", "null"], "minimum": 0},
+                "recordedSeconds": {"type": ["number", "null"], "minimum": 0},
+                "overBudget": {"type": ["number", "null"], "minimum": 0},
+                "growthWarning": {"$ref": "#/$defs/flag"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "env": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["node", "pnpm", "docker", "os", "tools", "skills"],
+      "properties": {
+        "node": {"$ref": "#/$defs/text"},
+        "pnpm": {"$ref": "#/$defs/text"},
+        "docker": {"$ref": "#/$defs/text"},
+        "os": {"$ref": "#/$defs/text"},
+        "tools": {"$ref": "#/$defs/versions"},
+        "skills": {"$ref": "#/$defs/versions"}
+      }
+    },
+    "incidents": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "note"],
+        "properties": {
+          "kind": {"enum": ["rollback", "probe-failure", "owner-intervention", "usage-limit", "lost-completion"]},
+          "note": {"$ref": "#/$defs/text"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "count": {"type": ["integer", "null"], "minimum": 0},
+    "flag": {"type": ["boolean", "null"]},
+    "sha": {"type": ["string", "null"], "pattern": "^[0-9a-f]{40}$"},
+    "text": {"type": ["string", "null"], "minLength": 1},
+    "text_list": {"type": ["array", "null"], "items": {"type": "string", "minLength": 1}},
+    "tier": {"enum": ["none", "fast", "change", "full", null]},
+    "utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|\\+00:00)$"
+    },
+    "utc_or_null": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|\\+00:00)$"
+    },
+    "versions": {"type": ["object", "null"], "additionalProperties": {"$ref": "#/$defs/text"}}
+  }
+}

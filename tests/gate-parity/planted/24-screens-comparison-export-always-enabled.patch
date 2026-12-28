@@ -1,0 +1,13 @@
+diff --git a/src/features/baselines/baselines-screen.tsx b/src/features/baselines/baselines-screen.tsx
+index 699e03fe..cf6db0d5 100644
+--- a/src/features/baselines/baselines-screen.tsx
++++ b/src/features/baselines/baselines-screen.tsx
+@@ -200,7 +200,7 @@ export function BaselinesScreen({ projectId, canCreate = true, editing, onPaneAc
+  */
+ function BaselineExportMenu({ comparison }: { comparison: BaselineComparison | undefined }) {
+   const reasonId = useId();
+-  return <span className="project-export-action" title={comparison ? undefined : "Load a comparison of two baselines before exporting."}><AppMenu label="Export" triggerLabel="Export" disabled={!comparison} className="export-menu" triggerClassName="tool-button"
++  return <span className="project-export-action" title={comparison ? undefined : "Load a comparison of two baselines before exporting."}><AppMenu label="Export" triggerLabel="Export" className="export-menu" triggerClassName="tool-button"
+     describedBy={comparison ? undefined : reasonId}
+     triggerContent={<><Download size={14} aria-hidden="true" />Export<ChevronDown size={13} aria-hidden="true" /></>}>
+     {comparison ? <>

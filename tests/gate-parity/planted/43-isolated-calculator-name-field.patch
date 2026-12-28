@@ -1,0 +1,8 @@
+diff --git a/src/features/calculators/configured-calculator-editor.tsx b/src/features/calculators/configured-calculator-editor.tsx
+--- a/src/features/calculators/configured-calculator-editor.tsx
++++ b/src/features/calculators/configured-calculator-editor.tsx
+@@ -132,3 +132,3 @@
+       <EditSection title="Method" note="Add up components multiplied by factors, with no custom formulas or code. Reference hours are starting assumptions, not benchmarks. Use a dot (.) for decimals, up to 6 decimal places."><div className="editing-form-grid">
+-        <Field label="Calculator name"><input autoFocus required maxLength={120} value={definition.name} onChange={e => update("name", e.target.value)} /></Field>
++        <Field label="Name"><input autoFocus required maxLength={120} value={definition.name} onChange={e => update("name", e.target.value)} /></Field>
+         <Field label="Version"><input required maxLength={40} disabled={!!saved} value={version} onChange={e => setVersion(e.target.value)} /></Field>

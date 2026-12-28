@@ -1,0 +1,28 @@
+Parent,Work type,Summary,Description,Original Estimate,Labels,Labels,Labels,Labels,Labels
+PLAY-134,Task,Carton feeder design,"Design the carton feeder and its guarding.
+
+Group: Packaging
+Phase: Design
+Source: ScopeSigma export",2592000,Safety,discipline-Mechanical,phase-Design,wpid-019ab3f0-2000-7b02-8000-00000000d001,wpexport-20261128T121100Z
+PLAY-134,Task,Glue unit (Design),"Select and integrate the hot-melt glue unit.
+
+Group: Packaging > Sealing > Glue unit
+Phase: Design
+Part: 1 of 2 (whole work package: 24 h)
+Source: ScopeSigma export",1296000,Motion-Control,discipline-Mechanical,phase-Design,wpid-019ab3f0-2000-7b02-8000-00000000d002,wpexport-20261128T121100Z
+PLAY-135,Task,Glue unit (Build),"Select and integrate the hot-melt glue unit.
+
+Group: Packaging > Sealing > Glue unit
+Phase: Build
+Part: 2 of 2 (whole work package: 24 h)
+Source: ScopeSigma export",3888000,Motion-Control,discipline-Mechanical,phase-Build,wpid-019ab3f0-2000-7b02-8000-00000000d002,wpexport-20261128T121100Z
+PLAY-135,Task,Label printer integration,"Connect the label printer to the line controller.
+
+Group: Packaging
+Phase: Build
+Source: ScopeSigma export",2052000,Operator-Interface,discipline-Software,phase-Build,wpid-019ab3f0-2000-7b02-8000-00000000d003,wpexport-20261128T121100Z
+PLAY-135,Task,Carton magazine,"Build the carton magazine.
+
+Group: Packaging
+Phase: Build
+Source: ScopeSigma export",1728000,discipline-Mechanical,phase-Build,wpid-019ab3f0-2000-7b02-8000-00000000d004,wpexport-20261128T121100Z,

@@ -1,0 +1,13 @@
+diff --git a/src/domain/decimal.ts b/src/domain/decimal.ts
+index ca1f3929..21391262 100644
+--- a/src/domain/decimal.ts
++++ b/src/domain/decimal.ts
+@@ -2,7 +2,7 @@ import Decimal from "decimal.js";
+ 
+ export const ExactDecimal = Decimal.clone({
+   precision: 40,
+-  rounding: Decimal.ROUND_HALF_UP,
++  rounding: Decimal.ROUND_HALF_EVEN,
+   toExpNeg: -30,
+   toExpPos: 30,
+ });

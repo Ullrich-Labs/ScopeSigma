@@ -1,0 +1,3 @@
+ALTER TABLE "scope_item_revisions" ADD COLUMN "actual_effort_hours" numeric(18, 6);--> statement-breakpoint
+ALTER TABLE "scope_item_revisions" ADD CONSTRAINT "scope_item_revisions_actual_effort_nonnegative" CHECK ("scope_item_revisions"."actual_effort_hours" is null or "scope_item_revisions"."actual_effort_hours" >= 0);--> statement-breakpoint
+ALTER TABLE "scope_item_revisions" ADD CONSTRAINT "scope_item_revisions_actual_effort_work_package_only" CHECK ("scope_item_revisions"."actual_effort_hours" is null or "scope_item_revisions"."node_type" = 'WORK_PACKAGE');

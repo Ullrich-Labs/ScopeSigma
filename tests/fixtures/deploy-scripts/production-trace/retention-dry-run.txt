@@ -1,0 +1,13 @@
+image inspect <image-prefix>-pilot:dell-rollback-<previous-short>
+image inspect <image-prefix>-operations:dell-rollback-<previous-short>
+image inspect <image-prefix>-main-migrate:dell-rollback-<previous-short>
+image inspect <image-prefix>-main-migrate:latest
+image inspect --format {{.Id}} postgres:18-rollback-20260101
+ps --format {{.Image}}
+ps -aq
+container inspect --format {{.Image}} pilot-cid postgres-cid
+images --format {{.Repository}}:{{.Tag}}
+image inspect --format {{.Id}} <image-prefix>-main-migrate:candidate-<target-short>
+image inspect --format {{.Id}} postgres:18-rollback-20260101
+images -aq --no-trunc --filter label=com.docker.compose.project=<image-prefix>-main --filter label=com.docker.compose.service=migrate
+--- curl argv ---

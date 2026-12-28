@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScopeΣ Export to Jira</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/manual.css">
+<style>
+  .t.sm { font-size: 9.2pt } .t.sm td { padding-top: 1.7mm; padding-bottom: 1.7mm }
+  .t.w24 td:first-child { width: 24% }
+  .report { margin: 4mm 0 0; padding: 3.5mm 4.5mm; background: #fff; border: 1px solid var(--rule); border-radius: 6px; font-size: 9.4pt; line-height: 1.5; max-width: 175mm }
+  .report .k { display: block; font-size: 8pt; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gray); margin-bottom: 1mm }
+  .report p { margin: 1mm 0 0; font-size: 9.4pt }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 0 5mm; align-items: start }
+  .duo .shot { margin-top: 3.5mm }
+</style>
+</head>
+<body>
+
+<section class="page cover">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Export to Jira · v0.8.2</span></header>
+  <h1>Export to <em>Jira</em></h1>
+  <p class="lede">Hand groups to the delivery team, then check that everything arrived</p>
+  <div class="cards">
+    <div class="card"><div class="k">Prepare</div><h3>A package, not a connection</h3><p>ScopeΣ makes one instruction text with the data inside. It does not connect to Jira.</p></div>
+    <div class="card"><div class="k">Create</div><h3>Rovo does the work</h3><p>You paste the instructions into Rovo, the AI assistant in Jira. Rovo creates the items.</p></div>
+    <div class="card"><div class="k">Check</div><h3>Counts and hours</h3><p>Rovo ends with an import report. One Jira search confirms it.</p></div>
+  </div>
+  <table class="t w30" style="margin-top:7mm">
+    <tr><th>In Jira you get</th><th>From ScopeΣ</th></tr>
+    <tr><td>One epic per Epic group and phase, “Design - Packaging”</td><td>Each group ticked Epic, for every phase with exported work under it. Each task goes under the nearest Epic group above it</td></tr>
+    <tr><td>One task per work package and phase</td><td>A work package in one phase keeps its title. One spread over several phases becomes one task per phase: “Glue unit (Design)”, “Glue unit (Build)”</td></tr>
+    <tr><td>Original estimate on each task</td><td>The expected effort allocated to that phase. Contingency and commercial buffer are never exported. Epics carry no estimate</td></tr>
+    <tr><td>Description</td><td>The work package’s description, its group path (“Packaging &gt; Sealing &gt; Glue unit”), its phase and, when split, “Part: 1 of 2 (whole work package: 24 h)”</td></tr>
+    <tr><td>Labels</td><td>Tags, <code>discipline-…</code>, <code>phase-…</code>, an ID label per work package (<code>wpid-…</code>) or group (<code>grpid-…</code>) and one run label (<code>wpexport-…</code>) on every item. Spaces become hyphens: <code>Motion-Control</code></td></tr>
+  </table>
+  <ol class="contents" style="margin-top:7mm; line-height:1.7">
+    <li>Open the dialog, tick the groups<span class="pg">page 2</span></li>
+    <li>Choose what to create<span class="pg">page 3</span></li>
+    <li>Read what will be exported<span class="pg">page 4</span></li>
+    <li>Notices and refusals<span class="pg">page 5</span></li>
+    <li>Paste into Rovo<span class="pg">page 6</span></li>
+    <li>A real run: what Rovo asks<span class="pg">page 7</span></li>
+    <li>A real run: the import report<span class="pg">page 8</span></li>
+    <li>Read the report, check Jira<span class="pg">page 9</span></li>
+    <li>Without Rovo: Jira’s importer<span class="pg">page 10</span></li>
+    <li>When something goes wrong<span class="pg">page 11</span></li>
+    <li>What an export leaves out<span class="pg">page 12</span></li>
+  </ol>
+  <div class="note"><span class="lbl">The export never:</span> stores a Jira login, calls an outside service, keeps a record of the export, changes the project, or updates or deletes Jira items.</div>
+  <p class="who">For project managers who have not used the export before. Every screen shows an invented demo project.</p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ v0.8.2 · December 2026</span><span>1</span></footer>
+</section>
+
+<section class="page" id="open">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Export to Jira</span></header>
+  <h1><span class="n">1</span>Open the dialog, tick the groups</h1>
+  <p class="intro">Everyone who can open the project may export, Viewers included. It works in <b>Viewing</b>; you need no name and no Editing mode.</p>
+  <figure class="shot crop w60" style="--ar:1120/1008;--vb:inset(0 1120px 512px 0)">
+    <img src="../../promotion/2026-11/manual/img/pm-23-jira-menu.jpg" alt="The Scope tab of the synthetic project DEMO-PLAN with the Export menu open: Project file (.json), Export to Jira… and Export to MS Project….">
+    <span class="mark" style="left:80.5%;top:52%">1</span>
+    <span class="mark" style="left:66%;top:67%">2</span>
+  </figure>
+  <ol class="steps">
+    <li>In <b>Scope</b> or <b>Estimates</b>, open <b>Export ▾</b>.</li>
+    <li>Choose <b>Export to Jira…</b></li>
+    <li>Tick <b>Export</b> on each group to hand over. Every active work package below it is included, at any depth; groups inside show as ticked and greyed, “included with the group above”.</li>
+    <li>Check <b>Epic</b>. A group ticked Export starts as an Epic group; tick Epic on a sub-group to give it epics of its own. Each work package goes under the nearest Epic group above it; one without is listed as not exported. The arrow before a group, or <b>Expand all</b>, shows the groups inside it.</li>
+  </ol>
+  <h2>What the export uses</h2>
+  <ul class="dots">
+    <li>The current working state of the project, not a baseline and not the filter set in the grid.</li>
+    <li>Active items only. Retired items are never exported.</li>
+    <li>Groups only. Work packages directly under the project, outside any group, cannot be exported yet; the dialog tells you how many there are. Move them into a group if they must go to Jira.</li>
+  </ul>
+  <div class="note"><span class="lbl">In Jira you need:</span> Rovo (or Jira’s CSV importer, page 10), one space to create the items in, permission to create work items there, and the work types of your mode in that space: Epic and Task (or Story); only Task or Story for existing epics; only Epic for epics only.</div>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ Export to Jira</span><span>2</span></footer>
+</section>
+
+<section class="page" id="modes">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Export to Jira</span></header>
+  <h1><span class="n">2</span>Choose what to create</h1>
+  <p class="intro">Above the groups, <b>Create in Jira</b> offers three modes, and <b>Work type of work packages</b> offers Task or Story.</p>
+  <table class="t w30">
+    <tr><th>Mode</th><th>What Rovo creates</th></tr>
+    <tr><td>Epics and work packages (default)</td><td>One epic per Epic group and phase, and the tasks below them, as on page 1</td></tr>
+    <tr><td>Work packages under existing epics</td><td>Only tasks. You type the key of an epic that already exists in Jira for each Epic group, for example <code>ABC-123</code>. Every task under that Epic group, whatever its phase, goes under that epic; the phase stays visible as a <code>phase-…</code> label and in the description. No epics are created</td></tr>
+    <tr><td>Epics only</td><td>Only the phase epics, one per Epic group and phase with work in it. No tasks. The export is still refused while expected effort is not fully allocated to phases, because the epics follow the phases of the work below them</td></tr>
+  </table>
+  <h2>Task or Story</h2>
+  <p>The work type you choose is written for every work-package row; epics stay epics. If the Jira space has no such work type, Rovo skips those rows and reports them; it never substitutes another type. The choice is hidden for epics only. With Story the totals say “stories”.</p>
+  <h2>Keys of existing epics</h2>
+  <ol class="steps">
+    <li>Choose <b>Work packages under existing epics</b> and tick the groups. A field “Epic key for &lt;group&gt;” appears for each Epic group.</li>
+    <li>Type the epic’s key: the space key (at least two characters), a hyphen and the number (<code>ABC-123</code>). Small letters become capitals.</li>
+    <li>The package buttons stay greyed until every field holds such a key. Choosing one shows the message at each empty or wrong field: “Enter a valid Jira epic key for every Epic group.”</li>
+  </ol>
+  <div class="note"><span class="lbl">Rovo checks the keys:</span> ScopeΣ cannot see Jira, so it cannot check that an epic exists. Rovo checks every key first and skips and reports each task whose epic it cannot find; it never creates a task without its epic. ScopeΣ does not store the keys.</div>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ Export to Jira</span><span>3</span></footer>
+</section>
+
+<section class="page" id="totals">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Export to Jira</span></header>
+  <h1><span class="n">3</span>Read what will be exported</h1>
+  <p class="intro">After the first tick the dialog shows what Jira will receive. Nothing has left ScopeΣ yet.</p>
+  <figure class="shot w70 center">
+    <img src="../../promotion/2026-11/manual/img/pm-24-jira-totals.jpg" alt="The Export to Jira dialog scrolled down with the groups Mechanical design and Controls software ticked, What will be exported 5 epics, 11 tasks, 356 hours, the run label and the package buttons.">
+    <span class="mark" style="left:45%;top:64.6%">1</span>
+    <span class="mark" style="left:30%;top:86.1%">2</span>
+    <span class="mark" style="left:38%;top:92.5%">4</span>
+    <span class="mark" style="left:35%;top:96.8%">5</span>
+  </figure>
+  <ol class="steps">
+    <li>Your ticks. Here two groups, Mechanical design and Controls software.</li>
+    <li>The <b>totals</b> under <b>What will be exported</b>: here 5 epics, 11 tasks and 356 hours. The hours are the expected effort of all exported tasks. Note these three numbers; you compare them with Jira later. For existing epics: tasks, hours and the number of existing epics; for epics only: the epics.</li>
+    <li><b>Notices</b> appear below the totals, such as “Not exported: no estimate (2)”, which only informs. This export has none. Page 5 lists every notice.</li>
+    <li>The <b>run label</b>. Every item of this export carries it in Jira. It is the date and time (UTC, to the second) the package was prepared, so a later package carries a later label. It names no project: two packages prepared in the same second share it.</li>
+    <li>The <b>package</b> buttons. They are greyed until the export is ready; the line above them then gives the reason.</li>
+  </ol>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ Export to Jira</span><span>4</span></footer>
+</section>
+
+<section class="page" id="notices">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Export to Jira</span></header>
+  <h1><span class="n">4</span>Notices and refusals</h1>
+  <p class="intro">Red notices starting with <b>Export refused:</b> block the export until you correct the project. The others only inform you.</p>
+  <table class="t sm w30">
+    <tr><th>The dialog says</th><th>What it means</th><th>What to do</th></tr>
+    <tr><td>Not exported: no Epic group above (3)</td><td>No group above the listed work packages is ticked Epic, so they would have no epic. They are left out</td><td>Tick Epic on a group above them</td></tr>
+    <tr><td>Not exported: no estimate (2)</td><td>The listed work packages have no estimate, or an expected effort of zero. They are left out</td><td>Nothing, or add an estimate and open the dialog again</td></tr>
+    <tr><td>Export refused: expected effort is not fully allocated to phases</td><td>A listed work package has expected hours not assigned to a phase (“6 of 10 h allocated”). Jira hours would not match the project</td><td>Allocate the remaining hours in the estimate of each listed work package</td></tr>
+    <tr><td>Export refused: Jira accepts titles of up to 255 characters, phase suffix included</td><td>A task title with its added phase, or an epic name, is too long for Jira</td><td>Shorten the listed titles</td></tr>
+    <tr><td>Export refused: these phases would get the same Jira phase label</td><td>Two phase names turn into the same label, such as “Test / QA” and “Test QA”. Rovo could not tell their items apart</td><td>Rename one phase of each listed pair</td></tr>
+    <tr><td>N work packages sit directly under the project, outside any group</td><td>They cannot be exported in this version</td><td>Move them into a group if they must go to Jira</td></tr>
+  </table>
+  <figure class="shot crop w60 center" style="--ar:1440/924;--vb:inset(780px 0 0 0)">
+    <img src="../../promotion/2026-11/manual/img/pm-25-jira-refused.jpg" alt="The dialog refusing the export because the title of Printer interface has 262 characters. The package buttons are greyed and the footer says: Correct the listed work packages first.">
+  </figure>
+  <figcaption style="text-align:center">A refusal: the buttons stay greyed and the footer gives the reason.</figcaption>
+  <p>The footer reasons are “Tick at least one group.”, “Preparing the export…” (wait a moment), “Correct the listed work packages first.”, “Enter a valid Jira epic key for every Epic group.” and “Nothing to export.” (no ticked group holds a work package with expected effort above zero under an Epic group).</p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ Export to Jira</span><span>5</span></footer>
+</section>
+
+<section class="page" id="rovo">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Export to Jira</span></header>
+  <h1><span class="n">5</span>Paste into Rovo</h1>
+  <p class="intro">Take the package from the dialog, then let Rovo create the items in Jira.</p>
+  <table class="t w30">
+    <tr><th>Button</th><th>What you get</th><th>Use it for</th></tr>
+    <tr><td>Copy instructions</td><td>The instruction text for Rovo, data included, on your clipboard</td><td>The normal route</td></tr>
+    <tr><td>Download instructions (.md)</td><td>The same text as a file</td><td>When copying fails, to keep what you sent, or to look up a row later</td></tr>
+  </table>
+  <p>The file name ends in the same time as the run label, <code>ScopeSigma-jira-&lt;project code&gt;-20261128T214053Z.md</code>, so a file tells you later which run it was.</p>
+  <ol class="steps" style="margin-top:6mm">
+    <li>Choose <b>Copy instructions</b>.</li>
+    <li>Open Rovo in Jira and start a <b>new chat</b>.</li>
+    <li>Switch Rovo to <b>Thinking</b> mode. Auto mode is unreliable for this import.</li>
+    <li>Paste the instructions and send them. In the run on page 7 the downloaded .md file was attached instead, and that worked. Add nothing of your own, and do not ask for a report; the instructions already demand one.</li>
+    <li>Rovo asks <b>which Jira space</b> to use. Choose or name one space. Everything is created there.</li>
+    <li>If Rovo finds likely <b>duplicates</b>, it stops, shows the list and asks about each one: skip this row, or create it anyway. Answer “skip” unless you really want a second item.</li>
+    <li>Rovo may ask for your <b>approval</b> before it creates items; in the run on page 7 it asked twice. Compare its numbers with the dialog, then choose <b>Confirm</b>.</li>
+    <li>Let Rovo finish. It creates the epics first, then the tasks.</li>
+  </ol>
+  <div class="note"><span class="lbl">Duplicate:</span> an existing Jira item with the same ID label and the same phase label, usually from an earlier export of the same group. Rovo never updates or deletes an existing item.</div>
+  <p>Rovo is told to copy titles and descriptions exactly, to create no subtasks, to set no assignee, due date, sprint or priority, and to skip a row rather than repair it.</p>
+  <p class="tip"><span>Thinking mode first, then paste.</span> Pages 6 and 7 show a real run.</p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ Export to Jira</span><span>6</span></footer>
+</section>
+
+<section class="page" id="run-questions">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Export to Jira</span></header>
+  <h1><span class="n">6</span>A real run: what Rovo asks</h1>
+  <p class="intro">Screens from a run on 28 November 2026: the demo project DEMO-CHARTS, 23 rows (4 epics, 19 tasks, 1,084 hours), into the Jira space DEMO. Rovo words its questions anew each time, so yours will differ in detail. The space name and item keys in the screens are invented.</p>
+  <div class="duo">
+    <div>
+      <figure class="shot"><img src="assets/jira-rovo-space.png" alt="Rovo asks: Which Jira space should I import the 23 ScopeSigma rows (4 epics, 19 tasks) into? The answer DEMO (Recommended) is chosen."></figure>
+      <figcaption><b>1</b> · The space question, answered with DEMO.</figcaption>
+      <figure class="shot"><img src="assets/jira-rovo-approve-tasks.png" alt="Rovo lists what each task will include, notes that Signal mapping is in the Design group but the Build phase, and asks to confirm creating the 19 tasks under the epics DEMO-111 to DEMO-114, 1084 hours in total."></figure>
+      <figcaption><b>3</b> · The second approval, for the tasks.</figcaption>
+    </div>
+    <div>
+      <figure class="shot"><img src="assets/jira-rovo-approve.png" alt="Rovo says it is ready to import 23 rows into DEMO, lists 4 epics by name and 19 tasks with 1,084 hours in total, explains how the import runs and asks to Confirm or Cancel."></figure>
+      <figcaption><b>2</b> · The approval before anything is created.</figcaption>
+    </div>
+  </div>
+  <ol class="steps" style="margin-top:5mm">
+    <li><b>Space.</b> Rovo offers the space you have open. Choose it, or name another one. The rows, epics and tasks in the question should already equal the dialog’s numbers.</li>
+    <li><b>Approval.</b> Rovo lists what it will create: the epic names, the number of tasks and the hours. Compare them with the dialog, then choose <b>Confirm</b>. In this run nothing existed yet at this point.</li>
+    <li><b>Second approval.</b> In this run Rovo created the four epics, then asked again before the tasks, with the epic keys and the tasks per epic. Choose <b>Confirm</b> again. Cancelling here would leave the four epics in Jira without tasks.</li>
+  </ol>
+  <div class="note"><span class="lbl">“One thing to check”:</span> Rovo may point out a work package whose group and phase have different names, here “Signal mapping” in the group Design and the phase Build. That is correct: the epic “Build - Design” holds the Build work of the group Design. Confirm.</div>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ Export to Jira</span><span>7</span></footer>
+</section>
+
+<section class="page" id="run-report">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Export to Jira</span></header>
+  <h1><span class="n">7</span>A real run: the import report</h1>
+  <p class="intro">The last message of the same run. It names the run label and the space, then gives the three parts the instructions require.</p>
+  <figure class="shot w60 center"><img src="assets/jira-rovo-report.png" alt="Rovo's import report for wpexport-20261128T174611Z into DEMO: all 23 rows imported, no likely duplicates found, part 1 Not imported: None, part 2 Imported with a table of row, Jira key, work type, summary, parent epic key and original estimate, starting with the epics DEMO-111 to DEMO-114."></figure>
+  <figcaption style="text-align:center">The start of the report: opening summary, part 1 and the first rows of part 2.</figcaption>
+  <figure class="shot w60 center"><img src="assets/jira-rovo-report-totals.png" alt="Part 3 Totals: Rows in the file 23, imported 23, not imported 0. Epics created 4, tasks created 19. Sum of Original estimates of the created tasks 1084 hours; the file holds 1084 hours in total."></figure>
+  <figcaption style="text-align:center">The end of the report: part 3, the totals.</figcaption>
+  <ul class="dots" style="margin-top:5mm">
+    <li><b>Opening.</b> Rovo says how many rows it imported, that it found no likely duplicates, and that it compared the new items with the file.</li>
+    <li><b>1. Not imported:</b> “None”. Every row was created.</li>
+    <li><b>2. Imported:</b> one line per row with its Jira key. Epics come first and show a dash for parent epic and original estimate, because epics carry neither.</li>
+    <li><b>3. Totals:</b> 23 of 23 rows, 4 epics, 19 tasks, and 1084 hours beside the 1084 hours the file holds. Nothing is missing against the file; compare the three numbers with the dialog as well.</li>
+  </ul>
+  <p>The matching search in Jira is <code>project = DEMO AND labels = wpexport-20261128T174611Z</code>; it should list 23 items. Page 9 explains each part and the checks.</p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ Export to Jira</span><span>8</span></footer>
+</section>
+
+<section class="page" id="check">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Export to Jira</span></header>
+  <h1><span class="n">8</span>Read the report, check Jira</h1>
+  <p class="intro">Rovo’s last message should be the import report. The instructions require three parts, in this order. Page 8 shows a real one. If it is missing or incomplete, see page 11.</p>
+  <table class="t w30">
+    <tr><th>Part</th><th>What it shows</th></tr>
+    <tr><td>1. Not imported (NOK)</td><td>Each row Rovo did not create, with the reason, such as “skipped as duplicate of ABC-12 on my instruction” or “work type does not exist in this space”. “None” when every row was created</td></tr>
+    <tr><td>2. Imported (OK)</td><td>Each created row with its Jira key, work type, title, parent epic and original estimate</td></tr>
+    <tr><td>3. Totals</td><td>Rows in the file, imported and not imported; epics and tasks created; the sum of the original estimates beside the hours the file holds</td></tr>
+  </table>
+  <div class="report"><span class="k">Example totals for the dialog on page 4</span>
+    <p>Rows in the file: 16. Imported: 16. Not imported: 0.</p>
+    <p>Epics created: 5. Tasks created: 11.</p>
+    <p>Sum of Original estimates of the created tasks: 356 hours. The file holds 356 hours in total.</p></div>
+  <p>The export is complete when “Not imported” says “None” and the totals equal the dialog’s numbers.</p>
+  <h2>Check it in Jira</h2>
+  <p>Rovo is an AI assistant, so check its report against Jira once.</p>
+  <ol class="steps">
+    <li><b>Count.</b> Search the space you used for the run label: <code>project = ABC AND labels = wpexport-20261128T214053Z</code> (ABC is the key of your space). The number of items equals epics plus tasks from the dialog. Add <code>AND type = Epic</code> or <code>AND type = Task</code> to count each kind.</li>
+    <li><b>Hours.</b> Rovo’s sum should equal the dialog’s hours. To check it yourself, show the column <b>Original estimate</b> in the result list, or export the list to a spreadsheet and add it up. Jira shows hours and minutes: 12.25 hours appear as 12h 15m.</li>
+    <li><b>One work package.</b> Open any task and click its <code>wpid-…</code> label. Jira lists every task of that work package, one per phase. From the ScopeΣ side, look up the title in the data block at the end of the instructions; the label stands in the same row.</li>
+    <li><b>Spot check.</b> Open one split task. Its description shows the group path, the phase and “Part: 1 of 2 (whole work package: 24 h)” on separate lines.</li>
+  </ol>
+  <div class="note"><span class="lbl">Counting:</span> one work package can be several Jira tasks. To count work packages in Jira, count distinct <code>wpid-…</code> labels, not tasks. To check tasks, epics and hours, use the run label.</div>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ Export to Jira</span><span>9</span></footer>
+</section>
+
+<section class="page" id="importer">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Export to Jira</span></header>
+  <h1><span class="n">9</span>Without Rovo: Jira’s importer</h1>
+  <p class="intro">Set <b>Hand over with</b> to <b>Jira importer (CSV files)</b>. You get CSV files for Jira’s own importer, from the same selection, labels, estimates and run label. ScopeΣ stores nothing, not even the keys you type.</p>
+  <ol class="steps">
+    <li>Choose <b>Download epics file (.csv)</b> and load it with Jira’s CSV importer: UTF-8, comma as delimiter, columns mapped as in the table.</li>
+    <li>In Jira, look up the key of each new epic (for example <code>PLAY-134</code>) and type it in the dialog next to the epic of the same name. The tasks button stays greyed until every epic has a key; the line above the fields says why.</li>
+    <li>Choose <b>Download tasks file (.csv)</b> and load it the same way. Each task’s (or story’s) Parent is the key of its epic.</li>
+    <li><b>After the first import, check one task’s estimate.</b> It must equal that work package’s hours in ScopeΣ, listed in the dialog under “Hours to check in Jira”. Jira counts 8 hours as “1 day”, so 9.5 hours show as “1 day, 1 hour, 30 minutes”.</li>
+  </ol>
+  <table class="t sm w30">
+    <tr><th>Column in the file</th><th>Jira field</th><th>In</th></tr>
+    <tr><td>Summary</td><td>Summary</td><td>both files</td></tr>
+    <tr><td>Work type</td><td>Issue Type</td><td>both files</td></tr>
+    <tr><td>Parent</td><td>Parent</td><td>tasks file</td></tr>
+    <tr><td>Description</td><td>Description</td><td>both files</td></tr>
+    <tr><td>Original Estimate</td><td>Original Estimate</td><td>tasks file</td></tr>
+    <tr><td>Labels</td><td>Labels</td><td>both files</td></tr>
+  </table>
+  <p>Leave “Map field value” unticked. Existing epics give only the tasks file; epics only gives only the epics file. Keep the dialog open between the two steps: the tasks file is made from exactly what the epics file was made from, with the same run label, even if the project changes meanwhile.</p>
+  <div class="note"><span class="lbl">Limits:</span> no duplicate check, so loading a file twice creates every item twice. Original Estimate is written in the importer’s unit, hours × 216,000 (1.5 h → 324000); if a task shows other hours than the dialog lists for it, stop and report it. A leading ' added for spreadsheet safety stays in Jira; remove it by hand.</div>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ Export to Jira</span><span>10</span></footer>
+</section>
+
+<section class="page" id="trouble">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Export to Jira</span></header>
+  <h1><span class="n">10</span>When something goes wrong</h1>
+  <table class="t sm w24">
+    <tr><th>What you see</th><th>Likely cause</th><th>What to do</th></tr>
+    <tr><td>Rovo skipped rows (“Not imported”)</td><td>The reason is in the report: the work type does not exist in the space, the parent epic was skipped, or Jira did not accept the text</td><td>Fix the cause in Jira. <b>An epic and its tasks are missing:</b> export the same groups again and tell Rovo to skip every duplicate. <b>A task is missing under an existing epic:</b> add it in Jira with the title, description and labels from the data block. Enter Estimate Hours with its unit (<code>7.5h</code>). Leave out the first apostrophe before =, +, -, @ or a space. Rovo skips tasks under an epic it skipped</td></tr>
+    <tr><td>Existing epics: tasks skipped, epic not found</td><td>Wrong key, or not an epic</td><td>Export again with the right key; answer “skip” for tasks already created</td></tr>
+    <tr><td>Wrong type, or subtasks</td><td>Rovo ignored the instructions, most often in Auto mode</td><td>Change the type in Jira by hand, or delete those items in Jira and run the export again in Thinking mode</td></tr>
+    <tr><td>Rovo reports duplicates</td><td>The same work package and phase were exported before</td><td>Answer “skip” per item to keep the existing one. “Create anyway” makes a second item. Correct a changed estimate in Jira by hand</td></tr>
+    <tr><td>A title or description starts with ' before =, +, -, @ or a space</td><td>The data block adds this ' for safety; Rovo is told to leave it out and did not</td><td>Remove that one ' in Jira by hand; keep any other apostrophe</td></tr>
+    <tr><td>No import report, or an incomplete one</td><td>Rovo stopped early or was not in Thinking mode</td><td>Ask Rovo: “Give me the import report described in the instructions.” Then check with the run-label search in any case</td></tr>
+    <tr><td>Counts or hours differ from the dialog</td><td>Rows were skipped, the import stopped halfway, or you compare with a later run label</td><td>Read the “Not imported” table and add each missing row as described in the first line. Items created by a second run carry its run label; search for both labels to see everything</td></tr>
+    <tr><td>“The instructions could not be copied.”</td><td>The browser blocked the clipboard</td><td>Choose Copy instructions again, or Download instructions (.md), open the file and copy all of it</td></tr>
+    <tr><td>“The Jira export could not be prepared.”</td><td>The server could not be reached</td><td>Check the connection and try again. If someone changed the groups meanwhile, open the dialog again and tick again</td></tr>
+  </table>
+  <p>To remove a test import, search for its run label and delete only the Jira keys in Rovo’s “Imported” table.</p>
+  <div class="note"><span class="lbl">Read logged effort back.</span> Export all issues across the work packages’ phase epics with Issue key, Time Spent and Labels. In Edit, open <b>Import ▾ → Read logged effort from Jira…</b>, preview the file and save the selected totals. The preview skips exported epics and ignores Σ Time Spent. If epics in the file carry their own logged time, it says so: “The file includes time logged directly on 2 epics. That time is skipped.”</div>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ Export to Jira</span><span>11</span></footer>
+</section>
+
+<section class="page" id="left-out">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Export to Jira</span></header>
+  <h1><span class="n">11</span>What an export leaves out</h1>
+  <p class="intro">An export hands over only what the dialog lists under “What will be exported”. Everything it leaves out, it says so.</p>
+  <table class="t w30">
+    <tr><th>Left out</th><th>Why, and what the dialog shows</th></tr>
+    <tr><td>Groups without the Export tick</td><td>Only ticked groups are exported: an export of only the software groups holds only software</td></tr>
+    <tr><td>Work packages with no Epic group above</td><td>They would have no epic in Jira. Listed as “Not exported: no Epic group above” with their count</td></tr>
+    <tr><td>Work packages without an estimate</td><td>No hours to hand over. Listed as “Not exported: no estimate” with their count</td></tr>
+    <tr><td>Work packages outside any group</td><td>Not exportable in this version; a note gives their number</td></tr>
+    <tr><td>Retired items, contingency, commercial buffer</td><td>Never exported</td></tr>
+  </table>
+  <h2>A changed estimate</h2>
+  <p>The export never updates Jira. When an estimate changes after the export, correct the original estimate of that task in Jira by hand. Hours already logged on the task in Jira stay as they are; ScopeΣ never touches them.</p>
+  <h2>Choosing the Jira space</h2>
+  <p>The target space is chosen inside Jira, not in ScopeΣ: Rovo asks for it before it creates anything, and the importer asks in its own screens. To try an export safely:</p>
+  <ol class="steps">
+    <li>In Jira, create or pick a test space, such as a “Playground” space, where you may create epics and tasks.</li>
+    <li>In ScopeΣ, tick Export (and, if needed, Epic) on one small group and copy the instructions.</li>
+    <li>Paste them into Rovo in Thinking mode and name the test space when Rovo asks.</li>
+    <li>Compare Rovo’s report and the run-label search with the dialog’s totals, then delete the test items in Jira.</li>
+  </ol>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ Export to Jira</span><span>12</span></footer>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,12 @@
+export const APPLICATION_POOL_MAX = 10;
+export const DIAGNOSTIC_POOL_MAX = 1;
+export const PURGE_POOL_MAX = 1;
+export const BROWSER_SEED_POOL_MAX = 5;
+export const WRITE_PROTOCOL_WRITER_POOL_MAX = 8;
+export const RECALCULATION_PARITY_POOL_MAX = 1;
+export const MIGRATION_POOL_MAX = 1;
+
+export const TEST_FIXTURE_POOL_MAX = 10;
+export const SINGLE_CONNECTION_TEST_POOL_MAX = 1;
+export const HTTP_ROUTE_TEST_POOL_MAX = 5;
+export const REFRESH_FIXTURE_POOL_MAX = 1;

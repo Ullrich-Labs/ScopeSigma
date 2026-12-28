@@ -1,0 +1,50 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js output
+.next/
+out/
+
+# tests and reports
+coverage/
+playwright-report/
+blob-report/
+test-results/
+reports/private/
+
+# local environment and secrets
+/.scopesigma-served-checkout
+/.scopesigma-disposable-site
+.scopedelta-served-checkout
+.env
+.env.*
+!.env.example
+
+# local database and tooling state
+.drizzle/
+.tmp/
+*.log
+
+# confidential input evidence
+input/legacy/*
+!input/legacy/README.md
+input/phases/*
+!input/phases/README.md
+
+# editor and operating-system files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.tsbuildinfo
+
+# Operator guide build helpers
+__pycache__/
+
+.recovery-worker*
+.server-hooks/
+
+# mutation testing (pnpm test:mutation)
+.stryker-tmp/
+reports/mutation/

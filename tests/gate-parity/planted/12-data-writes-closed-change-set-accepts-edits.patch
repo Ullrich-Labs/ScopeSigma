@@ -1,0 +1,14 @@
+diff --git a/src/application/project-service.ts b/src/application/project-service.ts
+index 274aa737..87e1488e 100644
+--- a/src/application/project-service.ts
++++ b/src/application/project-service.ts
+@@ -769,9 +769,6 @@ export class ProjectService {
+     if (!changeSet) {
+       throw new NotFoundError("Change Set was not found in the project.", { changeSetId });
+     }
+-    if (!changeSet.eligible) {
+-      throw new ValidationError("Closed Change Sets cannot receive mutations. Select or create another Change Set.", { changeSetId });
+-    }
+   }
+ 
+   private async loadCurrentScope(

@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScopeΣ project manager manual</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/manual.css">
+</head>
+<body>
+
+<section class="page cover">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Project manager manual · v0.8.2</span></header>
+  <h1>Explain the <em>change</em></h1>
+  <p class="lede">Keep the estimate, freeze what you agreed, show exactly what moved</p>
+  <div class="cards">
+    <div class="card"><div class="k">Keep</div><h3>Scope and estimates</h3><p>Groups, work packages, estimates, phases and resource assignments in one tree.</p></div>
+    <div class="card"><div class="k">Record</div><h3>The reason</h3><p>A Change Set ties related edits to one reason you can show later.</p></div>
+    <div class="card"><div class="k">Freeze</div><h3>The agreed state</h3><p>A baseline is a fixed copy of the whole project at a milestone.</p></div>
+  </div>
+  <ol class="contents" style="margin-top:5mm; line-height:1.62; font-size:10pt">
+    <li>Your first 15 minutes<span class="pg">2</span></li>
+    <li>Find, create and hide projects<span class="pg">3</span></li>
+    <li>Record the reason first<span class="pg">4</span></li>
+    <li>Build the scope tree<span class="pg">5</span></li>
+    <li>Add tags and resource types as you go<span class="pg">6</span></li>
+    <li>Set up phases<span class="pg">7</span></li>
+    <li>Departments and productive hours<span class="pg">8</span></li>
+    <li>Enter an estimate<span class="pg">9</span></li>
+    <li>Estimate a range with PERT<span class="pg">10</span></li>
+    <li>Service and Admin duration<span class="pg">11</span></li>
+    <li>Assign resource demand<span class="pg">12</span></li>
+    <li>Read the Staffing view<span class="pg">13</span></li>
+    <li>Staffing in FTE and in Excel<span class="pg">14</span></li>
+    <li>Read the Plan timeline<span class="pg">15</span></li>
+    <li>Save a baseline<span class="pg">16</span></li>
+    <li>Compare two baselines<span class="pg">17</span></li>
+    <li>Read the customer report<span class="pg">18</span></li>
+    <li>Hand it to the customer<span class="pg">19</span></li>
+    <li>Worked example<span class="pg">20</span></li>
+    <li>Check progress against a baseline<span class="pg">21</span></li>
+    <li>See what changed in the project<span class="pg">22</span></li>
+    <li>Export to Jira<span class="pg">23</span></li>
+    <li>Export to MS Project<span class="pg">24</span></li>
+    <li>When something goes wrong<span class="pg">25</span></li>
+    <li>Cheat sheet and glossary<span class="pg">26</span></li>
+  </ol>
+  <p class="who" style="margin-top:5mm">For project managers moving from Excel who need to explain an estimate revision to a customer. Screenshots show the synthetic projects DEMO-PLAN and DEMO-MANUAL, captured from v0.8.2 content in December 2026.</p>
+  <div class="note"><span class="lbl">Not in v0.8.2:</span> automatic scheduling, critical path, resource levelling, time sheets and workbook import. In local mode the name on your edits is attribution, not a login; with Microsoft sign-in it comes from your account.</div>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ v0.8.2 · December 2026</span><span>1</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Project manager manual</span></header>
+  <h1><span class="n">1</span>Your first 15 minutes</h1>
+  <p class="intro">Open the address your operator gave you. You start in <b>Viewing</b>, so nothing changes by accident.</p>
+  <figure class="shot">
+    <img src="../../promotion/2026-11/manual/img/pm-01-orientation.jpg" alt="The Scope tab of the synthetic project DEMO-PLAN: the project switcher at the top, the Viewing mode button on the right, the scope tree with PLC sequence selected and its Details pane.">
+    <span class="mark" style="left:51.5%;top:4%">1</span>
+    <span class="mark" style="left:76.5%;top:4%">2</span>
+    <span class="mark" style="left:24%;top:60.4%">3</span>
+    <span class="mark" style="left:96%;top:39%">4</span>
+  </figure>
+  <ol class="steps">
+    <li>Pick your project in the <b>project switcher</b>. Check its name and code.</li>
+    <li>Click <b>Viewing</b> to switch to <b>Editing</b>. The first time, type <b>Your name</b> and choose <b>Save name</b>. Click <b>Editing</b> to go back.</li>
+    <li>In <b>Scope</b>, click an item title.</li>
+    <li><b>Details</b> opens: <b>Overview</b> shows scope and hours, <b>Calculation</b> the saved estimate, <b>History</b> every revision.</li>
+  </ol>
+  <p class="small" style="margin-top:4mm"><b>Numbers.</b> Hours, FTE and weeks drop unneeded zeros: <b>48 h</b>, not 48.00 h; <b>0.5 FTE</b>, not 0.50. Thousands use a thin space, as in <b>1 552</b>.</p>
+  <div class="note"><span class="lbl">Practise safely:</span> <span class="ui">Help (?) › Guided tour</span> creates a hidden practice project and walks you through editing, an estimate, a resource assignment, a baseline and a backup. See the <a href="../guided-tour.html">guided tour manual</a>. <span class="ui">Help (?) › User manual</span> opens this manual.</div>
+  <p class="tip"><span>Read in Viewing. Switch to Editing only when you mean to change something.</span></p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ project manager manual · synthetic names and values</span><span>2</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Project manager manual</span></header>
+  <h1><span class="n">2</span>Find, create and hide projects</h1>
+  <p class="intro">One application holds every project. The switcher shows each project’s full name and its full code, so similar projects stay apart.</p>
+  <figure class="shot w70 center"><img src="../../promotion/2026-11/manual/img/pm-19-switcher.jpg" alt="The open project switcher listing Packaging line 2 with code DEMO-MANUAL and Labelling cell 4 with code DEMO-PLAN, then Show hidden projects (Off), Visibility history and Template library."></figure>
+  <h2>Open a project</h2>
+  <ol class="steps">
+    <li>Click the project name at the top. Read the full name and code in the list.</li>
+    <li>Click the project. Its last view opens; the address can be bookmarked or shared.</li>
+  </ol>
+  <h2>Create a project</h2>
+  <ol class="steps">
+    <li>Switch to <b>Editing</b>, open the switcher and choose <b>New project…</b></li>
+    <li>Enter the <b>Project code</b> and <b>Project name</b>; both are permanent, so check the spelling. Or start from a template.</li>
+    <li>Create the project. A new project starts with one top-level group titled with the project name, and the starter <b>Department/Expertise</b> list (page 8). Add your groups inside it. Rename the group with <b>Edit item</b>; renaming the project later leaves it alone.</li>
+  </ol>
+  <h2>Hide a finished project</h2>
+  <p>In Editing, choose <b>Hide from project list…</b> in the switcher (with Microsoft sign-in, Owners only). Nothing is deleted. Turn on <b>Show hidden projects</b> to list it again with a <b>Hidden</b> tag; <b>Unhide</b> reverses it. <b>Visibility history</b> shows who hid what and when.</p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ project manager manual · synthetic names and values</span><span>3</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Project manager manual</span></header>
+  <h1><span class="n">3</span>Record the reason first</h1>
+  <p class="intro">A <b>Change Set</b> records why related edits were made and stays selected for later edits in this project.</p>
+  <figure class="shot crop" style="--ar:1744/700;--vb:inset(200px 0 628px 0)"><img src="../../promotion/2026-11/manual/img/pm-02-change-set.jpg" alt="The Choose a Change Set panel in Details: open Change Sets PROGRESS-W48, PLAN-01 and BOOTSTRAP, the New Change Set button and Use Change Set."></figure>
+  <ol class="steps">
+      <li>In <b>Editing</b>, click <b>Choose reason</b> (or <b>Change</b>) in the amber bar. The chooser opens in <b>Details</b>.</li>
+      <li>Pick an open Change Set. A sole open option is already selected.</li>
+      <li>Or click <b>New Change Set</b>: give a code (for example <span class="nb">INFEED-02</span>), a <b>Change reason</b>, an <b>Internal reason</b> and, if useful, a <b>Customer explanation</b>. Click <b>Create Change Set</b>.</li>
+      <li>Click <b>Use Change Set</b>, or <b>Use and continue</b> if you started an edit. The amber bar shows its code.</li>
+  </ol>
+  <div class="note warn"><span class="lbl">Customer explanation:</span> write it for the customer, for example “Customer requested a second infeed lane”. Keep negotiations and internal assumptions out.</div>
+  <p class="tip"><span>One reason per Change Set makes the customer report easy to read.</span></p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ project manager manual · synthetic names and values</span><span>4</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Project manager manual</span></header>
+  <h1><span class="n">4</span>Build the scope tree</h1>
+  <p class="intro"><b>Groups</b> add up what is below them. <b>Work packages</b> are the leaves; each can have one estimate, one <b>Department/Expertise</b> and one <b>Contract type</b>.</p>
+  <figure class="shot crop" style="--ar:1744/940;--vb:inset(360px 0 228px 0)"><img src="../../promotion/2026-11/manual/img/pm-03-add-work-package.jpg" alt="The Add work package editor with Title Label sensor bracket, Parent group Mechanical design, Department/Expertise Engineering and Contract type Fixed price."></figure>
+  <ol class="steps">
+      <li>Select a group, then <span class="ui">Add › Work package under selection</span>. For a new group choose <span class="ui">Add › Group</span>.</li>
+      <li>Type the <b>Title</b> and check the <b>Parent group</b>.</li>
+      <li>Pick the <b>Department/Expertise</b>. It is required and feeds the Staffing view.</li>
+      <li>Pick the <b>Contract type</b>: <b>Fixed price</b> or <b>Effort based</b>.</li>
+      <li>Click <b>Create item</b>. The item appears in the tree.</li>
+  </ol>
+  <p class="small" style="margin-top:4mm">To rename or move an item: <span class="ui">Edit item › Save item</span>. To take work out of scope: <b>Retire item</b>, review the impact, confirm. Retirement is permanent; earlier baselines keep their copy.</p>
+  <p class="small">To record progress, open a work package and choose <b>Edit item</b>. Enter <b>Actual effort (h)</b> and <b>Completion (%)</b> from 0 to 100, with a dot for up to two decimal places, then save. Leave completion blank if it is unrecorded; enter 0 when work has yet to start. Group rows have no percentage.</p>
+  <div class="note"><span class="lbl">Filters change the sums you see.</span> A search or filter changes the grid’s rollups. Clear filters before you read a whole-project figure.</div>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ project manager manual · synthetic names and values</span><span>5</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Project manager manual</span></header>
+  <h1><span class="n">5</span>Add tags and resource types as you go</h1>
+  <p class="intro">Missing a tag or a resource type while you edit a work package? Create it on the spot instead of leaving the editor.</p>
+  <figure class="shot crop" style="--ar:2200/920;--vb:inset(620px 0 260px 680px)"><img src="../../promotion/2026-11/manual/img/pm-04-inline-create.jpg" alt="The New tag dialog over the Add work package editor, with the name Customer option, the note that the tag goes into the FEATURE category and is saved immediately, and the Create tag button."></figure>
+  <ol class="steps">
+    <li>In the work package editor, find <b>Tags and dimensions</b> or <b>Resource requirements</b>.</li>
+    <li>Click <b>New tag…</b> or <b>New resource type…</b>; beside Department/Expertise, click <b>New department…</b></li>
+    <li>Type the name and click <b>Create</b>. The new entry is saved to the project at once, in your current Change Set, and is ready to pick.</li>
+    <li>Finish the work package and save it as usual.</li>
+  </ol>
+  <p class="small" style="margin-top:4mm">To rename or retire an entry, use <b>Open Project Setup</b> (page 8). New tags from the editor go into the <b>FEATURE</b> category, which the Feature filter lists.</p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ project manager manual · synthetic names and values</span><span>6</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Project manager manual</span></header>
+  <h1><span class="n">6</span>Set up phases</h1>
+  <p class="intro">Phases carry the dates. Estimates split their hours over phases, and Staffing, Plan and Progress read the phase dates.</p>
+  <figure class="shot crop" style="--ar:1744/890;--vb:inset(400px 0 238px 0)"><img src="../../promotion/2026-11/manual/img/pm-08-phase-edit.jpg" alt="The Edit phase form for Commissioning: start date 1 Feb 2027, end date 12 Mar 2027, Phase duration 30 working days, Ends with milestone ticked and milestone label Acceptance."></figure>
+  <ol class="steps">
+      <li>In <b>Editing</b>, click <b>Phases</b> in the Scope toolbar. Choose <b>Add phase</b>, or the <b>Edit</b> link beside a phase.</li>
+      <li>Enter <b>Start date</b> and <b>End date</b>, or the start and <b>Phase duration (days)</b>. Duration counts Monday to Friday, both dates included; public holidays are not taken off. Only the dates are stored.</li>
+      <li>Tick <b>Ends with milestone</b> to mark the end date as a milestone. Add a short <b>Milestone label</b> (up to 12 characters) such as <b>Acceptance</b>.</li>
+      <li>Click <b>Save phase</b>.</li>
+  </ol>
+  <h2>Remove a phase</h2>
+  <p>Open the phase and choose <b>Remove phase</b>. It is available once no current estimate allocation or resource assignment uses the phase; move those hours first. Saved baselines keep their phases.</p>
+  <div class="note"><span class="lbl">Resource demand:</span> a dated phase gives demand hours as working days × 7.1 h/day × FTE. Older phases without dates keep their stored duration.</div>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ project manager manual · synthetic names and values</span><span>7</span></footer>
+</section>
+
+<section class="page" id="staffing-setting">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Project manager manual</span></header>
+  <h1><span class="n">7</span>Departments and productive hours</h1>
+  <p class="intro"><b>Project setup</b> holds the project’s choices: tags, dimensions, the <b>Department/Expertise</b> list, resource types and <b>Productive hours per FTE day</b>.</p>
+  <figure class="shot crop" style="--ar:1920/1180;--vb:inset(340px 0 184px 0)"><img src="../../promotion/2026-11/manual/img/pm-12-project-setup.jpg" alt="Project setup scrolled to Department/Expertise: Project Management, Engineering, Software, Testing and Service, each with Rename and Retire, the Add department button, and the resource types below."></figure>
+  <ol class="steps">
+      <li>In <b>Editing</b>, with a Change Set chosen, click <b>Project setup</b>.</li>
+      <li>Under <b>Department/Expertise</b>, use <b>Add department</b>, then <b>Save setup</b>. New projects start with Project Management, Engineering, Software, Testing and Service.</li>
+      <li><b>Rename</b> or <b>Retire</b> one entry at a time. A retired entry stays on existing work packages but cannot be picked for new ones.</li>
+      <li>Under <b>Staffing</b>, choose <b>Change</b> beside <b>Productive hours per FTE day</b>, enter the value and choose <b>Save hours</b>.</li>
+  </ol>
+  <p style="margin-top:4mm">Productive hours default to <b>7.1 h</b>. They apply only to the Staffing tab and its Excel file; resource demand hours in Scope keep their fixed 7.1 h/day. Every save is recorded in History like any other edit.</p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ project manager manual · synthetic names and values</span><span>8</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Project manager manual</span></header>
+  <h1><span class="n">8</span>Enter an estimate</h1>
+  <p class="intro">Open a work package, choose <b>Create estimate</b> or <b>Edit estimate</b>; for known hours pick <b>Direct Hours</b>.</p>
+  <figure class="shot crop" style="--ar:1520/1075;--vb:inset(240px 0 213px 0)"><img src="../../promotion/2026-11/manual/img/pm-05-allocation.jpg" alt="Manual phase allocations for 120 expected hours: Design 24 hours entered as 20 percent, Build 80 hours, Commissioning 16 hours filled by Allocate remaining, with Add allocation and Split evenly."></figure>
+  <ol class="steps">
+      <li>Enter the expected hours and the commercial setting.</li>
+      <li>Under <b>Manual phase allocations</b>, give each phase its hours, or type a share in <b>% of expected hours</b>: <b>20</b> % of 120 h gives 24 h. Only the hours are saved.</li>
+      <li>Leave one row empty and click <b>Allocate remaining</b> to give it the hours still unallocated. <b>Split evenly</b> spreads the hours over all rows.</li>
+      <li>Click <b>Validate calculation</b>, check the totals and the allocation check, then <b>Save estimate</b>.</li>
+  </ol>
+  <h2>Kinds of hours</h2>
+  <table class="t w30">
+    <tr><td>Expected</td><td>The engineering estimate.</td></tr>
+    <tr><td>Contingency · buffer</td><td>Risk allowance some calculators add (PERT at P80) · a commercial addition, never part of phase hours.</td></tr>
+    <tr><td>Quoted</td><td>What goes into the offer.</td></tr>
+    <tr><td>Actual</td><td>Hours spent, recorded separately on a work package. Always say which kind you compare.</td></tr>
+  </table>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ project manager manual · synthetic names and values · more in <a href="../calculators.html">calculators and allocation</a></span><span>9</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Project manager manual</span></header>
+  <h1><span class="n">9</span>Estimate a range with PERT</h1>
+  <p class="intro">Unsure of the hours? Give a best, a likely and a worst case for each part of the work. PERT turns them into expected effort plus a contingency for the confidence you choose.</p>
+  <figure class="shot crop" style="--ar:1520/1030;--vb:inset(230px 0 268px 0)"><img src="../../promotion/2026-11/manual/img/pm-06-pert.jpg" alt="The PERT calculator: Confidence level P80 likely (default) with its explanation, and Line 1 labelled Sequence logic with 90 optimistic, 110 most likely and 150 pessimistic hours."></figure>
+  <ol class="steps">
+      <li>In the estimate editor, set <b>Calculator version</b> to <b>PERT</b>.</li>
+      <li>Choose the <b>Confidence level</b>: <b>P50</b> (even chance), <b>P80</b> (likely, the default) or <b>P90</b> (safe).</li>
+      <li>For each line, type a short <b>Label</b> such as “Sequence logic” and the <b>optimistic</b>, <b>most likely</b> and <b>pessimistic</b> hours. Use <b>Add line</b> for up to 20 lines.</li>
+      <li>Allocate the hours to phases, <b>Validate calculation</b>, then <b>Save estimate</b>.</li>
+  </ol>
+  <table class="t lg w30" style="margin-top:6mm">
+    <tr><th>Level</th><th>Means</th></tr>
+    <tr><td>P50</td><td>About a 50 % chance the work fits; adds no contingency</td></tr>
+    <tr><td>P80</td><td>About an 80 % chance; for 6, 9 and 12 h it adds about 0.84 h</td></tr>
+    <tr><td>P90</td><td>About a 90 % chance; for 6, 9 and 12 h it adds about 1.28 h</td></tr>
+  </table>
+  <p>A wider gap between optimistic and pessimistic hours adds more contingency. Labels appear in the calculation breakdown.</p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ project manager manual · synthetic names and values</span><span>10</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Project manager manual</span></header>
+  <h1><span class="n">10</span>Service and Admin duration</h1>
+  <p class="intro">Two built-in calculators for work that is not engineering: on-site <b>Service</b>, and <b>Admin duration</b> for recurring effort over a period.</p>
+  <h2>Service</h2>
+  <figure class="shot crop" style="margin-top:2mm;--ar:1520/920;--vb:inset(230px 0 378px 0)"><img src="../../promotion/2026-11/manual/img/pm-07-service.jpg" alt="The Service calculator inputs: Base hours 40, Complexity Medium, Experienced team No, FTE count 2, Machine time needed and Commercial mode."></figure>
+    <ol class="steps">
+      <li>Set <b>Calculator version</b> to <b>Service</b>.</li>
+      <li>Enter <b>Base hours</b> for one experienced person at medium complexity.</li>
+      <li>Pick <b>Complexity</b> and <b>Experienced team</b>, and enter the <b>FTE count</b>.</li>
+      <li>Preview, allocate, save.</li>
+    </ol>
+    <p class="small">Expected = base hours × factor × FTE count. Factors: High 1.4 / 1.2, Medium 1.2 / 1.0, Low 1.1 / 0.8 (not experienced / experienced). <b>Machine time needed</b> is shown for information and adds to no total.</p>
+  <h2>Admin duration</h2>
+  <ol class="steps">
+    <li>Set <b>Calculator version</b> to <b>Admin duration</b>.</li>
+    <li>Enter <b>Hours per week</b>, <b>Duration · working days</b>, <b>FTE count</b> and <b>Share of duration · %</b>.</li>
+    <li>Preview, allocate, save. Expected = hours per week ÷ 5 × working days × FTE × share.</li>
+  </ol>
+  <div class="note"><span class="lbl">Duration is a typed value.</span> Admin duration does not follow phase dates. If a phase moves, edit the estimate. Both calculators add no contingency; the commercial buffer works as in Direct Hours.</div>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ project manager manual · synthetic names and values · more in <a href="../calculators.html">calculators and allocation</a></span><span>11</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Project manager manual</span></header>
+  <h1><span class="n">11</span>Assign resource demand</h1>
+  <p class="intro">Resource requirements record who is needed in each phase. They leave the engineering estimate unchanged.</p>
+  <figure class="shot crop" style="--ar:1744/710;--vb:inset(600px 0 218px 0)"><img src="../../promotion/2026-11/manual/img/pm-09-resources.jpg" alt="Resource requirements in the item editor: PLC programmer in Build at 50 percent, Qualitative only cleared, with Add resource requirement and New resource type."></figure>
+  <ol class="steps">
+      <li>Open the work package, <b>Edit item</b>, then <b>Add resource requirement</b>. Pick the <b>Resource</b> and <b>Phase</b>.</li>
+      <li>For numeric staffing, clear <b>Qualitative only</b>, then enter <b>Assignment · %</b>: <b>50</b> means 0.5 FTE, <b>200</b> means 2 FTE. Percentages are independent and may exceed 100.</li>
+      <li>For a need without a number, leave <b>Qualitative only</b> ticked.</li>
+      <li>Click <b>Save item</b>. Check the <b>Resources</b> tab and <b>FTE demand</b> above the grid.</li>
+  </ol>
+  <div class="cards">
+    <div class="card"><div class="k">Phase</div><div class="big">55 days</div><p>Build, Monday to Friday</p></div>
+    <div class="card"><div class="k">Assignment</div><div class="big">50 %</div><p>0.5 FTE</p></div>
+    <div class="card"><div class="k">Demand</div><div class="big">195.25 h</div><p>55 × 7.1 h × 0.5. No dates: demand unknown.</p></div>
+  </div>
+  <div class="note"><span class="lbl">Two different views:</span> resource requirements say who you plan to put on the work. The Staffing tab (next pages) calculates what the estimates need, by department.</div>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ project manager manual · synthetic names and values</span><span>12</span></footer>
+</section>
+
+<section class="page" id="staffing">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Project manager manual</span></header>
+  <h1><span class="n">12</span>Read the Staffing view</h1>
+  <p class="intro"><b>Staffing</b> shows expected effort by department and phase. Every project has the tab. It is calculated from the project’s current estimates and is read-only.</p>
+  <figure class="shot crop" style="--ar:2240/1390;--vb:inset(0 0 130px 0)"><img src="../../promotion/2026-11/manual/img/pm-10-staffing.jpg" alt="The Staffing tab of DEMO-PLAN in Hours: departments Project Management, Engineering, Software, Testing and Service by phases Design, Build and Commissioning, with working days, totals and the machine timeline with the Acceptance milestone.">
+    <span class="mark" style="left:30.8%;top:30%">1</span>
+    <span class="mark" style="left:92%;top:63.8%">2</span>
+    <span class="mark" style="left:3%;top:76%">3</span>
+  </figure>
+  <ol class="steps">
+    <li>Choose <b>Staffing</b>. In <b>Department/Expertise × phase</b>, keep <b>Hours</b>. Read down a column for one phase or across a row for one department.</li>
+    <li>A cell adds the expected effort the department’s work packages allocate to that phase. <b>Total h</b> ends each row; <b>Phase total</b> closes the table. Cells show whole hours; totals are added from exact hours. The <b>Total expected effort</b> tile above rounds up to the next half hour, as in 568.0 h.</li>
+    <li>The <b>Machine timeline</b> draws the phases on the calendar in the matrix colours. A diamond marks a phase that <b>Ends with milestone</b>, with its label. Name phases <span class="nb">M1 - Design</span>, <span class="nb">M2 - Build</span> to get one band per machine.</li>
+  </ol>
+  <h2>When the table is empty</h2>
+  <p>A new project shows a hint instead. Staffing needs phases with dates, estimates with hours allocated to phases and a Department/Expertise on each work package. Expected effort without a phase appears under <b>Not allocated to a phase</b>. Retired work packages are left out.</p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ project manager manual · synthetic project DEMO-PLAN</span><span>13</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Project manager manual</span></header>
+  <h1><span class="n">13</span>Staffing in FTE and in Excel</h1>
+  <p class="intro">Switch to <b>FTE</b> to see how many people each phase needs on average, open a cell to see where the hours come from, or take the table to Excel.</p>
+  <figure class="shot crop" style="--ar:2880/1210;--vb:inset(230px 0 360px 0)"><img src="../../promotion/2026-11/manual/img/pm-11-staffing-fte.jpg" alt="Staffing in FTE with the cell Software in Commissioning selected: Details shows 36 hours, 30 working days, 7.1 productive hours per day, 0.17 FTE and its two work packages, PLC sequence and HMI screens.">
+    <span class="mark" style="left:25.5%;top:16.7%">1</span>
+    <span class="mark" style="left:38.5%;top:51.4%">2</span>
+    <span class="mark" style="left:43.3%;top:25%">3</span>
+  </figure>
+  <ol class="steps">
+    <li>Choose <b>FTE</b>. <b>FTE = hours ÷ (phase working days × productive hours per FTE day)</b>, spread evenly over the phase. <b>Peak FTE</b> is the department’s highest phase. <b>—</b> means FTE cannot be calculated; click the cell for the reason.</li>
+    <li>Click a cell. <b>Details</b> lists its work packages with contract type and hours, and shows the calculation.</li>
+    <li>Click <b>Export to Excel</b> to download the workbook.</li>
+  </ol>
+  <h2>The Excel workbook</h2>
+  <table class="t w30">
+    <tr><td>Staffing</td><td>The same matrix with <b>live formulas</b>. Change the productive hours cell and every FTE recalculates: use it for what-if questions.</td></tr>
+    <tr><td>Data</td><td>One row per department and phase, with working days, hours and FTE, ready for a pivot table.</td></tr>
+    <tr><td>Timeline</td><td>One row per phase with its months shaded in the matrix colours.</td></tr>
+  </table>
+  <p class="small">The file keeps exact hours, so totals match the tab. <span class="nv">NOT VERIFIED</span> recalculation in Excel desktop and Excel for the web.</p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ project manager manual · synthetic project DEMO-PLAN</span><span>14</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Project manager manual</span></header>
+  <h1><span class="n">14</span>Read the Plan timeline</h1>
+  <p class="intro"><b>Plan</b> draws the saved phase dates. It calculates no dependencies and no automatic schedule.</p>
+  <figure class="shot crop" style="--ar:2240/1210;--vb:inset(0 0 310px 0)"><img src="../../promotion/2026-11/manual/img/pm-13-plan.jpg" alt="The Plan tab of DEMO-PLAN with Timeline set to Months: start 5 Oct 2026, finish 12 Mar 2027, 159 calendar days, three phases as bars and a dashed Today line.">
+    <span class="mark" style="left:79%;top:40%">1</span>
+    <span class="mark" style="left:24%;top:56.7%">2</span>
+  </figure>
+  <ol class="steps">
+    <li>Use <b>Timeline</b> to switch between <b>Weeks</b>, <b>Months</b>, <b>Quarters</b> and <b>Years</b>. A coarser scale shows more of a long project. Your browser remembers the choice for this project and uses it in <b>Progress</b> too.</li>
+    <li>Scroll the chart sideways: the <b>Phase</b> column stays in place, so you always see which bar is which.</li>
+    <li>Read the tiles: <b>Start</b>, <b>Finish</b>, <b>Length</b> and how many phases are <b>Scheduled</b>. <b>Not scheduled</b> lists phases without dates.</li>
+  </ol>
+  <p class="small" style="margin-top:4mm">Bars and tiles show dates such as <b>5 Oct 2026</b>; tables use ISO dates such as <b>2026-10-05</b>. Open <b>Recorded phase dates and durations</b> for the table.</p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ project manager manual · synthetic project DEMO-PLAN</span><span>15</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Project manager manual</span></header>
+  <h1><span class="n">15</span>Save a baseline</h1>
+  <p class="intro">Save one when you agree an offer, approve a revision or need a reference before a scope change. Creating a baseline needs <b>Editing</b>.</p>
+  <figure class="shot"><img src="../../promotion/2026-11/manual/img/pm-14-baseline-create.jpg" alt="The Create whole-project baseline dialog with the name Plan after design review, version label Plan 2, Ready at Saved state 44 with 16 scope items, 10 estimates and 3 phases, and the Validate project, Cancel and Confirm creation buttons.">
+    <span class="mark" style="left:64%;top:41%">1</span>
+    <span class="mark" style="left:74%;top:84%">2</span>
+    <span class="mark" style="left:19%;top:67%">3</span>
+    <span class="mark" style="left:86%;top:84%">4</span>
+  </figure>
+  <ol class="steps">
+    <li>Open <b>Baselines</b> and switch to <b>Editing</b>. The first baseline starts from the main area, later ones from <b>Create baseline</b> in the toolbar. Enter the <b>Baseline name</b> and, if useful, a <b>Version label</b>.</li>
+    <li>Click <b>Validate project</b>.</li>
+    <li>Fix any listed issue in the project and validate again until it says <b>Ready</b>.</li>
+    <li>Click <b>Confirm creation</b>. Open <b>Baseline library › Inspect</b> to check names, counts and totals.</li>
+  </ol>
+  <div class="note"><span class="lbl">In Viewing</span> editors see “Switch to Editing to create a baseline” instead of the button. Viewers cannot create baselines.</div>
+  <div class="note"><span class="lbl">Whole project, always.</span> A baseline captures the saved scope, estimates, phases, allocations and resource assignments of the whole project. Filters do not change it, and later edits never touch it. If someone saves between validate and confirm, validate again.</div>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ project manager manual · synthetic names and values</span><span>16</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Project manager manual</span></header>
+  <h1><span class="n">16</span>Compare two baselines</h1>
+  <p class="intro">The change is always <b>B minus A</b>. Every hour of it is traced to a work package.</p>
+  <figure class="shot w80 center">
+    <img src="../../promotion/2026-11/manual/img/22-baseline-summary.jpg" alt="The Baselines tab: baseline A 1 480 hours, baseline B 1 552 hours, change plus 72 hours, The change adds up exactly, the A and B selectors, Metric, Export, and the summary of new, removed and changed work packages.">
+    <span class="mark" style="left:46.8%;top:20%">1</span>
+    <span class="mark" style="left:96.5%;top:20%">1</span>
+    <span class="mark" style="left:37.5%;top:25.9%">2</span>
+    <span class="mark" style="left:28.5%;top:12%">3</span>
+    <span class="mark" style="left:61.5%;top:49.6%">4</span>
+    <span class="mark" style="left:91%;top:31.5%">5</span>
+  </figure>
+  <ol class="steps">
+    <li>Set <b>Baseline A</b> to the reference and <b>Baseline B</b> to the revision. A <b>Saved state</b> number identifies the project after a saved change. Hover, focus or tap the number for an explanation.</li>
+    <li>Pick the <b>Metric</b>: <b>Expected effort</b> for engineering hours, <b>Quoted effort</b> for the offer figure.</li>
+    <li>Confirm <b>The change adds up exactly</b>. Workspace times use your browser’s time zone; customer report times are in UTC.</li>
+    <li>Use <b>Work packages</b>, <b>Change Sets</b> and <b>View all contributions</b> to trace the change.</li>
+    <li>Choose <span class="ui">Export › Open customer report (new tab)</span>.</li>
+  </ol>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ project manager manual · synthetic project DEMO-MANUAL</span><span>17</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Project manager manual</span></header>
+  <h1><span class="n">17</span>Read the customer report</h1>
+  <p class="intro">Read it top to bottom: the answer, what changed the total, where it changed, then the details.</p>
+  <h2>1 · The answer</h2>
+  <p>Check the project, both baselines and the change. Figures are rounded to whole hours. A total can differ slightly from the sum of its rows.</p>
+  <figure class="shot" style="margin-top:2mm"><img src="../../promotion/2026-11/manual/img/19-customer-report.jpg" alt="The report toolbar and answer block: Expected effort increased by 72 hours, from 1 480 to 1 552 hours, with tiles for baseline A, baseline B and the change."></figure>
+  <h2>2 · What changed the total</h2>
+  <p>A waterfall from A to B. Solid bars add hours, hatched bars remove them. <b>adds up before rounding</b> confirms the bars explain the difference. A change shown as <b>+&lt;1</b> or <b>−&lt;1</b> is nonzero and rounds to zero.</p>
+  <figure class="shot" style="margin-top:2mm"><img src="../../promotion/2026-11/manual/img/20-report-waterfall.jpg" alt="Waterfall: new work packages plus 88 hours, removed work packages minus 32 hours hatched, changed estimate inputs plus 16 hours, total change plus 72 hours; 1 480 + 88 − 32 + 16 = 1 552 h."></figure>
+  <h2>3 · Where it changed &nbsp;·&nbsp; 4 · Appendix</h2>
+  <p><b>Where it changed</b> lists the five work packages that moved most, plus a remainder row. The <b>Appendix</b> holds whole hours, branches, recorded reasons and the <b>Values at saved baselines</b> trend; it starts on a new printed page when the report includes main content.</p>
+  <p><b>Group values at saved baselines</b> draws one line per Level 1 or Level 2 group across the same baselines. Use <b>Add group</b> (up to five) and <b>Remove</b> under the chart; the report address keeps your choice. A gap is not zero: the table says <b>Not in this baseline</b> or <b>Work package in this baseline</b>.</p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ project manager manual · synthetic project DEMO-MANUAL</span><span>18</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Project manager manual</span></header>
+  <h1><span class="n">18</span>Hand it to the customer</h1>
+  <p class="intro">Check, print to PDF, check again, send.</p>
+  <figure class="shot crop" style="--ar:2020/192;--vb:inset(18px 110px 532px 110px)"><img src="../../promotion/2026-11/manual/img/19-customer-report.jpg" alt="The report toolbar with Print or save as PDF, Download Excel (.xlsx), Branch depth, Include internal reasons and Apply options."></figure>
+  <figcaption>The report toolbar holds everything you need for the hand-over.</figcaption>
+  <ol class="steps">
+    <li>Set <b>Branch depth</b> and clear <b>Include internal reasons</b>. Under <b>Report contents</b>, leave the sections you want ticked and click <b>Apply options</b>. The address keeps your choices. The header and rounding note always print.</li>
+    <li>Read it as your customer would: project, baseline names and order, metric, units, change and reconciliation. Look through the appendix, work-package titles and <b>Recorded reasons</b> for anything sensitive. Check commercial values with the person who owns the quote.</li>
+    <li>Click <b>Print or save as PDF</b>. In Chrome or Edge choose <b>Save as PDF</b>, paper <b>A4</b>, and under <b>More settings</b> turn off <b>Headers and footers</b>.</li>
+    <li>Open the saved PDF. Check titles, totals, tables, and the first and last page. If configured, check the company logo in the header. An administrator can change it in <b>Admin › Company logo</b>.</li>
+    <li>Need a spreadsheet? <b>Download Excel (.xlsx)</b> contains the full report whatever you ticked. Read every sheet before sending. Excel keeps the underlying values for calculations.</li>
+  </ol>
+  <div class="cards two">
+    <div class="card"><div class="k">Send</div><h3>To the customer</h3><p>The reviewed PDF and, if needed, the reviewed Excel workbook.</p></div>
+    <div class="card"><div class="k">Keep</div><h3>Inside the team</h3><p>Report link, Markdown comparison, resource CSV, project file and backups.</p></div>
+  </div>
+  <div class="note warn"><span class="lbl">Tested:</span> the report’s print button, its A4 output and the Excel totals. <span class="nv">NOT VERIFIED</span> the browser’s own print dialog settings, other browsers and how Microsoft Excel desktop renders the workbook.</div>
+  <p class="tip"><span>Hold the report if it shows a reconciliation warning.</span></p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ project manager manual</span><span>19</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Project manager manual</span></header>
+  <h1><span class="n">19</span>Worked example</h1>
+  <p class="intro">Synthetic project <b>DEMO-MANUAL</b>, “Packaging line 2”. Your operator can load it with the <a href="../../promotion/2026-11/manual/capture/README.md#load-the-demo-project">capture kit</a>. Baseline A <b>offer</b>, baseline B <b>revised</b>, metric <b>Expected effort</b>.</p>
+  <table class="t w38">
+    <tr><th>Change</th><th>What happened</th><th class="num">Hours</th></tr>
+    <tr><td>New work packages</td><td>Second infeed lane (+52) and its control (+36)</td><td class="num">+88</td></tr>
+    <tr><td>Removed work packages</td><td>Vision recipe creation passed to the customer</td><td class="num">−32</td></tr>
+    <tr><td>Changed estimate inputs</td><td>Machine sequence restart mode</td><td class="num">+16</td></tr>
+    <tr class="total"><td>Whole-project change</td><td>1 480 h to 1 552 h</td><td class="num">+72</td></tr>
+  </table>
+  <figure class="shot" style="margin-top:6mm"><img src="../../promotion/2026-11/manual/img/21-report-trend.jpg" alt="Values at saved baselines: early estimate 920 hours, A offer 1 480 hours, B revised 1 552 hours, oldest first."></figure>
+  <figcaption>The trend shows every saved baseline, oldest first. The line only connects the points; there are no values between them.</figcaption>
+  <div class="quote"><span class="k">Ready to send</span>“The revised estimate is 1 552 hours, up 72 hours from the offer. The second infeed lane and its controls add 88 hours. Transferring vision recipe creation to your team removes 32 hours. The machine-sequence restart mode adds 16 hours.”</div>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ project manager manual · synthetic names and values</span><span>20</span></footer>
+</section>
+
+<section class="page" id="progress">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Project manager manual</span></header>
+  <h1><span class="n">20</span>Check progress against a baseline</h1>
+  <p class="intro"><b>Progress</b> compares a saved baseline with the hours spent and completion recorded on work packages. It judges the plan at the <b>status date</b>, the end of last week, because hours are reported one week late.</p>
+  <figure class="shot crop w60 center" style="margin-top:2mm;--ar:2240/1000;--vb:inset(260px 0 260px 0)"><img src="../../promotion/2026-11/manual/img/pm-15-progress.jpg" alt="Progress against the kick-off baseline: toolbar with Baseline, the Show filter and the status date 4 Dec 2026, a note that figures are incomplete, the tiles Complete, Hours spent, Forecast at finish and Timeline, and the plan as a Gantt opened to level 1 with a dashed status-date line."></figure>
+  <ol class="steps">
+    <li>In Scope, switch to Editing and record <b>Actual effort (h)</b>, and <b>Completion (%)</b> where hours alone mislead. A blank means no entry. Zero is a recorded value.</li>
+    <li>In <b>Progress</b>, <b>Baseline</b> starts on the latest saved plan. <b>Show</b> limits the whole page to <b>Effort based</b> or <b>Fixed price</b> work.</li>
+    <li>Read the four tiles, then the <b>Plan</b>: each bar spans the phase dates and is filled to <b>Complete</b>. Once completion is recorded, a fill that ends left of the dashed status-date line is behind.</li>
+    <li>Open rows with the arrow before them or <b>Expand to</b>, down to level 3 of the baseline scope. <b>Trend</b> shows the Planned, Spent and Completed lines.</li>
+  </ol>
+  <div class="note" style="margin-top:2mm"><span class="lbl">Read the four tiles</span> <b>Complete</b> is planned hours × completion, as a share of planned hours, with the share planned by the status date. Without an entered completion it is hours spent ÷ planned hours, up to 100 %, marked <b>calc.</b>; an entry wins. <b>Hours spent</b> is the recorded actual effort. <b>Forecast at finish</b> is hours spent + remaining effort (planned − spent, or planned × (100% − Complete) if entered; never below 0). <b>Timeline</b> shows the elapsed share of the scheduled days. <b>Behind plan</b> compares whole percentages; when some phases have no dates, <b>dated work</b> gives both shares of the dated hours only; <b>No dated planned hours</b> means nothing dated to judge. Behind and On track show on phases and level 1 only. <b>Partial</b> and <b>No completion yet</b> mark missing entries; only work that should already have started counts.</div>
+  <p class="small" style="margin-top:2mm">Hours and completion follow the planned phase shares; if the shares cover only part of the expected hours, only that part counts. Items below level 3 count in their level 3 item. Packages without planned hours in this baseline are listed at the bottom, outside the figures.</p>
+  <p class="small" style="margin-top:2mm"><b>Hours by week</b> exports the Wednesday report CSV. With <b>Project setup › Weekly hours</b> on, confirm <b>This import covers week N</b> each Tuesday to unblock the week. Without Jira, choose <b>Close week N with the hours entered by hand</b>. After correcting last week’s hours, use <b>Close week N again with the hours entered by hand</b> at the bottom of <b>Hours by week</b> in Editing so the latest recording counts. * marks a drop from the previous import. <b>Billing packages</b> sums planned, spent and remaining hours per package (set up in <b>Project setup</b>; the nearest assignment wins).</p>
+  <p class="small" style="margin-top:2mm"><b>Monthly customer workbook:</b> Choose the weeks, contract filter and scope level. Use <b>Copy for workbook › Copy time-sheet rows</b> and paste into column A of the first empty row in <b>Leistungserfassung</b>. The paste fills A–L for imported weeks and skips the opening balance. Column D (<b>Leistungsdatum</b>) gives the Monday in <b>DD.MM.YYYY</b> (for example, 02.11.2026). Keep the workbook’s M–V formulas and fill <b>Rolle / Tarif</b> and the status columns there. Use <b>Copy remaining effort</b> for current hours, then match the package IDs to the <b>Monatsreport</b> rows before pasting. For unassigned work, use <b>Open in Scope</b> to find the items and assign billing packages in Edit mode. If automatic copying fails, copy the selected text in the dialog.</p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ project manager manual · synthetic project DEMO-PLAN</span><span>21</span></footer>
+</section>
+
+<section class="page" id="project-history">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Project manager manual</span></header>
+  <h1><span class="n">21</span>See what changed in the project</h1>
+  <p class="intro">Answer “what changed since Tuesday, and who did it?”. <b>History</b> lists every saved Change Set, every baseline and, with Microsoft sign-in, every sharing change, newest first. It is read-only, and Viewers can use it too.</p>
+  <figure class="shot crop" style="--ar:2240/1027;--vb:inset(250px 0 243px 0)"><img src="../../promotion/2026-11/manual/img/pm-16-history.jpg" alt="The History tab with the filters Person, From, To and Kind, and the Change Set PROGRESS-W48 opened: six items revised by René U., each row with the item, the changed fields Actual effort and Completion, the time and an Item history button."></figure>
+  <ol class="steps">
+    <li>Open <b>History</b>. Each row shows when, who, the Change Set code and reason, where the change came from and a summary such as “6 items revised”.</li>
+    <li>Narrow the list with <b>Person</b>, <b>From</b> and <b>To</b> (calendar days, both included) and <b>Kind</b>.</li>
+    <li>Open a Change Set to see its changes in recorded order: the item, the event and the fields it changed.</li>
+    <li>Choose <b>Item history</b> to open that item in Scope with its <b>History</b> tab, where every field is compared.</li>
+  </ol>
+  <table class="t w30" style="margin-top:4mm">
+    <tr><th>You see</th><th>Means</th></tr>
+    <tr><td>“as of this change”</td><td>The code and title the item had when the change was saved</td></tr>
+    <tr><td>“as recorded”</td><td>The name written down with the change, for tags and similar entries</td></tr>
+    <tr><td>Open or Closed</td><td>Whether the Change Set can still take edits; imports and refreshes close at once</td></tr>
+  </table>
+  <p class="small">Up to 50 entries load at a time; <b>Show older changes</b> continues. Not yet: undoing a Change Set, one list across all projects, exporting the history.</p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ project manager manual · synthetic project DEMO-PLAN</span><span>22</span></footer>
+</section>
+
+<section class="page" id="export-to-jira">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Project manager manual</span></header>
+  <h1><span class="n">22</span>Export to Jira</h1>
+  <p class="intro">Send selected groups to Jira Cloud as epics and tasks, with Rovo or Jira’s CSV importer. The app uses files and never connects to Jira. Viewers may export.</p>
+  <figure class="shot crop w70 center" style="--ar:1440/1040;--vb:inset(440px 0 224px 0)"><img src="../../promotion/2026-11/manual/img/pm-17-jira.jpg" alt="The Export to Jira dialog: Hand over with Rovo instructions or Jira importer (CSV files), Create in Jira with epics and work packages, work packages under existing epics or epics only, work type Task or Story, and the Groups list with Mechanical design ticked."></figure>
+  <ol class="steps">
+      <li>In Scope or Estimates, open <b>Export ▾ › Export to Jira…</b></li>
+      <li>Tick <b>Export</b> on the groups to include and <b>Epic</b> on those that become epics.</li>
+      <li>Choose how to hand over, what to create and <b>Task</b> or <b>Story</b>.</li>
+      <li>Check the totals. Correct any work package listed as refused.</li>
+      <li>For Rovo, switch it to <b>Thinking</b> mode, choose <b>Copy instructions</b> and paste them into a new chat. For CSV, import epics first, then tasks.</li>
+  </ol>
+  <table class="t w30" style="margin-top:5mm">
+    <tr><th>In Jira you get</th><th>From</th></tr>
+    <tr><td>One epic per Epic group and phase</td><td>Groups ticked Epic</td></tr>
+    <tr><td>One task per work package and phase</td><td>Phase allocations</td></tr>
+    <tr><td>Original estimate</td><td>Expected effort in that phase; never contingency or buffer</td></tr>
+  </table>
+  <h2>Read logged effort back</h2>
+  <p>In Editing choose <b>Import ▾ › Read logged effort from Jira…</b> and preview a Jira CSV with Issue key, Time Spent and Labels, exported for every issue of the work packages across all phase epics. Check lower totals before ticking them, then save. If the file has time logged directly on exported epics, the preview says so, for example “The file includes time logged directly on 2 epics. That time is skipped.” Only the work package tasks’ own time counts.</p>
+  <p class="small">Full guide with every notice: <a href="../jira-export.html">Export to Jira</a>.</p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ project manager manual · synthetic project DEMO-PLAN</span><span>23</span></footer>
+</section>
+
+<section class="page" id="export-to-ms-project">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Project manager manual</span></header>
+  <h1><span class="n">23</span>Export to MS Project</h1>
+  <p class="intro">Take the project into MS Project desktop as an Excel file. Later exports update the same tasks and leave your own scheduling in MS Project alone.</p>
+  <figure class="shot w80 center"><img src="../../promotion/2026-11/manual/img/pm-18-msproject.jpg" alt="The Export to MS Project dialog: the explanation, the note about the import maps ScopeSigma first import and ScopeSigma merge, the choice Whole project or Ticked groups, and Download for MS Project (.xlsx)."></figure>
+  <ol class="steps">
+    <li>In Scope or Estimates, open <b>Export ▾ › Export to MS Project…</b></li>
+    <li>Keep <b>Whole project</b> or choose <b>Ticked groups</b>. Check the totals.</li>
+    <li>Click <b>Download for MS Project (.xlsx)</b>.</li>
+    <li>In MS Project, import the first file with the map <b>ScopeSigma first import</b> and every later file with <b>ScopeSigma merge</b>.</li>
+  </ol>
+  <table class="t w30" style="margin-top:5mm">
+    <tr><th>On a merge</th><th>Result</th></tr>
+    <tr><td>Task with a matching ID</td><td>Name, work, actual work, % complete and text fields update; your dates stay</td></tr>
+    <tr><td>New item</td><td>Added at the bottom; move it under its group once</td></tr>
+    <tr><td>Task made in MS Project</td><td>Never touched</td></tr>
+    <tr><td>Item removed in ScopeΣ</td><td>Marked “Removed in ScopeSigma”; inactivate it, do not delete it</td></tr>
+  </table>
+  <p class="small">The one-time setup of both maps is in the <a href="../ms-project-export.html">Export to MS Project guide</a>. <span class="nv">NOT VERIFIED</span> the merge in MS Project desktop.</p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ project manager manual · synthetic project DEMO-PLAN</span><span>24</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Project manager manual</span></header>
+  <h1><span class="n">24</span>When something goes wrong</h1>
+  <table class="t lg w30">
+    <tr><th>You see</th><th>Do this</th></tr>
+    <tr><td>Someone saved first</td><td>Compare their values with your draft. <b>Reapply proposed changes</b> carries your edits forward: review, preview again for an estimate, then save. <b>Reload current</b> drops your draft.</td></tr>
+    <tr><td>A phase changed while you edited</td><td><b>Reapply proposed changes</b>, check phase dates and duration, preview again. <span class="nv">NOT VERIFIED</span></td></tr>
+    <tr><td>Remove phase is unavailable</td><td>An estimate allocation or resource assignment still uses the phase. Move those hours to another phase first.</td></tr>
+    <tr><td>Save item says a field is required</td><td>Pick a <b>Department/Expertise</b> and a <b>Contract type</b>; work packages need both.</td></tr>
+    <tr><td>Report says totals do not reconcile or cannot be verified</td><td>Hold the report and workbook. Give your operator the project, metric and both baseline names. <span class="nv">NOT VERIFIED</span> in app testing.</td></tr>
+    <tr><td>Phase allocation incomplete</td><td>Back to the preview; adjust the phase rows or use <b>Allocate remaining</b> until nothing is unallocated.</td></tr>
+    <tr><td>You need an old state back</td><td>Ask your operator for a backup from that point. A backup covers the whole installation, with history and baselines. A project file carries only the active project.</td></tr>
+    <tr><td>You cannot connect</td><td>Ask your operator. There is one server with no automatic standby.</td></tr>
+  </table>
+  <p class="small" style="margin-top:5mm">More limits: see the <a href="../known-limitations.html">known limitations</a>.</p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ project manager manual</span><span>25</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Project manager manual</span></header>
+  <h1><span class="n">25</span>Cheat sheet and glossary</h1>
+  <table class="t w38">
+    <tr><th>In Excel you…</th><th>In ScopeΣ you…</th></tr>
+    <tr><td>Group estimate rows</td><td>Use groups for rollups and work packages for estimates</td></tr>
+    <tr><td>Type a known estimate</td><td>Use Direct Hours, preview, save</td></tr>
+    <tr><td>Guess a range</td><td>Use PERT with a confidence level</td></tr>
+    <tr><td>Add phase and staffing columns</td><td>Allocate hours to phases; read Staffing by department</td></tr>
+    <tr><td>Build a staffing pivot</td><td>Export Staffing to Excel</td></tr>
+    <tr><td>Name files v8_final2</td><td>Save named baselines at agreement points</td></tr>
+    <tr><td>Colour changed cells</td><td>Record a Change Set and compare baselines</td></tr>
+    <tr><td>Copy figures into a deck</td><td>Open the customer report; send the reviewed PDF or Excel</td></tr>
+    <tr><td>Retype tasks into MS Project</td><td>Export to MS Project and merge later exports</td></tr>
+  </table>
+  <table class="t w30" style="margin-top:7mm">
+    <tr><th>Term</th><th>Meaning</th></tr>
+    <tr><td>Group</td><td>A branch whose totals come from the work below it</td></tr>
+    <tr><td>Work package</td><td>The smallest scope item you estimate</td></tr>
+    <tr><td>Department/Expertise</td><td>Who does the work; one per work package, from the project list</td></tr>
+    <tr><td>Change Set</td><td>A recorded reason tying related saves together</td></tr>
+    <tr><td>Baseline</td><td>A fixed copy of the whole project at a milestone</td></tr>
+    <tr><td>Delta</td><td>The change in the metric, B minus A</td></tr>
+    <tr><td>Reconciliation</td><td>The check that every contribution adds up to the change</td></tr>
+    <tr><td>FTE</td><td>Full-time equivalent; 50 % is 0.5 FTE</td></tr>
+    <tr><td>Working days</td><td>Monday to Friday between a phase’s start and end, both included</td></tr>
+  </table>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ project manager manual</span><span>26</span></footer>
+</section>
+
+</body>
+</html>

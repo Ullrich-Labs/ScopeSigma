@@ -1,0 +1,17 @@
+/* Shared page frame for ScopeΣ promotional pages: exact A4, no print margins. */
+@page { size: 210mm 297mm; margin: 0 }
+*, *::before, *::after { box-sizing: border-box }
+html, body { margin: 0; padding: 0 }
+body {
+  background: #e4e6ea;
+  -webkit-font-smoothing: antialiased;
+  font-kerning: normal;
+  text-rendering: geometricPrecision;
+}
+.page { width: 210mm; height: 297mm; overflow: hidden; position: relative; break-after: page }
+.page:last-child { break-after: auto }
+@media print { body { background: none } }
+
+/* The in-app wordmark (03-shell.css): heavy, tight, "Σ" in the brand accent. */
+.wordmark { font-family: Inter, sans-serif; font-weight: 750; letter-spacing: -0.04em; line-height: 1; white-space: nowrap }
+.wordmark span { color: #235ac7 }

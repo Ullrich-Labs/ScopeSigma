@@ -1,0 +1,921 @@
+{
+  "$comment": "Advisory unit timing references. Complete case titles match by file. Use the recorded peak where available and a conservative fallback where no single comparable peak was recorded. A warning requires both 2x the baseline and at least 3 s extra.",
+  "referenceUnitDurationMs": 200000,
+  "defaultCaseDurationMs": 2000,
+  "byFile": {
+    "src/application/admin-purge.integration.test.ts": [
+      {
+        "pattern": "blocks both declared and actual two-database mismatches before backup or purge invocation",
+        "baselineDurationMs": 1104,
+        "reason": "Uses real backup, database identity and restricted-role purge fixtures. Gate peak: 1104 ms."
+      },
+      {
+        "pattern": "purges all rich rows including pointer cycles, keeps another rich project and globals byte-identical, and never weakens immutability",
+        "baselineDurationMs": 1841,
+        "reason": "Uses real backup, database identity and restricted-role purge fixtures. Gate peak: 1841 ms."
+      }
+    ],
+    "src/application/admin-session.test.ts": [
+      {
+        "pattern": "generates fresh salt, normalizes NFC, verifies safely, and enforces normalized length",
+        "baselineDurationMs": 1104,
+        "reason": "Runs multiple real password derivations to verify salt, NFC and length handling. Gate peak: 1104 ms."
+      }
+    ],
+    "src/application/auth/project-access.integration.test.ts": [
+      {
+        "pattern": "T1/T3/T11: matches every route method to the stranger, Viewer and System admin access matrix",
+        "baselineDurationMs": 2052,
+        "reason": "Unchanged access-matrix test sits at the 2 s boundary under gate load. Gate peak at 3088365c: 2052 ms."
+      },
+      {
+        "pattern": "A13: HTTP preserves the last admin, CLI can revoke and recover it",
+        "baselineDurationMs": 5000,
+        "reason": "Unchanged HTTP and operator CLI test sits at the 2 s boundary under gate load. Reported #633 gate peak: 2443 ms."
+      },
+      {
+        "pattern": "A5–A7/A17: guests do not activate, revoke wins before activation, timeout defers privately and retries",
+        "baselineDurationMs": 2121,
+        "reason": "Waits for the real two-second PostgreSQL project lock timeout and checks deferred activation and its diagnostic. Gate peak: 2121 ms."
+      },
+      {
+        "pattern": "A15: cutover dry run writes nothing, apply covers every ownerless status and preserves the history tables",
+        "baselineDurationMs": 3251,
+        "reason": "Starts the real operator CLI for dry run, apply, repeat apply and refusals, and compares the stored project history. Gate peak: 3251 ms."
+      },
+      {
+        "pattern": "#601 bounds activation across locked projects and retries the remaining invitations on sign-in",
+        "baselineDurationMs": 3137,
+        "reason": "Exercises the real three-second sign-in activation deadline across locked projects and retries their pending grants. Gate peak: 3137 ms."
+      }
+    ],
+    "src/application/backup-download.integration.test.ts": [
+      {
+        "pattern": "N9 actual ENOSPC after capture admission returns 507 and leaves no verifiable backup",
+        "baselineDurationMs": 1590,
+        "reason": "Runs real snapshot and archive processes with restricted PostgreSQL roles or an exhausted filesystem. Gate peak: 1590 ms."
+      },
+      {
+        "pattern": "serializes actual restricted-role captures on the snapshot session and releases the slot",
+        "baselineDurationMs": 1583,
+        "reason": "Runs real snapshot and archive processes with restricted PostgreSQL roles or an exhausted filesystem. Gate peak: 1583 ms."
+      }
+    ],
+    "src/application/baseline-sealing.integration.test.ts": [
+      {
+        "pattern": "seals 3,000 work packages despite statistics describing only preceding small baselines",
+        "baselineDurationMs": 60000,
+        "reason": "Seals 3,000 work packages in the F-19 fixture. Uses the existing test timeout for standalone unit runs."
+      }
+    ],
+    "src/application/configured-calculator.integration.test.ts": [
+      {
+        "pattern": "returns a bounded retryable response while another transaction holds the draft lock",
+        "baselineDurationMs": 2021,
+        "reason": "Waits for the configured PostgreSQL draft lock timeout to verify the retryable response. Gate peak: 2021 ms."
+      }
+    ],
+    "src/application/current-estimate-validation.integration.test.ts": [
+      {
+        "pattern": "imports, reads, edits and seals 3000 mixed estimates: (?:normal|forced-custom-stale)",
+        "baselineDurationMs": 180000,
+        "reason": "Exercises 3,000 estimates in the F-19 fixture. Uses the existing test timeout for standalone unit runs."
+      }
+    ],
+    "src/application/d089-upgrade.integration.test.ts": [
+      {
+        "pattern": "preserves stale-pin history without heap rewrite, fails old inserts closed, and round trips both modes",
+        "baselineDurationMs": 2287,
+        "reason": "Migrates the old database fixture and checks immutable stale-pin history. Gate peak: 2287 ms."
+      }
+    ],
+    "src/application/diagnostics/read.test.ts": [
+      {
+        "pattern": "export route streams the headers and body of the service",
+        "baselineDurationMs": 1630,
+        "reason": "Exercises the 50,000-row diagnosis export against PostgreSQL. Gate peak: 1630 ms."
+      },
+      {
+        "pattern": "exports newest matching rows at the real cap, oldest first, excluding expired rows, in bounded batches",
+        "baselineDurationMs": 2111,
+        "reason": "Exercises the 50,000-row diagnosis export against PostgreSQL. Gate peak: 2111 ms."
+      }
+    ],
+    "src/application/fresh-server-calculators.integration.test.ts": [
+      {
+        "pattern": "maps the global bootstrap lock timeout to the existing retryable project-create error",
+        "baselineDurationMs": 2089,
+        "reason": "Waits for the real PostgreSQL bootstrap lock timeout to verify the retryable response. Gate peak: 2089 ms."
+      }
+    ],
+    "src/application/integrity-audit-guards.integration.test.ts": [
+      {
+        "pattern": "CLI emits JSON with exit 0/1/2 for clean, violations and redacted errors",
+        "baselineDurationMs": 2370,
+        "reason": "Exercises the audit against committed PostgreSQL fixtures, including real CLI subprocesses. Gate peak: 2370 ms."
+      },
+      {
+        "pattern": "CLI never prints unexpected catalog names, only counts",
+        "baselineDurationMs": 1486,
+        "reason": "Exercises the audit against committed PostgreSQL fixtures, including real CLI subprocesses. Gate peak: 1486 ms."
+      },
+      {
+        "pattern": "counts all violations while capping deterministic UUID-only evidence at 50",
+        "baselineDurationMs": 1310,
+        "reason": "Exercises the audit against committed PostgreSQL fixtures, including real CLI subprocesses. Gate peak: 1310 ms."
+      },
+      {
+        "pattern": "detects guard bypass outside pg_trigger by fixed category only",
+        "baselineDurationMs": 1306,
+        "reason": "Exercises the audit against committed PostgreSQL fixtures, including real CLI subprocesses. Gate peak: 1306 ms."
+      },
+      {
+        "pattern": "keeps the same snapshot when another connection commits during the audit",
+        "baselineDurationMs": 1430,
+        "reason": "Exercises the audit against committed PostgreSQL fixtures, including real CLI subprocesses. Gate peak: 1430 ms."
+      }
+    ],
+    "src/application/project-export.integration.test.ts": [
+      {
+        "pattern": "exports every synthetic workspace deterministically, excluding history and retired scope; hidden projects work",
+        "baselineDurationMs": 2006,
+        "reason": "Seeds and exports every synthetic workspace repeatedly with the restricted app role. Gate peak: 2006 ms."
+      }
+    ],
+    "src/application/project-import.integration.test.ts": [
+      {
+        "pattern": "preserves vocabulary UUID order and handles an association-heavy complete file",
+        "baselineDurationMs": 2286,
+        "reason": "Runs the PostgreSQL import with a dense set of vocabulary and associations. Gate peak: 2286 ms."
+      }
+    ],
+    "src/application/project-import-performance.integration.test.ts": [
+      {
+        "pattern": "previews and commits the 5,000-item limit within the existing import timeout",
+        "baselineDurationMs": 15322,
+        "reason": "Runs a complete PostgreSQL import at the 5,000-item transfer limit. Gate peak: 15322 ms."
+      }
+    ],
+    "src/application/project-refresh-performance-forced-custom-stale.integration.test.ts": [
+      {
+        "pattern": "refreshes 3,000 populated work packages: forced-custom-stale",
+        "baselineDurationMs": 180000,
+        "reason": "Refreshes 3,000 populated work packages in the F-19 fixture. Uses the existing test timeout for standalone unit runs."
+      }
+    ],
+    "src/application/project-refresh-performance-normal.integration.test.ts": [
+      {
+        "pattern": "refreshes 3,000 populated work packages: normal",
+        "baselineDurationMs": 180000,
+        "reason": "Refreshes 3,000 populated work packages in the F-19 fixture. Uses the existing test timeout for standalone unit runs."
+      }
+    ],
+    "src/application/project-retirement-performance.integration.test.ts": [
+      {
+        "pattern": "retires 500 populated scope items within the project lock budgets",
+        "baselineDurationMs": 5500,
+        "reason": "Retires 500 populated scope items against real PostgreSQL in the F-19 lane. Gate peak: 5494 ms. Retirement lock time is tracked in #687."
+      }
+    ],
+    "src/application/recalculation-parity.integration.test.ts": [
+      {
+        "pattern": "CLI writes a redacted report for (?:match|mismatch|unchecked metadata)",
+        "baselineDurationMs": 1122,
+        "reason": "Spawns the parity CLI against historical database fixtures. Gate peak: 1122 ms."
+      }
+    ],
+    "src/application/scope-history-queries.integration.test.ts": [
+      {
+        "pattern": "history/baseline caps and off-window calculation",
+        "baselineDurationMs": 1926,
+        "reason": "Builds a large history and baseline fixture to exercise comparison bounds. Gate peak: 1926 ms."
+      }
+    ],
+    "src/application/tour-practice-service.integration.test.ts": [
+      {
+        "pattern": "creates separate uniquely coded synthetic projects with exactly one start baseline, without touching another project",
+        "baselineDurationMs": 1006,
+        "reason": "Seeds two practice projects and checks their isolation and baseline with PostgreSQL. Gate peak: 1006 ms."
+      }
+    ],
+    "src/application/write-protocol.integration.test.ts": [
+      {
+        "pattern": "'(?:changeSet\\.create|scope\\.(?:create|revise|retire)|phase\\.(?:create|revise)|estimate\\.(?:create|revise)|projectSetup\\.add|vocabulary\\.(?:rename|retire)(?: RESOURCE_TYPE| DIMENSION_VALUE)?)': lock first, timeout rollback, queued commits, replay and cross-project conflict",
+        "baselineDurationMs": 2506,
+        "reason": "Waits for the real PostgreSQL lock timeout while checking mutation isolation and replay. Gate peak: 2506 ms."
+      },
+      {
+        "pattern": "purge vs concurrent writer: database function waits for project lock then rejects the stale counters without deleting anything",
+        "baselineDurationMs": 2148,
+        "reason": "Exercises contention and timeout behavior against PostgreSQL. Gate peak: 2148 ms."
+      },
+      {
+        "pattern": "visibility: serializes, times out atomically, rejects stale state, and replays across projects safely",
+        "baselineDurationMs": 2294,
+        "reason": "Exercises contention and timeout behavior against PostgreSQL. Gate peak: 2294 ms."
+      }
+    ],
+    "src/domain/project-refresh/plan.test.ts": [
+      {
+        "pattern": "shows W2, W3, W4 and W8 for 4,999 rows plus phase/vocabulary warnings without truncation",
+        "baselineDurationMs": 1092,
+        "reason": "Builds and validates a 4,999-row refresh plan with warnings and no truncation. Gate peak: 1092 ms."
+      }
+    ],
+    "src/domain/project-transfer/analyze.fuzz.test.ts": [
+      {
+        "pattern": "enforces count and byte limits at, just over and far over the boundary",
+        "baselineDurationMs": 1319,
+        "reason": "Runs seeded and boundary checks over large transfer fixtures. Gate peak: 1319 ms."
+      },
+      {
+        "pattern": "survives seeded structural replacement with wrong types, localized numbers and odd text",
+        "baselineDurationMs": 1144,
+        "reason": "Runs seeded and boundary checks over large transfer fixtures. Gate peak: 1144 ms."
+      }
+    ],
+    "src/domain/project-transfer/json-budget.test.ts": [
+      {
+        "pattern": "measures and accepts a populated document at both existing hierarchy/count maxima",
+        "baselineDurationMs": 2124,
+        "reason": "Serializes and parses a document at both hierarchy and count limits. Gate peak: 2124 ms."
+      }
+    ],
+    "src/verification/deploy-cutover.test.ts": [
+      {
+        "pattern": "refuses enclosing binds, elevated service privileges and sibling build contexts",
+        "baselineDurationMs": 3000,
+        "reason": "#643 Checks bind, privilege, device and build context boundaries through fake Docker. Serial fixture: 1455 ms."
+      },
+      {
+        "pattern": "refuses a changed Compose snapshot before executing another Docker command",
+        "baselineDurationMs": 2250,
+        "reason": "#643 Checks the snapshot digest on a later Docker command. Serial fixture: 336 ms."
+      },
+      {
+        "pattern": "rejects rendered database hostname overrides before starting a disposable service",
+        "baselineDurationMs": 5250,
+        "reason": "#643 snapshot review regression with fake Docker. #643 snapshot fixture: 2096 ms."
+      },
+      {
+        "pattern": "refuses to start a mock with write access to the disposable site controls",
+        "baselineDurationMs": 2250,
+        "reason": "#643 snapshot review regression with fake Docker. #643 snapshot fixture: 373 ms."
+      },
+      {
+        "pattern": "ignores inherited disposable database connections and refuses unsafe rendered pilot connections",
+        "baselineDurationMs": 5750,
+        "reason": "#643 Exercises inherited and rendered database settings. Serial fixture: 2713 ms."
+      },
+      {
+        "pattern": "retries disposable rollback from the real quarantine marker using the initialized project identity",
+        "baselineDurationMs": 13250,
+        "reason": "#643 Retries rollback using the initialized project with real quarantine settings. Serial fixture: 6456 ms."
+      },
+      {
+        "pattern": "refuses a scratch directory nested below a mounted filesystem",
+        "baselineDurationMs": 2250,
+        "reason": "#643 review regression through synthetic deploy fixtures. #643 snapshot fixture: 125 ms."
+      },
+      {
+        "pattern": "refuses external rendered volumes, binds and networks before a disposable runtime mutation",
+        "baselineDurationMs": 4000,
+        "reason": "#643 review regression through synthetic deploy fixtures. #643 snapshot fixture: 1745 ms."
+      },
+      {
+        "pattern": "refuses disposable site and latch paths outside the disposable checkout",
+        "baselineDurationMs": 2250,
+        "reason": "#643 review regression through synthetic deploy fixtures. #643 snapshot fixture: 118 ms."
+      },
+      {
+        "pattern": "builds the disposable migration image without colliding with a sibling worktree",
+        "baselineDurationMs": 2250,
+        "reason": "#643 review regression through synthetic deploy fixtures. #643 snapshot fixture: 426 ms."
+      },
+      {
+        "pattern": "production site refuses disposable-only keys",
+        "baselineDurationMs": 2250,
+        "reason": "Exercises a disposable-site boundary through the deployment tools and synthetic command fixtures. #643 snapshot fixture: 154 ms."
+      },
+      {
+        "pattern": "production site refuses a checkout with the disposable marker",
+        "baselineDurationMs": 2250,
+        "reason": "Exercises a disposable-site boundary through the deployment tools and synthetic command fixtures. #643 snapshot fixture: 71 ms."
+      },
+      {
+        "pattern": "site file refuses an unknown SITE_KIND",
+        "baselineDurationMs": 2250,
+        "reason": "Exercises a disposable-site boundary through the deployment tools and synthetic command fixtures. #643 snapshot fixture: 37 ms."
+      },
+      {
+        "pattern": "disposable site refuses reserved or non-development image prefixes",
+        "baselineDurationMs": 2250,
+        "reason": "Exercises a disposable-site boundary through the deployment tools and synthetic command fixtures. #643 snapshot fixture: 74 ms."
+      },
+      {
+        "pattern": "disposable site refuses a prefix that differs from COMPOSE_PROJECT_NAME or the postgres project label",
+        "baselineDurationMs": 7500,
+        "reason": "#643 stdin handoff review fixture. Focused run: 3631 ms."
+      },
+      {
+        "pattern": "disposable site refuses a served-checkout marker or a missing disposable marker",
+        "baselineDurationMs": 2250,
+        "reason": "Exercises a disposable-site boundary through the deployment tools and synthetic command fixtures. #643 snapshot fixture: 58 ms."
+      },
+      {
+        "pattern": "disposable site refuses ports outside the isolated range and non-test site hosts",
+        "baselineDurationMs": 2250,
+        "reason": "Exercises a disposable-site boundary through the deployment tools and synthetic command fixtures. #643 snapshot fixture: 125 ms."
+      },
+      {
+        "pattern": "disposable site refuses a mounted or labelled backup medium",
+        "baselineDurationMs": 2250,
+        "reason": "Exercises a disposable-site boundary through the deployment tools and synthetic command fixtures. #643 snapshot fixture: 239 ms."
+      },
+      {
+        "pattern": "disposable site refuses the default site-file path and the default sign-in state path",
+        "baselineDurationMs": 2250,
+        "reason": "Exercises a disposable-site boundary through the deployment tools and synthetic command fixtures. #643 snapshot fixture: 174 ms."
+      },
+      {
+        "pattern": "disposable site refuses an override naming unprefixed runtime images",
+        "baselineDurationMs": 2250,
+        "reason": "Exercises a disposable-site boundary through the deployment tools and synthetic command fixtures. #643 snapshot fixture: 213 ms."
+      },
+      {
+        "pattern": "disposable deploy, cutover shutdown and enforcing rollback touch only prefixed images",
+        "baselineDurationMs": 39250,
+        "reason": "#643 stdin handoff review fixture. Focused run: 19507 ms."
+      },
+      {
+        "pattern": "disposable probes and caddy checks use the site proxy port",
+        "baselineDurationMs": 2250,
+        "reason": "Exercises a disposable-site boundary through the deployment tools and synthetic command fixtures. #643 snapshot fixture: 432 ms."
+      },
+      {
+        "pattern": "disposable backup copies to the scratch directory without a mount",
+        "baselineDurationMs": 12000,
+        "reason": "#643 stdin handoff review fixture. Focused run: 5938 ms."
+      },
+      {
+        "pattern": "disposable build checks ancestry against the disposable HEAD without fetching",
+        "baselineDurationMs": 2250,
+        "reason": "Exercises a disposable-site boundary through the deployment tools and synthetic command fixtures. #643 snapshot fixture: 669 ms."
+      },
+      {
+        "pattern": "disposable retention removes only prefixed tags, keeps postgres tags, skips the cache prune and accepts --keep-pg none",
+        "baselineDurationMs": 7500,
+        "reason": "#643 snapshot review fixture. #643 snapshot fixture: 3420 ms."
+      },
+      {
+        "pattern": "production retention rejects --keep-pg none",
+        "baselineDurationMs": 2250,
+        "reason": "Exercises a disposable-site boundary through the deployment tools and synthetic command fixtures. #643 snapshot fixture: 45 ms."
+      },
+      {
+        "pattern": "caddy-maintenance requires Caddy 503 without app JSON on every probed path",
+        "baselineDurationMs": 2250,
+        "reason": "Exercises a disposable-site boundary through the deployment tools and synthetic command fixtures. #643 snapshot fixture: 618 ms."
+      },
+      {
+        "pattern": "disposable-site\\.sh init output passes the guard; refuses a reserved project; destroy removes only prefixed tags",
+        "baselineDurationMs": 4000,
+        "reason": "#643 Exercises isolated init and teardown, a snapshot replacement during stdin handoff and stale snapshot cleanup. Serial fixture: 1811 ms."
+      },
+      {
+        "pattern": "preserves both verified backup copies when retrying the same revision after shutdown",
+        "baselineDurationMs": 22000,
+        "reason": "#646 Exercises shutdown and same-revision recovery with two real copy-helper runs on synthetic archives. Full gate at 25ec1982: 8882 ms. Focused run: 21623 ms."
+      },
+      {
+        "pattern": "local deploy and rollback are unchanged in unprotected-local",
+        "baselineDurationMs": 6490,
+        "reason": "Runs the Entra deploy or rollback workflow against isolated subprocess stubs. Gate peak at 24497841: 6490 ms."
+      },
+      {
+        "pattern": "config-only cutover recreates pilot with the entra env, probes signed-out refusal and writes state enforcing",
+        "baselineDurationMs": 4396,
+        "reason": "Runs the Entra deploy or rollback workflow against isolated subprocess stubs. Gate peak at 24497841: 4396 ms."
+      },
+      {
+        "pattern": "cutover with a new revision passes using operator-side revision, label and migration checks without About",
+        "baselineDurationMs": 5083,
+        "reason": "Runs the Entra deploy or rollback workflow against isolated subprocess stubs. Gate peak at 24497841: 5083 ms."
+      },
+      {
+        "pattern": "first cutover failure after switch shuts access down and never restores the unprotected env",
+        "baselineDurationMs": 4160,
+        "reason": "Runs the Entra deploy or rollback workflow against isolated subprocess stubs. Gate peak at 24497841: 4160 ms."
+      },
+      {
+        "pattern": "run\\.sh completion probe failure on first cutover shuts access down via rollback\\.sh",
+        "baselineDurationMs": 6334,
+        "reason": "Runs the Entra deploy or rollback workflow against isolated subprocess stubs. Gate peak at 24497841: 6334 ms."
+      },
+      {
+        "pattern": "later entra deploy failure rolls back to the recorded enforcing target and re-verifies signed-out refusal",
+        "baselineDurationMs": 6147,
+        "reason": "Runs the Entra deploy or rollback workflow against isolated subprocess stubs. Gate peak at 24497841: 6147 ms."
+      },
+      {
+        "pattern": "manual rollback\\.sh while latched refuses an unverified or unprotected target and shuts down instead",
+        "baselineDurationMs": 6447,
+        "reason": "Runs the Entra deploy or rollback workflow against isolated subprocess stubs. Gate peak at 24497841: 6447 ms."
+      },
+      {
+        "pattern": "rollback verification failure while latched escalates to shutdown",
+        "baselineDurationMs": 6810,
+        "reason": "Runs the Entra deploy or rollback workflow against isolated subprocess stubs. Gate peak at 24497841: 6810 ms."
+      },
+      {
+        "pattern": "incomplete shutdown reports ACCESS SHUTDOWN INCOMPLETE and exits non-zero \\(\\{\"portStillOpen\":true\\}\\)",
+        "baselineDurationMs": 4382,
+        "reason": "Runs the Entra deploy or rollback workflow against isolated subprocess stubs. Gate peak at 24497841: 4382 ms."
+      },
+      {
+        "pattern": "shut-down state: rollback\\.sh refuses; deploy forward from a stopped pilot passes to enforcing",
+        "baselineDurationMs": 10048,
+        "reason": "Runs the Entra deploy or rollback workflow against isolated subprocess stubs. Gate peak at 24497841: 10048 ms."
+      },
+      {
+        "pattern": "entra\u2192local env-target is always refused; entra\u2192entra allows only secret, guests and allowed hosts",
+        "baselineDurationMs": 6211,
+        "reason": "Runs the Entra deploy or rollback workflow against isolated subprocess stubs. Gate peak at 24497841: 6211 ms."
+      },
+      {
+        "pattern": "secret value never appears in stdout, stderr, docker log or any evidence file except the 600 env snapshots",
+        "baselineDurationMs": 5024,
+        "reason": "Runs the Entra deploy or rollback workflow against isolated subprocess stubs. Gate peak at 24497841: 5024 ms."
+      },
+      {
+        "pattern": "env snapshots and the state file are mode 600 and not symlinks",
+        "baselineDurationMs": 5666,
+        "reason": "Runs the Entra deploy or rollback workflow against isolated subprocess stubs. Gate peak at 24497841: 5666 ms."
+      },
+      {
+        "pattern": "force-removes the forward-deploy pilot when Compose stop fails during cutover shutdown",
+        "baselineDurationMs": 6000,
+        "reason": "Exercises shutdown after a failed forward-deploy probe and a failed stop. Isolated #633 review timing: 2895 ms."
+      }
+    ],
+    "src/verification/deploy-entra.test.ts": [
+      {
+        "pattern": "deploy pass",
+        "baselineDurationMs": 8500,
+        "reason": "#643 review adds isolated configuration checks. #643 snapshot fixture: 3954 ms."
+      },
+      {
+        "pattern": "post-switch rollback",
+        "baselineDurationMs": 9500,
+        "reason": "#643 review adds isolated configuration checks. #643 snapshot fixture: 4208 ms."
+      },
+      {
+        "pattern": "config-only first-cutover shutdown",
+        "baselineDurationMs": 8500,
+        "reason": "#643 review adds isolated configuration checks. #643 snapshot fixture: 3691 ms."
+      },
+      {
+        "pattern": "retention dry run",
+        "baselineDurationMs": 2250,
+        "reason": "Compares Docker and curl calls captured from the base production fixture. #643 snapshot fixture: 368 ms."
+      },
+      {
+        "pattern": "leaves a healthy verified Entra runtime running when USB preparation fails before the switch",
+        "baselineDurationMs": 2787,
+        "reason": "Unchanged USB preparation failure test crosses the 2 s boundary under gate load. Gate peak at 3088365c: 2787 ms."
+      },
+      {
+        "pattern": "reuses matching rollback tags for a forward release after a config-only cutover",
+        "baselineDurationMs": 9661,
+        "reason": "Runs the Entra deploy or rollback workflow against isolated subprocess stubs. Gate peak at 24497841: 9661 ms."
+      },
+      {
+        "pattern": "blocks local Docker and Compose restart after interruption with available approved cutover evidence",
+        "baselineDurationMs": 4082,
+        "reason": "Runs the Entra deploy or rollback workflow against isolated subprocess stubs. Gate peak at 24497841: 4082 ms."
+      },
+      {
+        "pattern": "blocks local Docker and Compose restart after interruption with missing approved cutover evidence",
+        "baselineDurationMs": 4806,
+        "reason": "Runs the Entra deploy or rollback workflow against isolated subprocess stubs. Gate peak at 24497841: 4806 ms."
+      },
+      {
+        "pattern": "force-removes the interrupted cutover container after Compose stop fails and reports incomplete shutdown",
+        "baselineDurationMs": 5000,
+        "reason": "Checks inspection order and the image receipt for a forced shutdown of an interrupted cutover. Isolated #633 review timing: 2313 ms."
+      },
+      {
+        "pattern": "preserves both private quarantined environments across retries using the same evidence directory",
+        "baselineDurationMs": 6250,
+        "reason": "Exercises two rollbacks and verifies private snapshots and a skipped symlink. Isolated #633 review timing: 2986 ms."
+      },
+      {
+        "pattern": "force-removes the interrupted cutover container when the removal evidence file cannot open",
+        "baselineDurationMs": 5000,
+        "reason": "Exercises forced removal and stderr fallback with a directory at the log path. Isolated #633 review timing: 2394 ms."
+      },
+      {
+        "pattern": "preserves verified evidence across refused deploy, wrapper dry run and build reuse, then rolls back",
+        "baselineDurationMs": 8043,
+        "reason": "Runs the Entra deploy or rollback workflow against isolated subprocess stubs. Gate peak at 24497841: 8043 ms."
+      },
+      {
+        "pattern": "reports incomplete shutdown when the stopped runtime image evidence cannot be collected",
+        "baselineDurationMs": 4373,
+        "reason": "Runs the Entra deploy or rollback workflow against isolated subprocess stubs. Gate peak at 24497841: 4373 ms."
+      },
+      {
+        "pattern": "manually rolls back a passed Entra release to its recorded enforcing predecessor",
+        "baselineDurationMs": 7746,
+        "reason": "Runs the Entra deploy or rollback workflow against isolated subprocess stubs. Gate peak at 24497841: 7746 ms."
+      },
+      {
+        "pattern": "manually rolls back a passed config-only secret rotation using its distinct previous environment",
+        "baselineDurationMs": 6489,
+        "reason": "Runs the Entra deploy or rollback workflow against isolated subprocess stubs. Gate peak at 24497841: 6489 ms."
+      },
+      {
+        "pattern": "rolls back to the recorded enforcing predecessor when completion probes fail after a passed Entra release",
+        "baselineDurationMs": 5559,
+        "reason": "Runs the Entra deploy or rollback workflow against isolated subprocess stubs. Gate peak at 24497841: 5559 ms."
+      },
+      {
+        "pattern": "repairs verified same-revision shutdown after 'deploy probe' with a 'byte-identical' target",
+        "baselineDurationMs": 19000,
+        "reason": "#646 Exercises failed cutover, shutdown and byte-identical recovery against isolated subprocess stubs. Full gate at 25ec1982: 9420 ms. Focused run: 15155 ms."
+      },
+      {
+        "pattern": "repairs verified same-revision shutdown after 'manual rollback' with a 'rotated secret' target",
+        "baselineDurationMs": 20500,
+        "reason": "#646 Exercises cutover, manual shutdown and approved rotation against isolated subprocess stubs. Full gate at 25ec1982: 10211 ms. Focused run: 16595 ms."
+      },
+      {
+        "pattern": "refuses a byte-identical recovery target copied from drifted shutdown settings",
+        "baselineDurationMs": 8250,
+        "reason": "#646 Records a verified shutdown and exercises preflight refusal after environment drift. Full gate at 25ec1982: 3586 ms. Focused run: 7997 ms."
+      },
+      {
+        "pattern": "continues local image restore and pilot startup when the rollback environment copy fails",
+        "baselineDurationMs": 3330,
+        "reason": "Runs the Entra deploy or rollback workflow against isolated subprocess stubs. Gate peak at 24497841: 3330 ms."
+      }
+    ],
+    "src/verification/deploy-scripts.test.ts": [
+      {
+        "pattern": "runs retention after a passed deployment \\(false failure\\)",
+        "baselineDurationMs": 6000,
+        "reason": "Stubbed local deployment or rollback in the #693 full gate at f16e3d19: 5941 ms, rounded up."
+      },
+      {
+        "pattern": "runs retention after a passed deployment \\(true failure\\)",
+        "baselineDurationMs": 6400,
+        "reason": "Stubbed local deployment or rollback in the #693 full gate at f16e3d19: 6322 ms, rounded up."
+      },
+      {
+        "pattern": "manually rolls back a passed local deploy \\(false keep operations\\)",
+        "baselineDurationMs": 6200,
+        "reason": "Stubbed local deployment or rollback in the #693 full gate at f16e3d19: 6132 ms, rounded up."
+      },
+      {
+        "pattern": "manually rolls back a passed local deploy \\(true keep operations\\)",
+        "baselineDurationMs": 6000,
+        "reason": "Stubbed local deployment or rollback in the #693 full gate at f16e3d19: 5963 ms, rounded up."
+      },
+      {
+        "pattern": "refuses manual rollback when 'the About endpoint is unreachable'",
+        "baselineDurationMs": 5300,
+        "reason": "Stubbed local deployment or rollback in the #693 full gate at f16e3d19: 5255 ms, rounded up."
+      },
+      {
+        "pattern": "refuses manual rollback when 'a non-source setting changed in legac…'",
+        "baselineDurationMs": 5500,
+        "reason": "Stubbed local deployment or rollback in the #693 full gate at f16e3d19: 5416 ms, rounded up."
+      },
+      {
+        "pattern": "dry run passes every preflight check and changes nothing",
+        "baselineDurationMs": 3000,
+        "reason": "Runs every deploy.sh preflight against the base production fixture. #612 full gates on the ten-CPU build-host: 1923 ms and 2134 ms; not measured in isolation."
+      },
+      {
+        "pattern": "F-14 records a mismatched sha256 for an existing runtime file without blocking",
+        "baselineDurationMs": 5900,
+        "reason": "Runs F-14 and completes a stubbed deploy with a sha256 mismatch. Recent gate peak: 5900 ms."
+      },
+      {
+        "pattern": "F-14 passes an approved existing file with its matching sha256",
+        "baselineDurationMs": 3275,
+        "reason": "Runs the staged deploy shell workflow against subprocess stubs, covering probes and rollback. Gate peak: 3275 ms."
+      },
+      {
+        "pattern": "SIGTERM during the live phase \\(tool timeout, hang-up\\) rolls back once",
+        "baselineDurationMs": 1427,
+        "reason": "Runs the staged deploy shell workflow against subprocess stubs, covering probes and rollback. Gate peak: 1427 ms."
+      },
+      {
+        "pattern": "a crossable migration keeps the new operations image on rollback",
+        "baselineDurationMs": 3211,
+        "reason": "Runs the staged deploy shell workflow against subprocess stubs, covering probes and rollback. Gate peak: 3211 ms."
+      },
+      {
+        "pattern": "a failed migrate restores tags and \\.env without starting the runtime",
+        "baselineDurationMs": 2204,
+        "reason": "Runs the staged deploy shell workflow against subprocess stubs, covering probes and rollback. Gate peak: 2204 ms."
+      },
+      {
+        "pattern": "a second TERM during the rollback does not interrupt it",
+        "baselineDurationMs": 1873,
+        "reason": "Runs the staged deploy shell workflow against subprocess stubs, covering probes and rollback. Gate peak: 1873 ms."
+      },
+      {
+        "pattern": "an explicit guard \\(die\\) after the switch also rolls back once",
+        "baselineDurationMs": 3796,
+        "reason": "Runs the staged deploy shell workflow against subprocess stubs, covering probes and rollback. Gate peak: 3796 ms."
+      },
+      {
+        "pattern": "deploys: the expected \\.env difference \\(compared in Phase B\\) never triggers a rollback",
+        "baselineDurationMs": 3471,
+        "reason": "Runs the staged deploy shell workflow against subprocess stubs, covering probes and rollback. Gate peak: 3471 ms."
+      },
+      {
+        "pattern": "rollback compose --wait and curl are bounded; a timeout is reported and the rollback still runs once \\(#219\\)",
+        "baselineDurationMs": 3263,
+        "reason": "Runs the staged deploy shell workflow against subprocess stubs, covering probes and rollback. Gate peak: 3263 ms."
+      },
+      {
+        "pattern": "rolls back and skips retention when the completion probes fail after a passed deploy",
+        "baselineDurationMs": 4191,
+        "reason": "Runs the staged deploy shell workflow against subprocess stubs, covering probes and rollback. Gate peak: 4191 ms."
+      },
+      {
+        "pattern": "rolls back exactly once, in the top-level shell, when a check after the switch fails",
+        "baselineDurationMs": 3357,
+        "reason": "Runs the staged deploy shell workflow against subprocess stubs, covering probes and rollback. Gate peak: 3357 ms."
+      },
+      {
+        "pattern": "records an unapproved runtime addition and advisory count drift in the deployment evidence",
+        "baselineDurationMs": 4500,
+        "reason": "Runs F-14 and completes a stubbed deploy with runtime file and count drift. Recent gate peak: 4500 ms."
+      }
+    ],
+    "src/verification/gate-role-isolation.integration.test.ts": [
+      {
+        "pattern": "provisions unit and browser roles concurrently when fresh and existing, then keeps browser logins valid through unit ALTER and DROP ROLE",
+        "baselineDurationMs": 2756,
+        "reason": "Provisions and rotates separate PostgreSQL logins concurrently. Gate peak: 2756 ms."
+      }
+    ],
+    "src/verification/gate-shards-transport.test.ts": [
+      {
+        "pattern": "propagates stubbed SSH and local failures and combines once without posting from a shard",
+        "baselineDurationMs": 16161,
+        "reason": "Runs the offline Python transport suite with stubbed subprocesses and shard cleanup. Gate peak: 16161 ms."
+      }
+    ],
+    "src/verification/gate-wrapper.test.ts": [
+      {
+        "pattern": "bounds a stalled container removal and releases the gate lock",
+        "baselineDurationMs": 1196,
+        "reason": "Runs the gate shell wrapper against stalled subprocesses to verify cancellation and lock release. Gate peak: 1196 ms."
+      },
+      {
+        "pattern": "lets a stalled local shard worker finish cleanup before the supervisor reaps it \\(run 1\\)",
+        "baselineDurationMs": 12015,
+        "reason": "Runs the gate shell wrapper against stalled subprocesses to verify cancellation and lock release. Gate peak: 12015 ms."
+      },
+      {
+        "pattern": "releases the gate lock after TERM with stalled Compose",
+        "baselineDurationMs": 9699,
+        "reason": "Runs the gate shell wrapper against stalled subprocesses to verify cancellation and lock release. Gate peak: 9699 ms."
+      },
+      {
+        "pattern": "releases the gate lock after TERM with term-retry Compose",
+        "baselineDurationMs": 6500,
+        "reason": "Runs the gate wrapper through a second TERM delivery and verifies lock release. Full gate peak at 4f745c59: 3177 ms."
+      }
+    ],
+    "src/verification/recovery-diagnostics.test.ts": [
+      {
+        "pattern": "lets the main event loop run during a real large comparison",
+        "baselineDurationMs": 1172,
+        "reason": "Runs a real large recovery comparison while checking event-loop responsiveness. Gate peak: 1172 ms."
+      }
+    ],
+    "src/verification/release-cutover.test.ts": [
+      {
+        "pattern": "passes cutover, rollback, site lock and subsequent updater preflight",
+        "baselineDurationMs": 36591,
+        "reason": "Runs the cutover, rollback and updater shell harness against stubs. Gate peak: 36591 ms."
+      }
+    ],
+    "src/verification/release-preflight.test.ts": [
+      {
+        "pattern": "passes the release builder and installer preflight cases, including the licence files \\(#81\\) and manifest v2 \\(#97\\)",
+        "baselineDurationMs": 8500,
+        "reason": "Runs the release builder and installer preflight shell harness. Gate peak: 8460 ms; it was 3514 ms before #696, which made the serial group overlap the gate-wrapper and gate-operations groups."
+      }
+    ],
+    "src/verification/release-update.test.ts": [
+      {
+        "pattern": "release recovery CLI restore, status, interruption and rollback boundaries",
+        "baselineDurationMs": 24384,
+        "reason": "Runs the installer and updater shell harness across interruption, rollback and journal checks. Gate peak: 24384 ms."
+      },
+      {
+        "pattern": "release update metadata, journals and state classification",
+        "baselineDurationMs": 7109,
+        "reason": "Runs the installer and updater shell harness across interruption, rollback and journal checks. Gate peak: 7109 ms."
+      },
+      {
+        "pattern": "release update refuses unsafe plans before changing containers",
+        "baselineDurationMs": 19769,
+        "reason": "Runs the installer and updater shell harness across interruption, rollback and journal checks. Gate peak: 19769 ms."
+      }
+    ],
+    "src/verification/restore-drill.test.ts": [
+      {
+        "pattern": "finalization failure (?:summary-flush|summary-fsync|final-record-create|late-commit-fsync|late-directory-fsync) leaves only FAIL summaries/records locally and on medium",
+        "baselineDurationMs": 1668,
+        "reason": "Runs the restore subprocess and injects a failing finalization operation at each reviewed step. Gate peak: 1668 ms."
+      },
+      {
+        "pattern": "image disappearance after preflight \\(vanish-(?:operations|pilot)\\) fails using a private config without build definitions",
+        "baselineDurationMs": 1524,
+        "reason": "Runs restore preflight and simulates an image disappearing before its use. Gate peak: 1524 ms."
+      },
+      {
+        "pattern": "refuses (?:bad-counts|bad-sequence|bad-project-http|fail-projects|fail-summary|fail-receipt-copy|fail-record-copy) without PASS records",
+        "baselineDurationMs": 1694,
+        "reason": "Runs the restore workflow to the reviewed result or receipt failure point. Gate peak: 1694 ms."
+      },
+      {
+        "pattern": "refuses host/query/fragment guard for (?:DATABASE_ADMIN_URL|APPLICATION_DATABASE_URL) in both modes",
+        "baselineDurationMs": 1879,
+        "reason": "Runs the URL guard against both recovery modes and each reviewed connection form. Gate peak: 1879 ms."
+      },
+      {
+        "pattern": "refuses started recovery container label before restore",
+        "baselineDurationMs": 1107,
+        "reason": "Starts a stub recovery container and verifies the ownership and mount guards. Gate peak: 1107 ms."
+      },
+      {
+        "pattern": "rejects receipt (?:file|path|role|sha) mismatch without PASS records",
+        "baselineDurationMs": 1050,
+        "reason": "Runs the restore workflow with an invalid receipt field. Gate peak: 1050 ms."
+      },
+      {
+        "pattern": "result label matches human/rehearsal state: \\{\"keep\":(?:true|false),\"skip\":(?:true|false),\"rehearsal\":(?:true|false),\"label\":\"DRILL PASS[^\"]*\"\\}",
+        "baselineDurationMs": 1751,
+        "reason": "Completes a restore for each reviewed combination of human inspection and rehearsal flags. Gate peak: 1751 ms."
+      },
+      {
+        "pattern": "inspection cleanup reports failure when the container existence query fails",
+        "baselineDurationMs": 1483,
+        "reason": "Runs the restore runbook against filesystem, subprocess and cleanup fixtures. Gate peak: 1483 ms."
+      },
+      {
+        "pattern": "inspection run failure after container creation still removes the guarded container by ID",
+        "baselineDurationMs": 1497,
+        "reason": "Runs the restore runbook against filesystem, subprocess and cleanup fixtures. Gate peak: 1497 ms."
+      },
+      {
+        "pattern": "inspection run failure before container creation retains only the startup failure reason",
+        "baselineDurationMs": 1475,
+        "reason": "Runs the restore runbook against filesystem, subprocess and cleanup fixtures. Gate peak: 1475 ms."
+      },
+      {
+        "pattern": "inspection run failure leaving a container that fails the ownership guard never removes it",
+        "baselineDurationMs": 1590,
+        "reason": "Runs the restore runbook against filesystem, subprocess and cleanup fixtures. Gate peak: 1590 ms."
+      },
+      {
+        "pattern": "keeps inspection for the pending human check, then removes only the recorded identity",
+        "baselineDurationMs": 2082,
+        "reason": "Runs the restore runbook against filesystem, subprocess and cleanup fixtures. Gate peak: 2082 ms."
+      },
+      {
+        "pattern": "missing inspection DATABASE_URL override fails the effective-target assertion",
+        "baselineDurationMs": 1543,
+        "reason": "Runs the restore runbook against filesystem, subprocess and cleanup fixtures. Gate peak: 1543 ms."
+      },
+      {
+        "pattern": "passes the inspection URL only through the environment and checks its effective recovery identity",
+        "baselineDurationMs": 1695,
+        "reason": "Runs the restore runbook against filesystem, subprocess and cleanup fixtures. Gate peak: 1695 ms."
+      },
+      {
+        "pattern": "records rehearsal provenance and retains exact receipt/counts with source unchanged",
+        "baselineDurationMs": 1262,
+        "reason": "Runs the restore runbook against filesystem, subprocess and cleanup fixtures. Gate peak: 1262 ms."
+      },
+      {
+        "pattern": "rejects a receipt role mismatch even when the app probe is skipped",
+        "baselineDurationMs": 1105,
+        "reason": "Runs the restore runbook against filesystem, subprocess and cleanup fixtures. Gate peak: 1105 ms."
+      }
+    ],
+    "src/verification/run-unit-tests.test.ts": [
+      {
+        "pattern": "keeps grouped execution for \\[(?:\"--exclude\",\"src/application/baseline-sealing\\.integration\\.test\\.ts\")?\\]",
+        "baselineDurationMs": 4510,
+        "reason": "Runs the grouped unit planner across the repository fixture inventory. Gate peak: 4510 ms."
+      },
+      {
+        "pattern": "writes one combined JSON report for \\[(?:\"--no-coverage\",\"--no-reporter\",\"--output-file=combined\\.json\"|\"--reporter=default\",\"--reporter\",\"json\",\"--output-file\\.json\",\"combined\\.json\")\\]",
+        "baselineDurationMs": 3973,
+        "reason": "Runs the grouped unit planner with stub child reports and merges their JSON. Gate peak: 3973 ms."
+      },
+      {
+        "pattern": "refuses unsupported CLI flags through a symlinked checkout with main symlinks preserved",
+        "baselineDurationMs": 4000,
+        "reason": "Starts the CLI under a symlinked checkout. Focused run: 1886 ms."
+      },
+      {
+        "pattern": "imports the runner without a resolvable entry path \\(\\[\\]\\)",
+        "baselineDurationMs": 3750,
+        "reason": "Starts a process that imports the runner without a resolved entry path. Focused run: 1774 ms."
+      },
+      {
+        "pattern": "exits nonzero and prints the combined JSON option at the CLI",
+        "baselineDurationMs": 1508,
+        "reason": "Starts the unit runner CLI as a subprocess to check argument failures. Gate peak: 1508 ms."
+      }
+    ],
+    "src/verification/standalone-server.test.ts": [
+      {
+        "pattern": "names the host and port when the socket never connects",
+        "baselineDurationMs": 1003,
+        "reason": "Waits for the standalone server socket timeout and checks the reported address. Gate peak: 1003 ms."
+      }
+    ],
+    "src/verification/task-cleanup.test.ts": [
+      {
+        "pattern": "archives ignored evidence with mtimes before removal and excludes dependencies and credentials",
+        "baselineDurationMs": 2250,
+        "reason": "#643 Exercises archive filtering for dependencies and rendered Compose credentials. Serial fixture: 265 ms."
+      },
+      {
+        "pattern": "runs permission cases as node in the root quality container",
+        "baselineDurationMs": 3002,
+        "reason": "Runs real filesystem permission cases under the unprivileged Node user. Gate peak: 3002 ms."
+      }
+    ],
+    "src/verification/unit-test-groups.test.ts": [
+      {
+        "pattern": "limits connection allowances to the reviewed declaration in the write-protocol group: (?:scripts/ops/database-support\\.ts|src/db/client\\.ts)",
+        "baselineDurationMs": 2677,
+        "reason": "Changes a connection declaration and scans the write-protocol import graph. Gate peak: 2677 ms."
+      },
+      {
+        "pattern": "limits the (?:integrity-audit(?:-guards)?|restore-drill) fixture allowance to reviewed positions",
+        "baselineDurationMs": 2479,
+        "reason": "Moves a real fixture declaration and rechecks the group against the repository import graph. Gate peak: 2479 ms."
+      },
+      {
+        "pattern": "refuses a new destination supplier in the (?:integrity-audit|write-protocol) group",
+        "baselineDurationMs": 1829,
+        "reason": "Introduces an unreviewed destination supplier and scans each real group import graph. Gate peak: 1829 ms."
+      },
+      {
+        "pattern": "refuses recovery connections after an unreviewed change: (?:additional call|edited declaration|substituted module)",
+        "baselineDurationMs": 2641,
+        "reason": "Introduces an unreviewed recovery connection change and scans the affected import graphs. Gate peak: 2641 ms."
+      },
+      {
+        "pattern": "does not refuse an unrelated scripts file edit for any reviewed process group",
+        "baselineDurationMs": 3893,
+        "reason": "Scans the real repository fixture and import graph for isolation guard checks. Gate peak: 3893 ms."
+      },
+      {
+        "pattern": "guards the real recalculation-parity CLI through the integrity-audit group's spawn boundary",
+        "baselineDurationMs": 2271,
+        "reason": "Scans the real repository fixture and import graph for isolation guard checks. Gate peak: 2271 ms."
+      },
+      {
+        "pattern": "keeps independent serial groups within their reviewed resource capabilities",
+        "baselineDurationMs": 4966,
+        "reason": "Scans the real repository fixture and import graph for isolation guard checks. Gate peak: 4966 ms."
+      }
+    ],
+    "src/verification/wave.test.ts": [
+      {
+        "pattern": "checks the Wave orchestration commands with stubbed git and gh",
+        "baselineDurationMs": 14200,
+        "reason": "Runs the offline Wave CLI against stub git and gh, including handoff warnings. Recent gate peak: 14200 ms."
+      }
+    ],
+    "tests/recovery/database-recovery.test.ts": [
+      {
+        "pattern": "captures with the restricted app role and restores consistent baselines on a separate instance without overwrites",
+        "baselineDurationMs": 3769,
+        "reason": "Runs real restricted-role capture and restore against separate PostgreSQL instances. Gate peak: 3769 ms."
+      }
+    ],
+    "tests/recovery/pre-0012-recovery.test.ts": [
+      {
+        "pattern": "restores a pre-(?:12|13|14|21|29) dump with current operations code before forward migration, preserving all other data",
+        "baselineDurationMs": 2588,
+        "reason": "Restores and migrates real historical PostgreSQL dumps on the isolated recovery instances. Gate peak: 2588 ms."
+      }
+    ]
+  }
+}

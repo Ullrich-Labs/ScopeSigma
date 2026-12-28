@@ -1,0 +1,242 @@
+/* M6: deliberate single-item editing, with the same readable theme roles. */
+.editing-toolbar { flex-shrink:0; padding:10px 12px; margin-bottom:12px; border:1px solid var(--secondary-line); border-radius:5px; background:var(--surface); font-size:var(--type-control) }
+.workspace>.editing-toolbar[role="status"] { height:auto }
+.tool-button.danger-action { border-color:var(--error-line); color:var(--error); background:var(--error-subtle) }
+.tool-button.danger-action:hover:not(:disabled) { border-color:var(--error) }
+.editing-dialog { color:var(--text); background:var(--surface); border:1px solid var(--control-line); border-radius:8px; padding:0; width:min(960px,calc(100vw - 48px)); max-height:calc(100dvh - 48px); margin:auto; box-shadow:0 18px 80px var(--shadow-dialog); overflow:hidden }
+.editing-dialog[open] { display:flex; flex-direction:column }
+.editing-dialog::backdrop { background:var(--backdrop) }
+.editing-dialog-header { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-shrink:0; padding:15px 22px; background:var(--surface-heading); border-bottom:1px solid var(--line) }
+.editing-eyebrow { display:block; font-size:var(--type-hint); font-weight:600; color:var(--secondary); margin-bottom:4px; letter-spacing:.04em; text-transform:uppercase }
+.editing-dialog-header h2 { margin:0; font-size:19px; line-height:1.3 }
+.editing-dialog-header .icon-button { border:1px solid var(--control-border); border-radius:4px; padding:5px; background:var(--surface) }
+.editing-dialog-body { min-height:0; overflow:auto; overscroll-behavior:contain; padding:16px 22px; font-size:var(--type-control); line-height:1.5 }
+.editing-dialog-body>p:first-child { margin-top:0 }
+.editing-context { color:var(--muted); margin:0 0 12px; font-size:var(--type-control); overflow-wrap:anywhere }
+.editing-section { padding:0 0 16px; margin:0 0 16px; border-bottom:1px solid var(--line) }
+.editing-section h3,.editing-preview h3,.editing-conflict h3,.jira-effort-preview h4 { font-size:14px; font-weight:600; margin:0 0 10px }
+.editing-section>.detail-note { margin:0 0 12px }
+.tool-button.jira-effort-preview-action:not(:disabled) { color:var(--text); font-weight:600 }
+.jira-effort-preview .jira-effort-hours { text-align:right }
+.editing-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 18px }
+.pert-estimate-line { min-inline-size:0; margin:12px 0 0; border:1px solid var(--line); border-radius:4px; padding:8px 12px 12px }
+.pert-estimate-line>legend { padding-inline:4px; color:var(--text-secondary); font-weight:600 }
+.editing-field { display:flex; flex-direction:column; gap:5px; min-width:0; max-width:100%; margin:0; font-size:var(--type-control); color:var(--text-secondary) }
+.editing-field>span { font-weight:600 }
+.editing-field-wide { grid-column:1/-1 }
+.editing-field input,.editing-field textarea,.editing-field select { width:100%; min-width:0; max-width:100%; border:1px solid var(--control-border); border-radius:4px; padding:7px 9px; color:var(--text); background:var(--surface-subtle); font:inherit; font-size:var(--type-control); line-height:1.4 }
+.editing-field input,.editing-field select { min-height:34px }
+.editing-field textarea { resize:vertical; min-height:60px }
+.editing-field small { font-size:var(--type-hint); line-height:1.45; color:var(--muted); font-weight:400 }
+.editing-field input:disabled,.editing-field select:disabled { opacity:.6 }
+.editing-fields-reset { border:0; margin:0; padding:0; min-width:0 }
+.editing-choices { display:flex; flex-wrap:wrap; gap:8px 16px; margin-bottom:14px }
+.editing-check { display:flex; align-items:center; gap:7px; font-size:var(--type-control); line-height:1.5; margin:8px 0; color:var(--text-secondary) }
+.editing-check input { flex-shrink:0; accent-color:var(--accent-fill); width:15px; height:15px }
+.jira-effort-save-all { display:inline-flex; margin:0; min-height:24px }
+.editing-choice-set { border:1px solid var(--line); border-radius:4px; padding:4px 12px }
+.editing-choice-set legend { font-size:var(--type-control); padding:0 4px; color:var(--text-secondary) }
+.editing-resource-row { display:grid; grid-template-columns:1fr 1.4fr .8fr .6fr; align-items:start; gap:10px; margin-bottom:14px; padding:12px; background:var(--surface-subtle); border:1px solid var(--line); border-radius:4px }
+.editing-resource-row>.text-action { grid-column:1/-1; justify-self:end; font-size:var(--type-caption); padding:0 }
+.editing-resource-row>.editing-check,.editing-resource-row>.editing-qualitative-field { padding-top:20px }
+.editing-qualitative-field>.editing-check { margin:0 }
+.editing-allocation-row { display:grid; grid-template-columns:1.1fr 1.4fr .65fr; gap:10px; padding:12px; background:var(--surface-subtle); border:1px solid var(--line); border-radius:4px; margin-bottom:10px }
+.editing-allocation-row>.text-action { grid-column:1/-1; justify-self:end; font-size:var(--type-caption); padding:0 }
+.editing-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; align-items:center; gap:9px; padding:12px 0 0 }
+.editing-actions>.detail-note,.editing-actions>span { margin-right:auto; color:var(--muted); font-size:var(--type-caption) }
+.editing-actions .tool-button { flex-shrink:0 }
+.editing-notice { background:var(--warning-subtle); color:var(--warning); border:1px solid var(--warning-line); padding:9px 12px; border-radius:4px; margin:12px 0; line-height:1.5 }
+/* Destructive review (retirement, D-137 slice 10): error colours plus an icon and the words "Retirement is permanent";
+   colour never carries the meaning alone. */
+.editing-notice--destructive { display:flex; align-items:flex-start; gap:9px; background:var(--error-subtle); color:var(--text); border-color:var(--error-line); border-left:3px solid var(--error) }
+.editing-notice--destructive:focus { outline:none }
+.editing-notice--destructive:focus-visible { outline:2px solid var(--focus); outline-offset:2px }
+.editing-notice--destructive>svg { flex-shrink:0; margin-top:2px; color:var(--error) }
+.editing-notice--destructive>p { margin:0 }
+.editing-notice--destructive strong { color:var(--error) }
+.editing-check--destructive { align-items:flex-start; padding:9px 12px; border:1px solid var(--error-line); border-radius:4px; color:var(--text); background:var(--surface-subtle) }
+.editing-check--destructive input { margin-top:2px; accent-color:var(--error) }
+/* The retirement table compares text (titles, estimate state), not numbers: every column starts at the left. */
+.retirement-review .detail-table th:last-child,.retirement-review .detail-table td:last-child { text-align:left; white-space:normal }
+ul.editing-notice,ul.editing-error { padding-left:28px }
+.editing-error { color:var(--error); background:var(--error-subtle); border:1px solid var(--error-line); padding:9px 12px; border-radius:4px; margin:12px 0 }
+.editing-success { color:var(--success); font-size:var(--type-control); margin:9px 0 }
+.editing-advanced { margin:12px 0; border:1px solid var(--line); border-radius:4px; padding:9px 12px }
+.editing-advanced>summary { color:var(--accent); cursor:pointer; font-size:var(--type-control); font-weight:600 }
+.editing-advanced .record-json { max-height:260px; max-width:100%; overflow:auto; font-size:var(--type-control); white-space:pre-wrap; overflow-wrap:anywhere }
+.editing-table-scroll { max-width:100%; overflow:auto; margin:10px 0 }
+.editing-table-scroll table { width:100%; border-collapse:collapse }
+.editing-table-scroll th,.editing-table-scroll td { text-align:left; vertical-align:top; white-space:normal }
+.editing-table-scroll small { display:block; font-size:var(--type-hint); color:var(--muted); margin-top:3px }
+.phase-list__code { width:1% }
+.phase-list .phase-list__code:empty { padding-inline:0 }
+.phase-list__code .identifier-chip { width:max-content; max-width:15ch }
+.phase-list .detail-table td:last-child { white-space:normal }
+.editing-preview { border:1px solid var(--control-line); border-radius:5px; padding:14px; background:var(--surface-subtle); margin:14px 0 }
+.editing-total-strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); background:var(--surface-heading); border:1px solid var(--line); border-radius:4px }
+.editing-total-strip>div { padding:10px 12px; min-width:0; border-right:1px solid var(--line) }
+.editing-total-strip>div:last-child { border-right:0 }
+.editing-total-strip span { display:block; font-size:var(--type-hint); color:var(--muted); margin-bottom:3px }
+.editing-total-strip strong { font-size:18px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+.editing-conflict { padding:14px; border:1px solid var(--warning-line); border-radius:4px; margin:14px 0; background:var(--warning-subtle) }
+.editing-conflict>p { margin:6px 0 10px }
+.editing-conflict-table { table-layout:fixed; font-size:var(--type-grid-cell) }
+.editing-conflict-table th:first-child { width:17% }
+.editing-conflict-table td { overflow-wrap:anywhere }
+.editing-conflict-value { white-space:pre-wrap; overflow-wrap:anywhere; font-size:var(--type-grid-cell); max-height:180px; overflow:auto; margin:0 }
+.editing-dialog-footer { flex-shrink:0; display:flex; align-items:center; justify-content:space-between; gap:12px; border-top:1px solid var(--line); padding:10px 22px; background:var(--surface-subtle); color:var(--muted); font-size:var(--type-caption) }
+.editing-discard { flex-shrink:0; padding:14px 22px; border-top:1px solid var(--warning-line); background:var(--warning-subtle); color:var(--text); font-size:var(--type-control) }
+.editing-discard p { margin:5px 0 }
+@media(max-width:1300px) {
+  .editing-toolbar { padding:6px 10px; margin-bottom:7px }
+  .editing-dialog { max-height:calc(100dvh - 28px); width:min(900px,calc(100vw - 32px)) }
+  .editing-dialog-header { padding:12px 18px }
+  .editing-dialog-body { padding:14px 18px }
+}
+@media(max-width:800px) {
+  .editing-form-grid { grid-template-columns:1fr }
+  /* D-087 list rows keep their column layout so the shared headings stay aligned. */
+  .editing-total-strip { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .editing-dialog-footer>span:not(.sr-only) { display:none }
+}
+
+/* D-077: real controls remain interactive; the tour uses an outline and a text label. */
+.tour-highlight { outline:3px double var(--text) !important; outline-offset:3px }
+.tour-popover { position:fixed; inset:auto; margin:0; width:310px; max-width:calc(100vw - 16px); max-height:calc(100dvh - 16px); overflow:auto; box-sizing:border-box; padding:14px; border:2px solid var(--control-line); border-radius:8px; background:var(--surface); color:var(--text); box-shadow:0 12px 35px var(--shadow-popover); font-size:var(--type-control); line-height:1.5; text-align:left }
+.tour-popover h2 { margin:0 0 8px; font-size:16px; line-height:1.3 }
+.tour-popover p { margin:0 0 10px }
+.tour-popover .tour-progress { color:var(--muted); font-size:var(--type-caption) }
+.tour-target-label { border-top:1px solid var(--line); padding-top:8px; font-weight:650 }
+.tour-controls { display:flex; flex-wrap:wrap; gap:8px }
+.tour-controls .tool-button { padding:6px 9px }
+.tour-missing { color:var(--muted) }
+.tour-results { max-height:180px; overflow:auto; margin:10px 0 }
+.tour-results ol { padding-left:20px }
+
+/* D-087: one labelled column header per repeatable editor list. */
+.editing-column-headings { display:grid; gap:10px; padding:0 13px 6px; font-size:var(--type-caption); font-weight:600; color:var(--text-secondary) }
+.editing-allocation-headings,.editing-allocation-row { grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,.65fr) }
+.editing-resource-headings,.editing-resource-row { grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.6fr) }
+.editing-resource-row>.editing-qualitative-field { padding-top:8px }
+
+
+/* Fixed-height cell buttons reveal complete values in a native modal dialog. */
+.cell-quoted { justify-content:flex-end }
+.cell-value { display:block; flex:1 1 0; width:100%; min-width:0 }
+.cell-value-text-inline { display:block; width:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.cell-value-button { display:block; width:100%; min-width:0; padding:0; border:0; background:transparent; color:inherit; font:inherit; text-align:inherit; cursor:pointer }
+.cell-value-button:hover>span:first-child,.cell-value-button:focus-visible>span:first-child { text-decoration:underline dotted }
+.hours-value { display:flex; flex:1 1 0; width:100%; min-width:0; text-align:right }
+.partial-mark { flex:0 0 auto }
+.code-text { width:100%; min-width:0 }
+.cell-value-dialog { width:min(620px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); padding:18px; border:1px solid var(--control-line); border-radius:6px; background:var(--surface); color:var(--text) }
+.cell-value-dialog::backdrop { background:var(--backdrop) }
+.cell-value-dialog header { display:flex; align-items:start; justify-content:space-between; gap:12px }
+.cell-value-dialog h2 { margin:0; font-size:15px; overflow-wrap:anywhere }
+.cell-value-dialog .tool-button { flex-shrink:0 }
+.cell-value-text { margin-top:16px; max-height:60dvh; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; user-select:text; font-size:var(--type-body) }
+
+.history-entry { border:1px solid var(--line); border-left:3px solid var(--secondary-line); padding:10px; margin-top:12px; border-radius:4px; background:var(--surface) }
+.history-entry:nth-of-type(even) { background:var(--surface-alternate) }
+.history-actions { display:flex; gap:8px; margin:10px 0 }
+.history-change-summary { display:flex; gap:10px; align-items:baseline; cursor:pointer; font-size:var(--type-control); min-width:0 }
+.history-change-summary::before { content:"▸"; flex-shrink:0 }
+.history-change[open]>.history-change-summary::before { content:"▾" }
+.history-change-summary time { flex-shrink:0; color:var(--text-secondary) }
+.history-change-summary>span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.history-change[open]>.history-change-summary { border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:10px }
+
+.history-heading { display:flex; justify-content:space-between; gap:12px; font-size:var(--type-caption); color:var(--text-secondary) }
+
+/* Build details share one query across the header dialog and every workspace view. */
+.about-details { margin:14px 0 }
+.about-details>div { display:grid; grid-template-columns:170px minmax(0,1fr); gap:12px; padding:6px 0; border-bottom:1px solid var(--line) }
+.about-details dt { color:var(--muted); font-weight:600 }
+.about-details dd { margin:0; overflow-wrap:anywhere; user-select:text }
+.about-dialog .muted { font-size:var(--type-caption) }
+.about-dialog .about-licence { margin:2px 0 10px }
+/* Source and notices links: inline external-link icon; 24px line box for the target-size minimum. */
+.about-dialog .about-links { margin:0 0 10px; font-size:var(--type-control); line-height:24px }
+.about-dialog .about-links a { display:inline-flex; align-items:center; gap:4px; color:var(--accent); text-decoration:underline; text-underline-offset:2px }
+/* Report a bug (D-170): the "Added to the issue text" list and the optional diagnosis download. */
+.bug-report-context { margin:16px 0 0; padding:12px 14px; border:1px solid var(--line); border-radius:4px; background:var(--surface-subtle) }
+.bug-report-context h3 { font-size:var(--type-body); font-weight:600; margin:0 0 6px }
+.bug-report-context ul { margin:0; padding-left:18px }
+.bug-report-context li { overflow-wrap:anywhere }
+.bug-report-context li>span { color:var(--text-secondary); font-weight:600 }
+.bug-report-context .muted { margin:8px 0 0; font-size:var(--type-caption) }
+@media(max-width:500px) {
+  .about-details>div { grid-template-columns:1fr; gap:2px }
+}
+
+
+.required-marker { color: var(--error); font-weight: 600; margin-inline-start: 2px; }
+
+
+.bug-report-diagnosis { margin:16px 0 0 }
+.bug-report-diagnosis h3 { font-size:var(--type-body); font-weight:600; margin:0 0 6px }
+.bug-report-diagnosis .tool-button { justify-content:flex-start; max-width:100%; white-space:normal; text-align:left }
+.bug-report-diagnosis__hint { margin:6px 0 0; font-size:var(--type-control); color:var(--text-secondary) }
+/* Export to Jira (#744, D-198 / ADR-103): group tree with tick boxes, an info hint and the result section. */
+.jira-export-hint { display:flex; align-items:flex-start; gap:9px; margin:12px 0; padding:9px 12px; border:1px solid var(--line); border-left:3px solid var(--secondary); border-radius:4px; background:var(--surface-subtle) }
+.jira-export-hint>svg { flex-shrink:0; margin-top:2px; color:var(--secondary) }
+.jira-export-hint>p { margin:0; line-height:1.5 }
+.jira-export-note { margin:12px 0; font-size:var(--type-control); color:var(--text-secondary) }
+/* Mode and work type (#745): radio groups side by side when there is room, stacked otherwise. */
+.jira-export-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:12px 20px; margin:16px 0 0 }
+.jira-export-choice { margin:0; padding:0; border:0; min-width:0 }
+.jira-export-choice legend, .jira-export-keys legend { font-size:var(--type-body); font-weight:600; margin:0 0 6px; padding:0 }
+.jira-export-choice label { display:flex; align-items:flex-start; gap:8px; padding:4px 0; cursor:pointer }
+.jira-export-choice input { flex-shrink:0; width:16px; height:16px; margin:1px 0 0; accent-color:var(--accent-fill) }
+.jira-export-choice label>span { display:flex; flex-direction:column; gap:2px; min-width:0 }
+.jira-export-choice-label { font-size:var(--type-body) }
+.jira-export-choice small { font-size:var(--type-caption); line-height:1.45; color:var(--text-secondary) }
+.jira-export-keys { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr)); gap:10px 16px; margin:16px 0 0; padding:0; border:0; min-width:0 }
+.jira-export-keys>legend { grid-column:1/-1 }
+.jira-export-keys>.jira-export-note { grid-column:1/-1; margin:0 }
+.jira-export-keys .editing-field>label { font-weight:600; overflow-wrap:anywhere }
+.jira-export-groups { margin:16px 0 0; padding:0; border:0; min-width:0 }
+.jira-export-groups legend { font-size:var(--type-body); font-weight:600; margin:0 0 6px; padding:0 }
+.jira-export-groups ul { list-style:none; margin:0; padding:0 }
+.jira-export-groups>ul { max-height:260px; overflow:auto; border:1px solid var(--line); border-radius:4px; background:var(--surface-subtle) }
+.jira-export-groups ul ul { padding-inline-start:20px }
+.jira-export-groups li+li, .jira-export-groups ul ul { border-top:1px solid var(--line-subtle) }
+/* Collapsible group rows (#1040): a 24px disclosure button (or an equal spacer), then the Export tick with the title, or,
+   in the Jira export, the title and the two worded ticks Export and Epic at the row end. */
+.export-group-tools { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 6px }
+.export-group-row { display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; min-height:32px; padding:3px 10px 3px 4px }
+.export-group-row>label:not(.export-group-tick) { flex:1 1 auto; min-width:0; display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 8px; padding:3px 0; cursor:pointer }
+.export-group-disclosure { flex-shrink:0; display:inline-flex; justify-content:center; align-items:center; width:24px; height:24px; padding:0; border:0; border-radius:3px; background:none; color:var(--muted) }
+button.export-group-disclosure { cursor:pointer }
+button.export-group-disclosure:hover { background:var(--surface-hover); color:var(--text) }
+.export-group-text { flex:1 1 12rem; min-width:0; display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 8px }
+.export-group-tick { flex-shrink:0; display:inline-flex; align-items:center; gap:6px; min-height:24px; padding:0 2px; cursor:pointer }
+.jira-export-groups input { flex-shrink:0; width:16px; height:16px; margin:0; align-self:center }
+.jira-export-groups input:disabled+.jira-export-group-title { color:var(--text-secondary) }
+.jira-export-groups .export-group-tick:has(input:disabled) { color:var(--text-secondary); cursor:default }
+.jira-export-group-title { overflow-wrap:anywhere }
+.jira-export-group-count { font-size:var(--type-caption); color:var(--muted) }
+.jira-export-result { margin:16px 0 0 }
+.jira-export-result h3 { font-size:var(--type-body); font-weight:600; margin:0 0 6px }
+.jira-export-totals { margin:0 0 8px; font-variant-numeric:tabular-nums }
+.jira-export-result .editing-notice ul { margin:6px 0 0; padding-left:18px }
+.jira-export-result .editing-notice li { overflow-wrap:anywhere }
+.jira-export-result .editing-notice p { margin:0 }
+.jira-export-dialog .editing-footer-actions { flex-wrap:wrap }
+/* Importer route (#757): step list, column mapping table and the keys of the new epics. */
+.jira-importer { margin:16px 0 0 }
+.jira-importer h3 { font-size:var(--type-body); font-weight:600; margin:0 0 6px }
+.jira-importer-steps { margin:0 0 10px; padding-left:20px; line-height:1.5 }
+.jira-importer-steps li+li { margin-top:4px }
+.jira-importer-mapping { width:100%; margin:0 0 8px }
+.jira-importer-mapping caption { caption-side:top; text-align:left; font-size:var(--type-control); color:var(--text-secondary); padding:0 0 4px }
+/* Text columns, not numbers: every column starts at the left (as the retirement table). */
+.jira-importer .detail-table th:last-child, .jira-importer .detail-table td:last-child, .jira-importer-mapping th, .jira-importer-mapping td { text-align:left; white-space:normal }
+.jira-importer .detail-table td { padding-top:6px; padding-bottom:6px }
+.jira-importer-hours { margin:10px 0 0 }
+.jira-importer-hours h4 { font-size:var(--type-control); font-weight:600; margin:0 0 4px }
+.jira-importer-hours ul { margin:0; padding-left:18px; line-height:1.5 }
+.jira-importer-hours li { overflow-wrap:anywhere }
+.jira-importer-task-hours { font-variant-numeric:tabular-nums; color:var(--text-secondary); white-space:nowrap }
+.jira-importer-hours details { margin:4px 0 0 }
+.jira-importer-hours summary { cursor:pointer; font-size:var(--type-control); color:var(--text-secondary) }

@@ -1,0 +1,190 @@
+/* Progress (#792, D-200 / ADR-104; redesigned by #1020, D-218 / ADR-115): a toolbar with baseline, contract filter and
+   status date; four tiles; one card with the Plan Gantt and the Trend; collapsed lists at the bottom. Every status is an
+   icon and words; colour only repeats them (invariant 20). Lines differ by dash and end marker as well as colour, and
+   carry direct labels. No new tokens. */
+.progress-workspace { --progress-completed:var(--secondary); flex:1; min-height:0; min-width:0; overflow:auto; padding-right:2px; display:flex; flex-direction:column; gap:10px }
+.progress-workspace>* { flex-shrink:0 }
+.progress-workspace .workspace-state { height:auto; min-height:140px; padding:20px 0 }
+.progress-card { border:1px solid var(--control-line); border-radius:6px; background:var(--surface); min-width:0 }
+.progress-code { display:inline-block; margin-right:6px; padding:0 4px; border:1px solid var(--control-border); border-radius:3px; color:var(--text-secondary); font-size:var(--type-control); font-weight:400; font-variant-numeric:tabular-nums }
+.progress-divider { width:1px; height:22px; background:var(--line); flex-shrink:0 }
+.progress-modes button { display:inline-flex; align-items:center; gap:5px; font-size:var(--type-control); color:var(--text) }
+.progress-count { color:var(--muted); font-weight:400; font-variant-numeric:tabular-nums }
+
+/* Toolbar: Baseline, the page-wide contract filter, the status date and Refresh. */
+.progress-toolbar { display:flex; align-items:center; gap:6px 14px; flex-wrap:wrap; padding:6px 8px 6px 12px }
+.progress-baseline { display:flex; align-items:center; gap:8px; font-size:var(--type-control); color:var(--text-secondary); font-weight:600 }
+.progress-baseline select { min-height:30px; max-width:min(440px,70vw); padding:4px 8px; border:1px solid var(--control-border); border-radius:4px; background:var(--surface); color:var(--text); font-size:var(--type-control); font-weight:400; font-variant-numeric:tabular-nums }
+.progress-baseline select:hover { border-color:var(--control-hover) }
+.progress-toolbar__label { color:var(--text-secondary); font-size:var(--type-control) }
+.progress-toolbar__loading { flex:1; min-width:0; color:var(--muted); font-size:var(--type-caption) }
+.progress-toolbar__end { display:flex; align-items:center; gap:14px; margin-left:auto; white-space:nowrap }
+.progress-status-date { display:flex; align-items:center; gap:6px; color:var(--text-secondary); font-size:var(--type-control); white-space:nowrap }
+.progress-status-date strong { color:var(--text); font-weight:650 }
+.progress-toolbar .icon-button { margin-left:0 }
+.progress-note { display:flex; align-items:flex-start; gap:8px; margin:0; padding:6px 12px; border:1px solid var(--message-warning-line); border-radius:5px; background:var(--message-warning-bg); color:var(--message-warning-text); font-size:var(--type-control) }
+.progress-note svg { flex-shrink:0; margin-top:2px; color:var(--warning) }
+
+/* Four tiles: value, small detail and one flag in words with an icon. */
+.progress-tiles { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:0 }
+.progress-tile { display:flex; flex-direction:column; gap:2px; min-width:0; padding:10px 16px; border-left:1px solid var(--line) }
+.progress-tile:first-child { border-left:0 }
+.progress-tile dt { color:var(--text-secondary); font-size:var(--type-caption) }
+.progress-tile dd { margin:0 }
+.progress-tile__value { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 6px; font-size:19px; font-weight:650; line-height:1.3; font-variant-numeric:tabular-nums }
+.progress-tile__value small { color:var(--muted); font-size:var(--type-caption); font-weight:400 }
+.progress-flag { display:flex; align-items:flex-start; gap:5px; font-size:var(--type-control); font-weight:600; color:var(--text) }
+.progress-flag svg { flex-shrink:0; margin-top:2px }
+.progress-flag--warning, .progress-flag--warning svg { color:var(--warning) }
+.progress-flag--success, .progress-flag--success svg { color:var(--success) }
+.progress-flag--neutral { color:var(--text-secondary); font-weight:400 }
+@media (max-width:900px) { .progress-tiles { grid-template-columns:repeat(2,minmax(0,1fr)) } .progress-tile:nth-child(3) { border-left:0 } .progress-tile:nth-child(n+3) { border-top:1px solid var(--line) } }
+
+/* The view card: Plan | Trend switch, view controls and legend. */
+.progress-view__head { display:flex; align-items:center; gap:6px 14px; flex-wrap:wrap; padding:8px 12px; border-bottom:1px solid var(--line) }
+.progress-view__note { color:var(--text-secondary); font-size:var(--type-control) }
+.progress-view__foot { margin:0; padding:2px 16px 10px; color:var(--text-secondary); font-size:var(--type-caption) }
+.progress-legend { display:flex; flex-wrap:wrap; gap:4px 14px; margin:0 0 0 auto; padding:0; list-style:none; color:var(--text-secondary); font-size:var(--type-caption) }
+.progress-legend li { display:flex; align-items:center; gap:6px }
+.progress-legend__bar { display:inline-block; width:26px; height:8px; border:1px solid var(--control-border); border-radius:2px; background:linear-gradient(90deg,var(--accent-fill) 55%,var(--surface-heading) 55%) }
+.progress-legend__status { display:inline-block; width:0; height:14px; border-left:2px dashed var(--secondary) }
+.progress-legend--trend { margin:0; padding:10px 16px 0 }
+
+/* Plan Gantt (ADR-115 decision 5): sticky header and figure columns, virtualised rows, one tick and status layer. */
+.progress-gantt { --progress-left:640px; --progress-columns:minmax(0,1fr) 74px 74px 96px 124px; position:relative; overflow:auto; max-height:max(320px,calc(100vh - 330px)); border-radius:0 0 6px 6px; font-size:var(--type-control) }
+@media (min-width:1500px) { .progress-gantt { --progress-left:720px } }
+@media (max-width:1150px) { .progress-gantt { --progress-left:480px; --progress-columns:minmax(0,1fr) 64px 92px 124px } .progress-gantt__planned { display:none } }
+/* The table is its own stacking context; rows are placed with top (no transform), so bars stack above the period lines. */
+.progress-gantt__table { position:relative; isolation:isolate; width:calc(var(--progress-left) + var(--progress-lane)); min-width:100% }
+.progress-gantt__head { position:sticky; top:0; z-index:6 }
+.progress-gantt__body { position:relative }
+.progress-gantt__row { display:flex; height:32px; width:100%; border-bottom:1px solid var(--line-subtle) }
+.progress-gantt__body>.progress-gantt__row { position:absolute; top:0; left:0 }
+.progress-gantt__left { position:sticky; left:0; z-index:4; flex:none; width:var(--progress-left); display:grid; grid-template-columns:var(--progress-columns); align-items:center; gap:0 8px; padding:0 10px; background:var(--surface); border-right:1px solid var(--line); box-shadow:var(--shadow-sticky) }
+.progress-gantt__left>* { min-width:0; overflow:hidden; white-space:nowrap }
+.progress-gantt__lane { position:relative; flex:none; width:var(--progress-lane) }
+.progress-gantt__row:hover .progress-gantt__left, .progress-gantt__row:hover .progress-gantt__lane { background:var(--surface-hover) }
+.progress-gantt__row--head { height:44px; color:var(--text-secondary); font-size:var(--type-caption); font-weight:600 }
+.progress-gantt__row--head .progress-gantt__left, .progress-gantt__row--head .progress-gantt__lane { background:var(--surface-heading) }
+.progress-gantt__row--head .progress-gantt__left { z-index:7 }
+.progress-gantt__row.is-depth-0 .progress-gantt__left, .progress-gantt__row.is-depth-0 .progress-gantt__lane { background:var(--surface-group) }
+.progress-gantt__row.is-depth-0 .progress-gantt__title { font-weight:650 }
+.progress-gantt .numeric { text-align:right; font-variant-numeric:tabular-nums }
+.progress-gantt__name { display:flex; align-items:center; gap:4px }
+.progress-gantt__title { overflow:hidden; text-overflow:ellipsis }
+.progress-gantt__code { flex:none; color:var(--muted); font-size:var(--type-caption); font-variant-numeric:tabular-nums }
+.progress-twisty { display:grid; place-items:center; flex:none; width:20px; height:24px; padding:0; border:0; border-radius:3px; background:none; color:var(--text-secondary); cursor:pointer }
+.progress-twisty:hover { background:var(--surface-selected) }
+.progress-twisty svg { transition:transform .12s }
+.progress-twisty[aria-expanded="true"] svg { transform:rotate(90deg) }
+.progress-twisty-space { flex:none; width:20px }
+@media (prefers-reduced-motion:reduce) { .progress-twisty svg { transition:none } }
+.progress-status { display:inline-flex; align-items:center; gap:5px; color:var(--text); white-space:nowrap }
+.progress-status--warning { color:var(--warning) }
+.progress-status--success { color:var(--success) }
+.progress-status--neutral { color:var(--muted) }
+.progress-status__partial { color:var(--muted) }
+/* "calc.": the Complete figure includes a completion calculated from hours spent (D-221 / ADR-117); words, not colour. */
+.progress-calc { color:var(--muted); font-size:var(--type-caption) }
+.progress-over { display:inline-flex; align-items:center; gap:3px; color:var(--warning) }
+/* Period ticks under the bars (z 1); the dashed status-date line (secondary, as in the prototype) above them (z 3). */
+.progress-gantt__grid { position:absolute; top:0; bottom:0; left:var(--progress-left); width:var(--progress-lane); z-index:1; pointer-events:none }
+.progress-gantt__grid--status { z-index:3 }
+.progress-gantt__tick { position:absolute; top:0; bottom:0; border-left:1px solid var(--line-subtle) }
+.progress-gantt__status-line { position:absolute; top:0; bottom:0; border-left:2px dashed var(--secondary); z-index:1 }
+.progress-gantt__tick-label { position:absolute; top:4px; padding-left:5px; border-left:1px solid var(--line-subtle); white-space:nowrap }
+.progress-gantt__status-label { position:absolute; bottom:1px; transform:translateX(-50%); padding:0 6px; border:1px solid var(--secondary); border-radius:999px; background:var(--secondary-subtle); color:var(--secondary); font-weight:600; line-height:14px; white-space:nowrap; z-index:1 }
+.progress-gantt__status-label.is-before { transform:none }
+.progress-gantt__status-label.is-after { transform:translateX(-100%) }
+.progress-gantt__bar { position:absolute; top:50%; z-index:2; height:10px; transform:translateY(-50%); overflow:hidden; border:1px solid var(--control-border); border-radius:2px; background:var(--surface-heading) }
+.progress-gantt__row.is-depth-0 .progress-gantt__bar { height:14px }
+.progress-gantt__bar i { display:block; height:100%; background:var(--accent-fill) }
+.progress-gantt__bar-label { position:absolute; top:50%; z-index:2; padding-left:6px; transform:translateY(-50%); color:var(--text-secondary); font-size:var(--type-caption); font-variant-numeric:tabular-nums; white-space:nowrap }
+.progress-gantt__unscheduled { position:absolute; z-index:2; top:50%; left:10px; transform:translateY(-50%); color:var(--muted); font-size:var(--type-caption) }
+
+/* Trend: planned dashed and neutral, spent solid accent with a round marker, completed solid violet with a square
+   marker; each line ends in a direct label. The status date is a dashed secondary rule. */
+.progress-chart-scroll { max-width:100%; overflow:auto; padding:4px 8px 0 }
+/* The component sets its minimum width to the viewBox width to preserve 12 px labels (#764). */
+.progress-chart { display:block; width:100%; height:auto }
+.progress-chart text { font-family:inherit }
+.progress-chart__axis { fill:var(--text-secondary); font-size:var(--type-caption); font-variant-numeric:tabular-nums }
+.progress-chart__label { fill:var(--text); font-size:var(--type-caption); font-weight:650; font-variant-numeric:tabular-nums }
+.progress-chart__grid { stroke:var(--line-subtle); stroke-width:1 }
+.progress-chart__status { stroke:var(--secondary); stroke-width:2; stroke-dasharray:5 4 }
+/* A surface-coloured halo keeps end labels readable where a line crosses them. */
+.progress-chart__halo, .progress-chart__status-label { paint-order:stroke; stroke:var(--surface); stroke-width:4px; stroke-linejoin:round }
+.progress-chart__status-label { fill:var(--secondary); font-size:var(--type-caption); font-weight:600 }
+.progress-line--planned { fill:none; stroke:var(--text-secondary); stroke-width:2; stroke-dasharray:6 4 }
+.progress-line--spent { fill:none; stroke:var(--accent); stroke-width:2; stroke-linejoin:round }
+.progress-line--completed { fill:none; stroke:var(--progress-completed); stroke-width:2.5; stroke-linejoin:round }
+.progress-dot--spent { fill:var(--accent); stroke:var(--surface); stroke-width:2 }
+.progress-dot--completed { fill:var(--progress-completed); stroke:var(--surface); stroke-width:2 }
+
+/* Collapsed lists and notes. */
+.progress-details { padding:8px 12px; font-size:var(--type-control) }
+.progress-details+.progress-details { border-top:1px solid var(--line) }
+.progress-details>summary { color:var(--text-secondary); cursor:pointer }
+.progress-details ul { margin:6px 0 0; padding-left:20px; color:var(--text-secondary) }
+.progress-details li { margin-bottom:3px }
+.progress-records { margin:0 4px 6px }
+.progress-table-scroll { max-width:100%; overflow:auto; margin-top:8px }
+.progress-plain-table { min-width:560px; font-variant-numeric:tabular-nums }
+.progress-plain-table caption { text-align:left; padding-bottom:6px; color:var(--muted); font-size:var(--type-caption) }
+.progress-plain-table tbody th { text-align:left; font-weight:400 }
+.progress-plain-table small { color:var(--muted) }
+.progress-workspace>.progress-footer:last-child { margin-bottom:12px }
+
+/* Hours by week (D-219 / ADR-116): weekly import differences by Department/Expertise and scope item. The name and
+   period columns stay put while the week columns scroll; corrections carry "*" and words, never colour alone. */
+.progress-hours__week { display:flex; align-items:center; gap:6px; color:var(--text-secondary); font-size:var(--type-control) }
+.progress-hours__week select { min-height:30px; padding:4px 8px; border:1px solid var(--control-border); border-radius:4px; background:var(--surface); color:var(--text); font:inherit }
+.progress-hours__week select:disabled { border-color:var(--line); background:var(--surface-subtle); color:var(--muted); cursor:default }
+.progress-hours__spacer { flex:1 }
+.progress-hours__sums { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0; border-bottom:1px solid var(--line) }
+.progress-hours__sums>div { padding:8px 16px; border-left:1px solid var(--line) }
+.progress-hours__sums>div:first-child { border-left:0 }
+.progress-hours__sums dt { color:var(--text-secondary); font-size:var(--type-caption) }
+.progress-hours__sums dd { margin:0; font-size:16px; font-weight:650; font-variant-numeric:tabular-nums }
+.progress-hours__warn { display:inline-flex; align-items:center; gap:4px; margin-left:8px; color:var(--warning); font-size:var(--type-caption); font-weight:600 }
+.progress-hours { overflow:auto; max-height:max(300px,calc(100vh - 400px)); font-size:var(--type-control) }
+.progress-hours__table { border-collapse:separate; border-spacing:0; min-width:100%; font-variant-numeric:tabular-nums }
+.progress-hours__table th, .progress-hours__table td { height:32px; padding:0 10px; border-bottom:1px solid var(--line-subtle); white-space:nowrap; background:var(--surface) }
+.progress-hours__table thead th { position:sticky; top:0; z-index:2; height:40px; background:var(--surface-heading); color:var(--text-secondary); font-size:var(--type-caption); font-weight:600; line-height:1.2 }
+.progress-hours__table thead small { display:block; color:var(--muted); font-weight:400 }
+.progress-hours__table .numeric { text-align:right }
+.progress-hours__name { position:sticky; left:0; z-index:1; box-sizing:border-box; width:420px; min-width:420px; max-width:420px; text-align:left; font-weight:400; overflow:hidden }
+.progress-hours__period { position:sticky; left:420px; z-index:1; box-sizing:border-box; width:96px; min-width:96px; border-right:1px solid var(--line) }
+.progress-hours__table thead .progress-hours__name, .progress-hours__table thead .progress-hours__period { z-index:3 }
+.progress-hours__week-col { min-width:72px; border-left:1px solid var(--line-subtle) }
+.progress-hours__row.is-total th, .progress-hours__row.is-total td { background:var(--surface-group); font-weight:650 }
+.progress-hours__row.is-department .progress-gantt__title { font-weight:650 }
+.progress-hours__row:hover th, .progress-hours__row:hover td { background:var(--surface-hover) }
+.progress-hours__indent { width:36px }
+.progress-hours__correction { color:var(--warning); font-weight:600 }
+.progress-hours__none { color:var(--muted) }
+.progress-hours__foot { display:flex; flex-wrap:wrap; gap:2px 16px; margin:0; padding:6px 12px; list-style:none; border-top:1px solid var(--line); color:var(--text-secondary); font-size:var(--type-caption) }
+.progress-hours__empty { padding:28px 16px; text-align:center; color:var(--text-secondary) }
+.progress-hours__empty h3 { margin:0 0 4px; color:var(--text); font-size:14px }
+.progress-hours__empty p { margin:0 auto; max-width:620px }
+.progress-hours__blocked>svg { display:block; margin:0 auto 6px; color:var(--warning) }
+.progress-hours__actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px }
+/* Import hours for week N · Close week N with the hours entered by hand (D-223): in the blocked panel and the page note. */
+.progress-hours__week-actions { display:flex; flex-wrap:wrap; gap:6px 8px; justify-content:center }
+.progress-note .progress-hours__week-actions { margin-left:auto; justify-content:flex-end }
+.progress-hours__foot .progress-hours__week-actions--footer { justify-content:flex-start }
+.jira-effort-week { margin:12px 0; padding:10px 12px; border:1px solid var(--control-line); border-radius:6px; background:var(--surface-subtle) }
+.jira-effort-week label { font-weight:600 }
+.jira-effort-week select { min-height:30px; padding:4px 8px; border:1px solid var(--control-border); border-radius:4px; background:var(--surface); color:var(--text); font:inherit }
+.jira-effort-week p { margin:6px 0 0; color:var(--text-secondary) }
+@media (max-width:1150px) { .progress-hours__name { width:300px; min-width:300px; max-width:300px } .progress-hours__period { left:300px } }
+@media (max-width:900px) { .progress-hours__sums { grid-template-columns:1fr } .progress-hours__sums>div { border-left:0; border-top:1px solid var(--line) } .progress-hours__sums>div:first-child { border-top:0 } }
+.progress-view__head .tool-button[aria-disabled="true"] { opacity:.45; cursor:not-allowed }
+
+.progress-workbook__item { display:flex; flex-direction:column; gap:2px }
+.progress-workbook__status:not(:empty) { display:inline-flex; align-items:center; gap:4px; color:var(--text-secondary); font-size:var(--type-caption) }
+.progress-workbook__status svg { flex:none }
+.progress-workbook__field textarea { overflow-x:auto; white-space:pre; font-family:ui-monospace, monospace }
+.progress-workbook__unassigned { list-style:disc; padding-inline-start:1.2em }
+.progress-workbook__unassigned li + li { margin-top:4px }
+.progress-workbook__unassigned .text-action { margin-left:4px }

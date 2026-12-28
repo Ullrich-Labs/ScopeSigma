@@ -1,0 +1,13 @@
+diff --git a/src/application/project-access.ts b/src/application/project-access.ts
+index 787b1e44..ce14d2ec 100644
+--- a/src/application/project-access.ts
++++ b/src/application/project-access.ts
+@@ -47,7 +47,7 @@ export async function pageAccess(db: ScopeSigmaDatabase): Promise<Access> {
+ /** Internal callers can use local actors. An Entra mutation must carry the verified HTTP access context. */
+ export function mutationAccess(actor: Actor, access: Access = localAccess): Access {
+   if (actor.assurance === "ENTRA_VERIFIED") {
+-    if (access.mode !== "entra" || access.userId !== actor.userId) throw signInRequired();
++    if (access.mode !== "entra") throw signInRequired();
+   } else if (access.mode === "entra") {
+     throw signInRequired();
+   }

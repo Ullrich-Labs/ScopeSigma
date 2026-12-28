@@ -1,0 +1,26 @@
+[
+  {
+    "id": "host-prefix",
+    "category": "host-prefix",
+    "hmacSha256": "85c4335135767fb69bc2e605fa5b80a88eb43380ba8760600120f11f6894d447",
+    "action": "substitute"
+  },
+  {
+    "id": "old-repository",
+    "category": "old-repository",
+    "hmacSha256": "1453986cf5774f2339b28ae3f4030175f264bfb0f2345061300365a10cfb368e",
+    "action": "private-repository"
+  },
+  {
+    "id": "device-label",
+    "category": "device-label",
+    "hmacSha256": "eeff2c93d2042d5176d4acdddd1aed37db68a8b2d4780f3cec296c8e6567db0c",
+    "action": "refuse-device"
+  },
+  {
+    "id": "former-handle",
+    "category": "former-handle",
+    "hmacSha256": "5ff3bc554a25b17c6505db1c8e350ceea1d6b218bded04a6d26859669e1548d6",
+    "action": "refuse"
+  }
+]

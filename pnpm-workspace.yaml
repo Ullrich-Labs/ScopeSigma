@@ -1,0 +1,14 @@
+ignoredOptionalDependencies:
+  - sharp
+allowBuilds:
+  esbuild: true
+  unrs-resolver: true
+# Fixed releases for advisories retained by transitive/peer resolution.
+overrides:
+  # Stryker (dev-only) reaches qs through typed-rest-client's exact 6.15.1 pin.
+  'qs@6.15.1': 6.16.2
+  # Drizzle Kit's legacy ESM loader reaches esbuild through core-utils's ~0.18.20 range.
+  '@esbuild-kit/core-utils@3.3.2>esbuild': 0.25.12
+  # Stryker and Next's ESLint config resolve minimatch through these two dev dependencies.
+  '@stryker-mutator/core@10.1.1>minimatch': 11.0.9
+  '@typescript-eslint/typescript-estree@8.72.1>minimatch': 11.0.9

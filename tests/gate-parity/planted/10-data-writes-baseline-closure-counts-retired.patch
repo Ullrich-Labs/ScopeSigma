@@ -1,0 +1,13 @@
+diff --git a/src/application/baseline-service.ts b/src/application/baseline-service.ts
+index 34b762c5..5f330044 100644
+--- a/src/application/baseline-service.ts
++++ b/src/application/baseline-service.ts
+@@ -504,7 +504,7 @@ export class BaselineService {
+       )
+       .where(eq(phases.projectId, projectId));
+     const issues: BaselinePreflightIssue[] = [];
+-    const scopeById = new Map(scopes.map((scope) => [scope.scopeItemId, scope]));
++    const scopeById = new Map(allScopes.map((scope) => [scope.scopeItemId, scope]));
+     const roots = scopes.filter((scope) => scope.parentScopeItemId === null);
+     if (roots.length !== 1) {
+       issues.push({

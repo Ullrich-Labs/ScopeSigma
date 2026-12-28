@@ -1,0 +1,14 @@
+{
+  "$comment": "Historical case inventory for advisory comparisons. Adding or removing tests does not require updating this baseline.",
+  "revision": "67e37654",
+  "cases": 4710,
+  "weakFileReads": {
+    "src/verification/self-hoster-compose.test.ts": [
+      "release services retain least privilege hardening",
+      "live pilot passes the trusted-proxy setting with an empty trust-nobody default (#182)"
+    ],
+    "src/verification/unit-test-groups.test.ts": [
+      "guards the real recalculation-parity CLI through the integrity-audit group's spawn boundary"
+    ]
+  }
+}

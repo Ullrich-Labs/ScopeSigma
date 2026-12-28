@@ -1,0 +1,121 @@
+name: Linux platform and packaging
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  platform:
+    if: github.event.repository.visibility == 'public' && vars.SCOPESIGMA_CI_ENABLED == 'true'
+    name: Native images and smoke (linux/${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            machine: x86_64
+            runner: ubuntu-24.04
+          - arch: arm64
+            machine: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Install verified Node
+        run: scripts/dev/ci-install-node.sh
+      - name: Require native Linux host and Docker engine
+        env:
+          EXPECTED_MACHINE: ${{ matrix.machine }}
+        run: |
+          test "$(uname -s)/$(uname -m)" = "Linux/$EXPECTED_MACHINE"
+          test "$(docker info --format '{{.OSType}}/{{.Architecture}}')" = "linux/$EXPECTED_MACHINE"
+      - name: Build the amd64 bundle and smoke install, update and rollback
+        if: matrix.arch == 'amd64'
+        run: |
+          umask 077
+          scratch=$(mktemp -d "$RUNNER_TEMP/ci-amd64.XXXXXX")
+          mkdir "$scratch/source" "$scratch/target"
+          for fixture in source target; do
+            version=999.0.0-ci.1
+            [[ $fixture == source ]] || version=999.0.0-ci.2
+            scripts/build-release-bundle.sh --allow-untagged "ci-$fixture" \
+              --test-version "$version" --out "$scratch/$fixture"
+            (
+              cd "$scratch/$fixture"
+              sha256sum --check --strict ./*.sha256
+              tar -xzf ./*.tar.gz
+              rm -- ./*.tar.gz ./*.sha256
+            )
+            # The installed state and private probe logs stay on this disposable runner.
+          done
+          for scenario in rollback update; do
+            install="$scratch/install-$scenario"
+            project="scopesigma-ci-$scenario-$GITHUB_RUN_ID"
+            "$scratch/source/install.sh" --yes --hostname 127.0.0.1 \
+              --port 3474 --bind-address 127.0.0.1 --install-dir "$install" \
+              --project-name "$project" --demo > "$scratch/install-$scenario.log" 2>&1
+            compose=(docker compose --project-directory "$install" --env-file "$install/.env"
+                     --project-name "$project" -f "$install/compose.yaml")
+            count_sql='select count(*) from projects;'
+            before=$("${compose[@]}" exec -T postgres psql -XAtq -v ON_ERROR_STOP=1 \
+              -U scopesigma_owner -d scopesigma -c "$count_sql")
+            test "$before" -gt 0
+            if [[ $scenario == rollback ]]; then
+              if SCOPESIGMA_UPDATE_TEST_FAIL_AT=probe "$scratch/target/update.sh" \
+                  --install-dir "$install" --yes --allow-test-bundle > "$scratch/rollback.log" 2>&1; then
+                echo 'Expected the synthetic update failure' >&2
+                exit 1
+              fi
+              outcome=ROLLED_BACK
+              installed=ci-source
+            else
+              "$scratch/target/update.sh" --install-dir "$install" --yes --allow-test-bundle \
+                > "$scratch/update.log" 2>&1
+              outcome=SUCCESS
+              installed=ci-target
+            fi
+            node -e 'const [installation, receipt, label, outcome] = process.argv.slice(1);
+              if (require(installation).label !== label || require(receipt).outcome !== outcome) process.exit(1);' \
+              "$install/installation.json" "$install"/updates/*/update.json "$installed" "$outcome"
+            test "$(docker inspect --format '{{.State.Health.Status}}' "$("${compose[@]}" ps -q app)")" = healthy
+            after=$("${compose[@]}" exec -T postgres psql -XAtq -v ON_ERROR_STOP=1 \
+              -U scopesigma_owner -d scopesigma -c "$count_sql")
+            test "$before" = "$after"
+            "${compose[@]}" --profile tools down --volumes --remove-orphans
+            printf 'PASS %s %s\n' "$installed" "$outcome"
+          done
+      - name: Build and reload a local arm64 image archive
+        if: matrix.arch == 'arm64'
+        run: |
+          umask 077
+          scratch=$(mktemp -d "$RUNNER_TEMP/ci-arm64.XXXXXX")
+          images=()
+          for target in runtime migration operations; do
+            image="scopesigma-ci-$target:$GITHUB_SHA"
+            docker build --platform linux/arm64 --target "$target" --tag "$image" .
+            images+=("$image")
+          done
+          (
+            cd "$scratch"
+            docker image save --output images.tar "${images[@]}"
+            sha256sum images.tar > images.tar.sha256
+            sha256sum --check --strict images.tar.sha256
+            docker image rm "${images[@]}"
+            docker image load --input images.tar
+          )
+          for image in "${images[@]}"; do
+            test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$image")" = linux/arm64
+          done
+          rm -- "$scratch/images.tar" "$scratch/images.tar.sha256"
+          rmdir -- "$scratch"
+          docker image rm "${images[@]}"
+      - name: Arm64 synthetic runtime smoke
+        if: matrix.arch == 'arm64'
+        run: |
+          mkdir -p "$HOME/tmp"
+          scripts/dev/hardened-release-smoke.sh

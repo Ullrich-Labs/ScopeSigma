@@ -1,0 +1,249 @@
+{
+  "$comment": "Historical fast-gate exclusions retained for legacy fixtures. The change gate uses test-tiers.json and dependency selection.",
+  "entries": [
+    {
+      "file": "src/application/integrity-audit.integration.test.ts",
+      "protects": [
+        "scripts/**",
+        "src/application/**",
+        "src/config/**",
+        "src/contracts/**",
+        "src/db/**",
+        "src/domain/**",
+        "src/shared/**",
+        "tests/fixtures/integrity-audit.ts",
+        "tests/fixtures/stored-import.ts",
+        "src/verification/database-test-optin.ts",
+        "tests/helpers/database-test.ts"
+      ],
+      "reason": "Protects only full-gate areas: integrity audit case checks over schema, services and imports using its own committed seed and dedicated cluster"
+    },
+    {
+      "file": "src/application/integrity-audit-guards.integration.test.ts",
+      "protects": [
+        "scripts/**",
+        "src/application/**",
+        "src/config/**",
+        "src/contracts/**",
+        "src/db/**",
+        "src/domain/**",
+        "src/shared/**",
+        "tests/fixtures/integrity-audit.ts",
+        "tests/fixtures/stored-import.ts",
+        "src/verification/database-test-optin.ts",
+        "tests/helpers/database-test.ts"
+      ],
+      "reason": "Protects only full-gate areas: integrity audit over schema, services and imports, using its own committed seed and dedicated cluster"
+    },
+    {
+      "file": "src/application/project-refresh-performance-forced-custom-stale.integration.test.ts",
+      "protects": [
+        "src/application/**",
+        "src/config/**",
+        "src/contracts/**",
+        "src/db/**",
+        "src/domain/**",
+        "src/shared/**",
+        "tests/f19-budgets.ts"
+      ],
+      "reason": "Protects only full-gate areas: project refresh performance budgets in services and domain (forced-custom-stale mode)"
+    },
+    {
+      "file": "src/application/project-refresh-performance-normal.integration.test.ts",
+      "protects": [
+        "src/application/**",
+        "src/config/**",
+        "src/contracts/**",
+        "src/db/**",
+        "src/domain/**",
+        "src/shared/**",
+        "tests/f19-budgets.ts"
+      ],
+      "reason": "Protects only full-gate areas: project refresh performance budgets in services and domain (normal mode)"
+    },
+    {
+      "file": "src/application/current-estimate-validation.integration.test.ts",
+      "protects": [
+        "src/application/**",
+        "src/config/**",
+        "src/contracts/**",
+        "src/db/**",
+        "src/domain/**",
+        "src/shared/**",
+        "tests/f19-budgets.ts",
+        "src/verification/database-test-optin.ts",
+        "tests/helpers/database-test.ts"
+      ],
+      "reason": "Protects only full-gate areas: estimate validation and query budgets in services, domain and imports (92 s)"
+    },
+    {
+      "file": "src/application/write-protocol.integration.test.ts",
+      "protects": [
+        "drizzle/**",
+        "scripts/**",
+        "src/application/**",
+        "src/config/**",
+        "src/contracts/**",
+        "src/db/**",
+        "src/domain/**",
+        "src/shared/**",
+        "src/verification/database-test-optin.ts",
+        "tests/helpers/database-test.ts"
+      ],
+      "reason": "Protects only full-gate areas: project write protocol, migrations and roles (53 s)"
+    },
+    {
+      "file": "src/application/project-import.integration.test.ts",
+      "protects": [
+        "src/application/**",
+        "src/config/**",
+        "src/contracts/**",
+        "src/db/**",
+        "src/domain/**",
+        "src/shared/**",
+        "docs/templates/**",
+        "src/verification/database-test-optin.ts",
+        "tests/helpers/database-test.ts"
+      ],
+      "reason": "Protects only full-gate areas: project import service and transfer templates (29 s)"
+    },
+    {
+      "file": "src/application/baseline-sealing.integration.test.ts",
+      "protects": [
+        "src/application/**",
+        "src/config/**",
+        "src/contracts/**",
+        "src/db/**",
+        "src/domain/**",
+        "src/shared/**",
+        "tests/e2e/seed-data.ts",
+        "tests/f19-budgets.ts",
+        "tests/helpers/legacy-bypass-workspace.ts",
+        "tests/helpers/legacy-bypass.ts",
+        "src/verification/database-test-optin.ts",
+        "tests/helpers/database-test.ts"
+      ],
+      "reason": "Protects only full-gate areas: baseline sealing in services and schema (23 s)"
+    },
+    {
+      "file": "src/application/project-refresh.integration.test.ts",
+      "protects": [
+        "src/application/**",
+        "src/config/**",
+        "src/contracts/**",
+        "src/db/**",
+        "src/domain/**",
+        "src/shared/**",
+        "src/verification/database-test-optin.ts",
+        "tests/helpers/database-test.ts"
+      ],
+      "reason": "Protects only full-gate areas: project refresh service (16 s)"
+    },
+    {
+      "file": "src/application/recalculation-parity.integration.test.ts",
+      "protects": [
+        "scripts/**",
+        "tests/fixtures/recalculation-parity-startup-error.mjs",
+        "src/application/**",
+        "src/config/**",
+        "src/contracts/**",
+        "src/db/**",
+        "src/domain/**",
+        "src/shared/**",
+        "src/verification/database-test-optin.ts",
+        "tests/helpers/database-test.ts"
+      ],
+      "reason": "Protects only full-gate areas: recalculation parity service and script (11 s)"
+    },
+    {
+      "file": "src/application/vocabulary.integration.test.ts",
+      "protects": [
+        "drizzle/**",
+        "scripts/**",
+        "src/application/**",
+        "src/config/**",
+        "src/contracts/**",
+        "src/db/**",
+        "src/domain/**",
+        "src/shared/**",
+        "src/verification/database-test-optin.ts",
+        "tests/helpers/database-test.ts"
+      ],
+      "reason": "Protects only full-gate areas: project vocabulary service, migrations and roles (10 s)"
+    },
+    {
+      "file": "src/application/admin-purge.integration.test.ts",
+      "protects": [
+        "drizzle/**",
+        "scripts/**",
+        "src/application/**",
+        "src/config/**",
+        "src/contracts/**",
+        "src/db/**",
+        "src/domain/**",
+        "src/shared/**",
+        "tests/fixtures/stored-import.ts",
+        "src/verification/database-test-optin.ts",
+        "tests/helpers/database-test.ts"
+      ],
+      "reason": "Protects only full-gate areas: super-admin purge, migrations and roles (8 s)"
+    },
+    {
+      "file": "src/config/cli-actor.test.ts",
+      "protects": [
+        "scripts/ops/command-arguments.ts",
+        "scripts/ops/project-create.ts",
+        "src/application/**",
+        "src/config/**",
+        "src/contracts/**",
+        "src/db/**",
+        "src/domain/**",
+        "src/shared/access-address.ts",
+        "src/shared/enumerations.ts",
+        "src/shared/group-by.ts",
+        "src/shared/product-name.ts",
+        "src/shared/uuid.ts"
+      ],
+      "reason": "Protects only full-gate areas: command-line actor configuration (8 s)"
+    },
+    {
+      "file": "src/domain/project-transfer/analyze.fuzz.test.ts",
+      "protects": [
+        "src/application/**",
+        "src/config/**",
+        "src/contracts/**",
+        "src/db/**",
+        "src/domain/**",
+        "src/shared/**"
+      ],
+      "reason": "Protects only full-gate areas: project transfer analysis fuzzing (6 s)"
+    },
+    {
+      "file": "src/application/d089-upgrade.integration.test.ts",
+      "protects": [
+        "drizzle/**",
+        "scripts/**",
+        "src/application/**",
+        "src/config/**",
+        "src/contracts/**",
+        "src/db/**",
+        "src/domain/**",
+        "src/shared/**",
+        "tests/fixtures/d089-before/oracle.ts",
+        "src/verification/database-test-optin.ts",
+        "tests/helpers/database-test.ts"
+      ],
+      "reason": "Protects only full-gate areas: D-089 upgrade migration path (5 s)"
+    },
+    {
+      "file": "src/domain/project-transfer/json-budget.test.ts",
+      "protects": [
+        "src/application/**",
+        "src/contracts/**",
+        "src/domain/**",
+        "src/shared/enumerations.ts"
+      ],
+      "reason": "Protects only full-gate areas: project transfer JSON budgets (5 s)"
+    }
+  ]
+}

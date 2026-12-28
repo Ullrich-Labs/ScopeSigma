@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.ps1 text eol=crlf
+
+# Binary assets tracked in this repository.
+*.png binary
+*.jpg binary
+*.pdf binary
+*.woff2 binary
+
+THIRD_PARTY_NOTICES.md -whitespace
+scripts/dev/third-party-notices/fallback-licences/** -whitespace

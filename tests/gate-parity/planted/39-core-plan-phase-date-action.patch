@@ -1,0 +1,8 @@
+diff --git a/src/features/plan/plan-screen.tsx b/src/features/plan/plan-screen.tsx
+--- a/src/features/plan/plan-screen.tsx
++++ b/src/features/plan/plan-screen.tsx
+@@ -42,3 +42,3 @@
+   const plan = buildProjectPlan(query.data.phases, today, preferredResolution);
+-  const setDates = () => onSetPhaseDates ? <button type="button" className="tool-button" data-launcher="phases" onClick={event => onSetPhaseDates(event.currentTarget)}><CalendarDays size={14} aria-hidden="true" />Set phase dates</button> : null;
++  const setDates = () => onSetPhaseDates ? <button type="button" className="tool-button" data-launcher="phases" onClick={event => onSetPhaseDates(event.currentTarget)}><CalendarDays size={14} aria-hidden="true" />Edit calendar</button> : null;
+   const axisWidth = Math.max(620, plan.ticks.length * (plan.resolution === "weeks" ? 104 : 88));

@@ -1,0 +1,212 @@
+{
+  "files": [
+    {
+      "file": "src/application/admin-child-environment.integration.test.ts",
+      "class": "rewrite",
+      "reason": "Resolve the real PostgreSQL and tar tools on PATH before installing the proof wrappers."
+    },
+    {
+      "file": "src/application/backup-download.integration.test.ts",
+      "class": "rewrite",
+      "reason": "Three N9 cases use a real dedicated Linux tmpfs and ENOSPC. Leave the other PostgreSQL capture cases portable.",
+      "requires": "linux"
+    },
+    {
+      "file": "src/application/backup-download-http.test.ts",
+      "class": "portable",
+      "reason": "HTTP response mapping uses synthetic backup results."
+    },
+    {
+      "file": "src/application/backup-download-service.test.ts",
+      "class": "portable",
+      "reason": "Service tests use the filesystem and tar without Linux mounts or kernel checks."
+    },
+    {
+      "file": "src/features/diagnostics/capture-transport.test.ts",
+      "class": "portable",
+      "reason": "The Retry-After asctime case depends on the process timezone. It passes in UTC and fails in Europe/Zurich on macOS."
+    },
+    {
+      "file": "src/verification/base-image-pins.test.ts",
+      "class": "portable",
+      "reason": "Reads Linux image metadata without running a container."
+    },
+    {
+      "file": "src/verification/database-recovery.test.ts",
+      "class": "portable",
+      "reason": "Recovery guard assertions use synthetic inputs and mock tool versions."
+    },
+    {
+      "file": "src/config/sign-in-parity.test.ts",
+      "class": "inherently-linux",
+      "reason": "Runs the Python validator for the served Linux deployment scripts.",
+      "requires": "linux"
+    },
+    {
+      "file": "src/verification/deploy-scripts.test.ts",
+      "class": "inherently-linux",
+      "reason": "Exercises the Linux deployment workflow and shell userland, including file ownership and container stubs.",
+      "requires": "linux"
+    },
+    {
+      "file": "src/verification/deploy-entra.test.ts",
+      "class": "inherently-linux",
+      "reason": "Exercises the Linux deploy and rollback shell scripts with synthetic Entra settings and stubbed tools.",
+      "requires": "linux"
+    },
+    {
+      "file": "src/verification/deploy-cutover.test.ts",
+      "class": "inherently-linux",
+      "reason": "Exercises Linux cutover and disposable site deployment with stubbed Docker, probes and mount tools.",
+      "requires": "linux"
+    },
+    {
+      "file": "src/verification/gate-shards-transport.test.ts",
+      "class": "inherently-linux",
+      "reason": "The transport harness observes Linux /proc process identities and Linux cancellation primitives.",
+      "requires": "linux"
+    },
+    {
+      "file": "src/verification/gate-shards.test.ts",
+      "class": "portable",
+      "reason": "Validates shard budgets and evidence in TypeScript."
+    },
+    {
+      "file": "src/verification/gate-status.test.ts",
+      "class": "portable",
+      "reason": "Uses local fixture repositories and a stubbed GitHub CLI to validate evidence."
+    },
+    {
+      "file": "src/verification/gate-wrapper.test.ts",
+      "class": "inherently-linux",
+      "reason": "Executes the Linux gate wrapper and verifies process group cancellation, flock and /dev/full failure paths.",
+      "requires": "linux"
+    },
+    {
+      "file": "src/verification/image-packaging.test.ts",
+      "class": "portable",
+      "reason": "Inspects Dockerfile and Compose packaging declarations as text."
+    },
+    {
+      "file": "src/verification/isolated-dev-env.test.ts",
+      "class": "inherently-linux",
+      "reason": "Executes the isolated Linux Compose workflow with a fixture for Linux socket discovery.",
+      "requires": "linux"
+    },
+    {
+      "file": "src/verification/load-test-launcher.test.ts",
+      "class": "rewrite",
+      "reason": "Keep mocked launcher refusals portable. Three real child cleanup cases require Linux prctl and /proc.",
+      "requires": "linux"
+    },
+    {
+      "file": "src/verification/local-deploy-scripts.test.ts",
+      "class": "portable",
+      "reason": "Checks local deploy with stubbed Docker and verifies the parallel PowerShell entry point; PowerShell execution cases are host-only and require pwsh on POSIX."
+    },
+    {
+      "file": "src/verification/nightly-gate.test.ts",
+      "class": "inherently-linux",
+      "reason": "Exercises the Linux nightly host workflow, including flock and /dev/full.",
+      "requires": "linux"
+    },
+    {
+      "file": "src/verification/quality-cache.test.ts",
+      "class": "portable",
+      "reason": "Checks cache keys and Docker build calls with local fixtures."
+    },
+    {
+      "file": "src/verification/recovery-compose.test.ts",
+      "class": "portable",
+      "reason": "Checks committed Compose text and resolved fixture data."
+    },
+    {
+      "file": "src/verification/recovery-environment.test.ts",
+      "class": "portable",
+      "reason": "URL safety tests work with the deployed validator. The prototype's loopback shim caused the failures."
+    },
+    {
+      "file": "src/verification/recovery-worker-build-lock.test.ts",
+      "class": "rewrite",
+      "reason": "Keep the unlocked fallback test portable. Lock contention, crash recovery and lock release require Linux flock.",
+      "requires": "linux"
+    },
+    {
+      "file": "src/verification/release-build-inputs.test.ts",
+      "class": "portable",
+      "reason": "Compares declared build inputs without invoking the release builder."
+    },
+    {
+      "file": "src/verification/release-cutover.test.ts",
+      "class": "inherently-linux",
+      "reason": "Cutover and updater preflight exercise the current Linux x64 release contract.",
+      "requires": "linux-x64"
+    },
+    {
+      "file": "src/verification/release-preflight.test.ts",
+      "class": "rewrite",
+      "reason": "Admission checks run before Docker. Full builder and installer preflight require Linux x64.",
+      "requires": "linux-x64"
+    },
+    {
+      "file": "src/verification/release-update.test.ts",
+      "class": "rewrite",
+      "reason": "Metadata and journal fixtures run anywhere with the required tools. Installer and recovery CLI cases require Linux x64.",
+      "requires": "linux-x64"
+    },
+    {
+      "file": "src/verification/restore-drill.test.ts",
+      "class": "inherently-linux",
+      "reason": "Exercises the Linux operator runbook, filesystem device handling and Compose lifecycle stubs.",
+      "requires": "linux"
+    },
+    {
+      "file": "src/verification/runtime-ownership.test.ts",
+      "class": "portable",
+      "reason": "Reads Linux ownership declarations and malformed fixtures without doing chown."
+    },
+    {
+      "file": "src/verification/self-hoster-compose.test.ts",
+      "class": "portable",
+      "reason": "Verifies the local Compose declarations without starting the runtime."
+    },
+    {
+      "file": "src/verification/task-cleanup.test.ts",
+      "class": "inherently-linux",
+      "reason": "Exercises Linux host cleanup and its file permission, archive and Compose behavior.",
+      "requires": "linux"
+    },
+    {
+      "file": "src/verification/third-party-notices.test.ts",
+      "class": "rewrite",
+      "reason": "Rendering and pin checks are portable. The installed production closure is generated for Linux x64.",
+      "requires": "linux-x64"
+    },
+    {
+      "file": "src/verification/unit-test-groups.test.ts",
+      "class": "portable",
+      "reason": "The Linux paths are mostly static analyser inputs. Exercise the real repository guard with the host toolchain."
+    },
+    {
+      "file": "src/verification/wave.test.ts",
+      "class": "inherently-linux",
+      "reason": "The Wave subprocess suite exercises Linux host affinity and flock.",
+      "requires": "linux"
+    },
+    {
+      "file": "tests/recovery/database-recovery.test.ts",
+      "class": "rewrite",
+      "reason": "Restore-window proof should use real PostgreSQL tools from PATH."
+    },
+    {
+      "file": "tests/recovery/pre-0012-recovery.test.ts",
+      "class": "rewrite",
+      "reason": "Shares the hard-coded PostgreSQL tool paths in the restore-window proof."
+    },
+    {
+      "file": "tests/recovery/runbook-shell.test.ts",
+      "class": "portable",
+      "reason": "Checks documented shell syntax without running the recovery procedure."
+    }
+  ]
+}

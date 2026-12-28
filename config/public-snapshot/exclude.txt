@@ -1,0 +1,27 @@
+# Private delivery, deployment, handoff, milestone and evidence history; never publish operating records.
+logs/**
+# Local installation identifiers and historical operating excerpts.
+docs/operations/SITE_PRIVATE.md
+# Historical release evidence packs index private records and instance identities.
+docs/operations/pilot/candidate-pack.md
+# Historical owner acceptance evidence and private operating dispositions.
+docs/operations/pilot/v0-acceptance-pack.md
+# Private pilot authorization and completed launch evidence remain with the owner.
+docs/operations/pilot/authorization.md
+# Employer/audience-specific demo and instance records remain private.
+docs/user-guides/demo/**
+# Historical milestone evidence, superseded by the maintained testing contract.
+docs/archive/M7_RELEASE_ACCEPTANCE.md
+# Unconfirmed image provenance; omit until redistribution permission is established.
+docs/archive/planning/ui-redesign/r3-mock-*.png
+# Local design-tool session records are private working material.
+.impeccable/**
+# Skipped restart alert for one site's monitoring stack: host-specific labels and container names (#104 L7).
+docs/operations/pilot/restart-alert/**
+# Private development front page and its installable workflow instructions.
+.github/README.md
+.github/workflow-skills/**
+# Former-name gate hashes are private to this repository; the gate skips the check when absent (#711).
+config/gate/former-names.json
+
+# The public handoff replacement input stays so the published policy and suite remain reproducible.

@@ -1,0 +1,27 @@
+.admin-screen { max-width: 1200px; margin: auto; padding: 24px; height: 100dvh; overflow: auto; }
+.admin-screen > header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 16px; }
+.admin-screen h1 { font-size: 24px; margin: 0 0 8px; }
+.admin-screen h2 { font-size: 17px; margin: 0 0 10px; }
+.admin-screen p { margin: 8px 0; }
+.admin-panel { border: 1px solid var(--border, GrayText); border-radius: 8px; padding: 16px; margin: 16px 0; }
+.admin-banner { position: sticky; top: -24px; z-index: 5; background: var(--surface, Canvas); border: 2px solid currentColor; border-radius: 6px; display: flex; align-items: center; gap: 16px; padding: 10px; }
+.admin-code { display: flex; flex-direction: column; gap: 8px; max-width: 560px; }
+.admin-code input { padding: 8px; border: 1px solid var(--border, GrayText); border-radius: 4px; background: var(--surface, Canvas); }
+.admin-table-scroll { overflow: auto; }
+.admin-counts { max-height: 220px; overflow: auto; margin: 8px 0; font-size: var(--type-control); }
+.admin-counts div { display: flex; justify-content: space-between; gap: 10px; }
+.admin-hash { overflow-wrap: anywhere; font-family: monospace; font-size: var(--type-control); }
+
+.admin-logo-preview {
+  box-sizing: border-box;
+  width: 240px;
+  height: 72px;
+  max-width: 100%;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+}
+.admin-logo-preview img { display: block; width: auto; height: auto; max-width: min(200px, 100%); max-height: 48px; object-fit: contain; }

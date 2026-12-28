@@ -1,0 +1,8 @@
+# The root .gitignore ignores every out/ directory. Re-include them here so the rendered
+# PDFs and PNGs can be committed for review; inlined HTML and thumbnails stay ignored.
+!out/
+!*/out/
+out/*.html
+out/*-thumb.jpg
+*/out/*.html
+*/out/*-thumb.jpg

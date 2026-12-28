@@ -1,0 +1,9 @@
+diff --git a/src/features/setup/vocabulary-editor.tsx b/src/features/setup/vocabulary-editor.tsx
+--- a/src/features/setup/vocabulary-editor.tsx
++++ b/src/features/setup/vocabulary-editor.tsx
+@@ -44,4 +44,4 @@
+       <EditorError error={save.error} /><EditorError error={loadError} />
+-      {conflict ? <button className="tool-button" type="button" disabled={reloading} onClick={() => void reload()}>Reload current choice</button> : null}
++      {conflict ? <button className="tool-button" type="button" disabled={reloading} onClick={() => void reload()}>Try again</button> : null}
+
+     </form></EditorValidation>

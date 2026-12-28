@@ -1,0 +1,36 @@
+.baseline-form input { border:1px solid var(--control-border); border-radius:4px; padding:8px; color:var(--text); background:var(--surface); min-width:0; width:100%; height:35px }
+.baseline-table-scroll { max-width:100%; overflow:auto }
+.baseline-table-scroll table { width:100%; border-collapse:collapse }
+.baseline-table-scroll td { vertical-align:top }
+.baseline-table-scroll small,.baseline-form small { display:block; margin-top:4px; color:var(--muted); font-size:var(--type-hint); line-height:1.45 }
+.text-action { border:0; padding:3px 0; background:none; color:var(--accent); font:inherit; text-align:left; text-decoration:underline; text-underline-offset:3px }
+.primary-action { background:var(--accent-fill); color:var(--on-accent); border-color:var(--accent-fill) }
+.baseline-empty { padding:22px 0; color:var(--muted); max-width:750px; line-height:1.7 }
+.baseline-dialog { color:var(--text); background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:0; width:min(1000px, calc(100vw - 48px)); max-height:calc(100dvh - 64px); margin:auto; box-shadow:0 18px 80px var(--shadow-dialog); overflow:auto }
+.baseline-dialog::backdrop { background:var(--backdrop) }
+.baseline-dialog>header { position:sticky; top:0; z-index:1; background:var(--surface); padding:16px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:1px solid var(--line) }
+.baseline-dialog h2 { margin:0; font-size:18px }
+.baseline-dialog h3 { font-size:var(--type-body); margin:15px 0 9px }
+.baseline-dialog .icon-button { border:0; border-radius:4px; padding:5px; background:var(--surface-heading) }
+.baseline-form { padding:18px 20px; display:flex; flex-direction:column; gap:12px; line-height:1.5 }
+.baseline-form p { margin:0 }
+.baseline-form label { display:flex; flex-direction:column; gap:5px; font-size:var(--type-control); max-width:600px }
+.baseline-form .tool-button { align-self:flex-start }
+.baseline-error { color:var(--error); background:var(--error-subtle); border:1px solid var(--error-line); padding:12px; border-radius:4px }
+.stable-id { font-family:monospace; font-size:var(--type-control); overflow-wrap:anywhere }
+.delta-table { font-variant-numeric:tabular-nums }
+.delta-table td:first-child { max-width:430px; overflow-wrap:anywhere }
+.delta-table td { line-height:1.45; padding-top:9px; padding-bottom:9px }
+.delta-pagination { display:flex; align-items:center; justify-content:flex-end; gap:12px; padding:10px 0; font-size:var(--type-caption); color:var(--muted) }
+.delta-reconciliation { color:var(--success); background:var(--success-subtle); border:1px solid var(--success-line); border-radius:4px; padding:8px 10px; font-size:var(--type-caption); line-height:1.5; margin:9px 0 }
+.delta-panel h3 { font-size:var(--type-body); margin:12px 0 8px }
+.delta-panel>p { margin-top:0; line-height:1.5 }
+.delta-table { min-width:650px; width:100% }
+.detail-table .numeric { white-space:nowrap; text-align:right }
+.delta-table>thead>tr>th:not(.numeric),.delta-table>tbody>tr>td:not(.numeric) { text-align:left; white-space:normal }
+.delta-table small { display:block; color:var(--muted); font-size:var(--type-hint); line-height:1.5; margin-top:4px }
+.delta-drill { display:block; font-weight:600 }
+.delta-number { font-variant-numeric:tabular-nums; white-space:nowrap }
+.delta-non-additive,.delta-identity-note { color:var(--warning)!important; font-weight:600 }
+.delta-ledger-content .detail-table-wrap { overflow:auto }
+.delta-panel .detail-table-wrap { max-width:100%; overflow:auto }

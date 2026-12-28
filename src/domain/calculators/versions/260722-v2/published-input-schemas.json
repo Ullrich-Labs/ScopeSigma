@@ -1,0 +1,195 @@
+{
+  "legacy_psp": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "required": [
+      "workPackageType",
+      "sizeOrDirectHours",
+      "commercialMode"
+    ],
+    "properties": {
+      "safety": {
+        "type": "string",
+        "default": "",
+        "pattern": "^(?:\\d{1,12}(?:\\.\\d{1,6})?)?$"
+      },
+      "novelty": {
+        "type": "string",
+        "default": "",
+        "pattern": "^(?:\\d{1,12}(?:\\.\\d{1,6})?)?$"
+      },
+      "riskImpact": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^(?:\\d{1,12}(?:\\.\\d{1,6})?)?$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "integration": {
+        "type": "string",
+        "default": "",
+        "pattern": "^(?:\\d{1,12}(?:\\.\\d{1,6})?)?$"
+      },
+      "reusePercent": {
+        "type": "string",
+        "default": "",
+        "pattern": "^(?:\\d{1,12}(?:\\.\\d{1,6})?)?$"
+      },
+      "overheadHours": {
+        "type": "string",
+        "default": "",
+        "pattern": "^(?:\\d{1,12}(?:\\.\\d{1,6})?)?$"
+      },
+      "commercialMode": {
+        "enum": [
+          "EFFORT_DRIVEN",
+          "FIXED"
+        ],
+        "type": "string"
+      },
+      "riskLikelihood": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^(?:\\d{1,12}(?:\\.\\d{1,6})?)?$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "workPackageType": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "sizeOrDirectHours": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "documentationHours": {
+        "type": "string",
+        "default": "",
+        "pattern": "^(?:\\d{1,12}(?:\\.\\d{1,6})?)?$"
+      },
+      "officeTestingHours": {
+        "type": "string",
+        "default": "",
+        "pattern": "^(?:\\d{1,12}(?:\\.\\d{1,6})?)?$"
+      },
+      "machineTestingHours": {
+        "type": "string",
+        "default": "",
+        "pattern": "^(?:\\d{1,12}(?:\\.\\d{1,6})?)?$"
+      },
+      "commercialBufferRate": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^(?:\\d{1,12}(?:\\.\\d{1,6})?)?$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "selectedEffortOverride": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "hours",
+              "reason",
+              "sourceFormula"
+            ],
+            "properties": {
+              "hours": {
+                "type": "string",
+                "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sourceFormula": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      }
+    },
+    "additionalProperties": false
+  },
+  "direct_hours": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "required": [
+      "directEffortHours",
+      "commercialMode",
+      "sourceFormula",
+      "sourceKind"
+    ],
+    "properties": {
+      "sourceKind": {
+        "enum": [
+          "DIRECT",
+          "DIRECT_FORMULA"
+        ],
+        "type": "string"
+      },
+      "sourceFormula": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "commercialMode": {
+        "enum": [
+          "EFFORT_DRIVEN",
+          "FIXED"
+        ],
+        "type": "string"
+      },
+      "directEffortHours": {
+        "type": "string",
+        "pattern": "^\\d{1,12}(?:\\.\\d{1,6})?$"
+      },
+      "commercialBufferRate": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^(?:\\d{1,12}(?:\\.\\d{1,6})?)?$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      }
+    },
+    "additionalProperties": false
+  }
+}

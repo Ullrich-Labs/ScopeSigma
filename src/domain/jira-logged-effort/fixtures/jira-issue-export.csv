@@ -1,0 +1,7 @@
+Summary,Issue key,Issue id,Issue Type,Time Spent,Σ Time Spent,Labels,Labels,Labels
+"Motion, part ""A""",SYN-1,10001,Task,1800,6600,phase-Design,wpid-019ab3f0-2000-7b02-8000-00000000d001,Engineering
+Motion part B,SYN-2,10002,Task,2701,,phase-Build,wpid-019ab3f0-2000-7b02-8000-00000000d001,
+Waiting for logs,SYN-3,10003,Story,,3600,phase-Build,wpid-019ab3f0-2000-7b02-8000-00000000d002,
+"Epics
+also have descriptions",SYN-4,10004,Epic,120,8101,phase-Design,grpid-019ab3f0-2000-7b02-8000-00000000d003,wpexport-20261128T121100Z
+Build epic,SYN-5,10005,Epic,,5400,phase-Build,grpid-019ab3f0-2000-7b02-8000-00000000d003,wpexport-20261128T121100Z

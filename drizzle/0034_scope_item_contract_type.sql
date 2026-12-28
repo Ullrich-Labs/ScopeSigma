@@ -1,0 +1,3 @@
+CREATE TYPE "public"."contract_type" AS ENUM('FIXED_PRICE', 'EFFORT_BASED');--> statement-breakpoint
+ALTER TABLE "scope_item_revisions" ADD COLUMN "contract_type" "contract_type";--> statement-breakpoint
+ALTER TABLE "scope_item_revisions" ADD CONSTRAINT "scope_item_revisions_contract_type_work_package_only" CHECK ("scope_item_revisions"."contract_type" is null or "scope_item_revisions"."node_type" = 'WORK_PACKAGE');

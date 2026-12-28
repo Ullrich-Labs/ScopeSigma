@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScopeΣ calculators and allocation</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/manual.css">
+<style>
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3mm; margin-top: 4mm }
+  .flow .card { padding: 3mm 3.4mm; position: relative }
+  .flow .op { font-size: 16pt; font-weight: 700; color: var(--blue); line-height: 1 }
+  .flow .card h3 { font-size: 10pt; margin-top: 1mm }
+  .flow .card p { font-size: 8.6pt }
+  .eq { margin-top: 4mm; font-size: 13pt; font-weight: 600; letter-spacing: -.01em }
+  .eq .r { color: var(--blue) }
+</style>
+</head>
+<body>
+
+<section class="page cover">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Calculators and allocation · v0.8.2</span></header>
+  <h1>Where the <em>hours</em> come from</h1>
+  <p class="lede">Estimates, phase hours and resource demand, with worked numbers</p>
+  <div class="cols wide-right" style="margin-top:7mm">
+    <div>
+      <h2 style="margin-top:0">Enter or revise an estimate</h2>
+      <ol class="steps">
+        <li>Switch to <b>Editing</b> and choose a Change Set in the amber bar.</li>
+        <li>Open a work package: <b>Create estimate</b> or <b>Edit estimate</b>. Check the <b>Calculator version</b>.</li>
+        <li>Enter inputs and phase hours. Use a decimal point; <b>%</b> fields already add the percent sign. A blank input is not the same as 0.</li>
+        <li><b>Validate calculation</b>, check it, then <b>Save estimate</b>.</li>
+      </ol>
+    </div>
+    <figure class="shot crop" style="margin-top:0;--ar:1520/900;--vb:inset(0 0 628px 0)"><img src="../../promotion/2026-11/manual/img/pm-22-calculator-choice.jpg" alt="The Edit estimate editor for PLC sequence with Calculator version Direct Hours and the first calculation inputs."></figure>
+  </div>
+  <ol class="contents">
+    <li>Direct Hours and phase allocation<span class="pg">page 2</span></li>
+    <li>PERT<span class="pg">page 3</span></li>
+    <li>Service and Admin duration<span class="pg">page 4</span></li>
+    <li>Legacy PSP<span class="pg">page 5</span></li>
+    <li>Configured component calculators<span class="pg">page 6</span></li>
+    <li>Resource demand and actual effort<span class="pg">page 7</span></li>
+  </ol>
+  <div class="note"><span class="lbl">Saved means reproducible.</span> A saved estimate keeps the calculator version, reference values, inputs and breakdown it was calculated with. <b>Calculation</b> in Details shows them. Groups only add up their work packages.</div>
+  <p class="tip"><span>Help (?) › Field help shows an explanation beside every field.</span></p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ calculators and allocation · v0.8.2 · December 2026</span><span>1</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Calculators and allocation</span></header>
+  <h1><span class="n">1</span>Direct Hours</h1>
+  <p class="intro">You already know the expected hours. Choose <b>Entered effort · no buffer</b> (quoted = expected) or <b>Entered effort + buffer</b> (adds a commercial buffer at your percentage).</p>
+  <h2>Example H-18 · 12.5 h with a 20 % buffer</h2>
+  <div class="cards" style="grid-template-columns:repeat(4,1fr)">
+    <div class="card"><div class="k">Expected</div><div class="big">12.5</div><p>hours entered</p></div>
+    <div class="card"><div class="k">Contingency</div><div class="big">0</div><p>none for this method</p></div>
+    <div class="card"><div class="k">Buffer</div><div class="big">2.5</div><p>20 % of 12.5</p></div>
+    <div class="card"><div class="k">Quoted</div><div class="big">15</div><p>12.5 + 2.5</p></div>
+  </div>
+
+  <h1 style="margin-top:7mm"><span class="n">2</span>Allocate hours to phases</h1>
+  <p class="intro">Under <b>Manual phase allocations</b>, pick the target and phase and enter <b>Hours</b>, or a share in <b>% of expected hours</b>. <b>Allocate remaining</b> fills a row with the hours still open; <b>Split evenly</b> spreads them. Only hours are saved. The required rows must add up to the expected hours; the buffer stays outside.</p>
+  <h2>Example H-21 · the same 12.5 h</h2>
+  <table class="t w30">
+    <tr><th>Phase</th><th class="num">Hours</th></tr>
+    <tr><td>First phase</td><td class="num">5</td></tr>
+    <tr><td>Second phase</td><td class="num">7.5</td></tr>
+    <tr class="total"><td>Allocated · unallocated</td><td class="num">12.5 · 0</td></tr>
+  </table>
+  <figure class="shot crop w70" style="margin-top:4mm;--ar:1520/1075;--vb:inset(240px 0 213px 0)"><img src="../../promotion/2026-11/manual/img/pm-05-allocation.jpg" alt="Phase allocations for 120 expected hours: Design 24 hours entered as 20 percent, Build 80 hours, Commissioning 16 hours filled by Allocate remaining."></figure>
+  <figcaption>20 % of 120 h gives 24 h; <b>Allocate remaining</b> gave the last row 16 h. Preview, and save only when nothing required is unallocated.</figcaption>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ calculators and allocation · example values</span><span>2</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Calculators and allocation</span></header>
+  <h1><span class="n">3</span>PERT</h1>
+  <p class="intro">For uncertain work. Each line has an optimistic, a most likely and a pessimistic value; the confidence level decides how much contingency is added.</p>
+  <figure class="shot crop" style="--ar:1520/1030;--vb:inset(230px 0 268px 0)"><img src="../../promotion/2026-11/manual/img/pm-06-pert.jpg" alt="The PERT inputs: Confidence level P80 likely (default) and Line 1 Sequence logic with 90, 110 and 150 hours."></figure>
+  <ol class="steps">
+    <li>Set <b>Calculator version</b> to <b>PERT</b> and pick the <b>Confidence level</b>: <b>P50</b> even chance, <b>P80</b> likely (default), <b>P90</b> safe.</li>
+    <li>Give each line a short <b>Label</b> (shown in the calculation breakdown) and its three values. Most likely sits between optimistic and pessimistic. 1 to 20 lines, 0 to 100,000 h.</li>
+    <li>Allocate, <b>Validate calculation</b>, <b>Save estimate</b>.</li>
+  </ol>
+  <h2>Example · one line of 6, 9 and 12 hours</h2>
+  <table class="t w30">
+    <tr><th>Level</th><th>Contingency added</th></tr>
+    <tr><td>P50</td><td>0 h: an even chance the work fits</td></tr>
+    <tr><td>P80</td><td>about 0.84 h</td></tr>
+    <tr><td>P90</td><td>about 1.28 h</td></tr>
+  </table>
+  <p class="small">A wider gap between optimistic and pessimistic hours adds more contingency. Quoted = expected + contingency; PERT adds no commercial buffer.</p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ calculators and allocation · example values</span><span>3</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Calculators and allocation</span></header>
+  <h1><span class="n">4</span>Service and Admin duration</h1>
+  <p class="intro">Two built-in calculators for on-site service and for recurring effort over a period. Neither adds contingency; the buffer works as in Direct Hours.</p>
+  <figure class="shot crop" style="--ar:1520/920;--vb:inset(230px 0 378px 0)"><img src="../../promotion/2026-11/manual/img/pm-07-service.jpg" alt="The Service inputs: Base hours 40, Complexity Medium, Experienced team No, FTE count 2, Machine time needed and Commercial mode."></figure>
+  <h2>Service · expected = base hours × factor × FTE count</h2>
+  <table class="t w30">
+    <tr><th>Complexity</th><th>Not experienced · experienced team</th></tr>
+    <tr><td>High</td><td>1.4 · 1.2</td></tr>
+    <tr><td>Medium</td><td>1.2 · 1.0</td></tr>
+    <tr><td>Low</td><td>1.1 · 0.8</td></tr>
+  </table>
+  <p class="small">Example: 40 base hours, Medium, not experienced, 2 FTE = 40 × 1.2 × 2 = <b>96 h</b>. <b>Machine time needed</b> shows machine hours (base hours × factor × (1 + buffer rate)) in the calculation details only.</p>
+  <h2>Admin duration · expected = hours per week ÷ 5 × working days × FTE × share</h2>
+  <p>Example: 4 h per week over 60 working days, 1 FTE, 50 % share = 4 ÷ 5 × 60 × 1 × 0.5 = <b>24 h</b>. The duration is a typed input, not a link to phase dates: when a phase moves, edit the estimate.</p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ calculators and allocation · example values</span><span>4</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Calculators and allocation</span></header>
+  <h1><span class="n">5</span>Legacy PSP</h1>
+  <p class="intro">Builds the estimate from the work-package type, its size and your adjustments. The saved breakdown shows every step.</p>
+  <h2>How likely effort is built</h2>
+  <div class="flow">
+    <div class="card"><div class="op">=</div><h3>Base hours</h3><p>The numeric size.</p></div>
+    <div class="card"><div class="op">+</div><h3>Weights</h3><p>Novelty, Integration and Safety each add multiples of base hours.</p></div>
+    <div class="card"><div class="op">−</div><h3>Reuse</h3><p>Reduces base hours plus weights.</p></div>
+    <div class="card"><div class="op">+</div><h3>Additional</h3><p>Additional and planning hours, after reuse.</p></div>
+    <div class="card" style="background:var(--blue-soft)"><div class="op">=</div><h3>Likely effort</h3><p>Shown in the saved breakdown.</p></div>
+  </div>
+  <p class="small">The weights have no business rating scale.</p>
+  <h2>Which result counts</h2>
+  <table class="t w38">
+    <tr><td>Likely effort · no buffer</td><td>Uses the likely estimate.</td></tr>
+    <tr><td>PERT effort + buffer</td><td>Uses the weighted optimistic, likely and pessimistic result, even at a 0 % buffer. Likelihood and impact shape those scenarios; with blank or zero likelihood, impact has no effect.</td></tr>
+    <tr><td>Manual effort override</td><td>Needs hours and a reason.</td></tr>
+  </table>
+  <div class="note"><span class="lbl">Good to know:</span> contingency is zero for this method; the scenarios stay in the calculation trace. An invalid size, or a result without an expected total, blocks a new save. For an old estimate with an unsupported size, read its warning and the saved hours before you revise it.</div>
+  <div class="note warn"><span class="lbl">No parity claim.</span> The method was checked against a censored copy of the legacy workbook; the comparison with the original workbook is still pending. Workbook import is retired.</div>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ calculators and allocation</span><span>5</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Calculators and allocation</span></header>
+  <h1><span class="n">6</span>Configured component calculators</h1>
+  <p class="intro">Build your own calculator once, publish it, and use it in every project of the installation.</p>
+  <div class="cols">
+    <div>
+      <h2>Build and publish</h2>
+      <ol class="steps">
+        <li>Open <b>Calculators</b> in <b>Editing</b>. Create a calculator or start from the PLC example.</li>
+        <li>Set components, reference person-hours per unit and quantity limits. Add factor options and the components they affect.</li>
+        <li>Enter at least two independently worked examples with their expected values.</li>
+        <li>Save the draft, <b>Validate</b>, fix failures, then <b>Publish</b>.</li>
+      </ol>
+      <p class="small" style="margin-top:4mm">A published version is fixed. Use <b>New version</b> for changed assumptions.</p>
+    </div>
+    <div>
+      <h2>Use in an estimate</h2>
+      <ol class="steps">
+        <li>Pick the published version.</li>
+        <li>Include components, enter quantities, pick factor options.</li>
+        <li>Preview: each enabled component shows its hours.</li>
+      </ol>
+      <p class="eq">reference hours × quantity × multipliers</p>
+      <p class="small">Contingency is added once to the expected total and is part of the quote. There is no commercial buffer.</p>
+    </div>
+  </div>
+  <h2>The PLC starter with its standard inputs</h2>
+  <div class="cards">
+    <div class="card"><div class="k">Expected</div><div class="big">28</div><p>person-hours</p></div>
+    <div class="card"><div class="k">Contingency</div><div class="big">+ 2.8</div><p>added once</p></div>
+    <div class="card"><div class="k">Quoted</div><div class="big">30.8</div><p>person-hours</p></div>
+  </div>
+  <div class="note warn"><span class="lbl">Provisional:</span> the starter’s reference hours are best estimates without historical calibration. Configured calculators do not travel in project files; project transfer refuses projects that use them. Keep a whole-installation backup to preserve them.</div>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ calculators and allocation · example values</span><span>6</span></footer>
+</section>
+
+<section class="page">
+  <header class="mast"><span class="wordmark">Scope<span>Σ</span></span><span class="doc">Calculators and allocation</span></header>
+  <h1><span class="n">7</span>Resource demand</h1>
+  <p class="intro">In <span class="ui">Edit item › Add resource requirement</span>, pick resource and phase, clear <b>Qualitative only</b> and enter <b>Assignment · %</b>. 20 is 0.2 FTE, 200 is 2 FTE. Assignments are independent and need not add up to 100 %.</p>
+  <h2>Example H-22 · an undated phase of 80 recorded working hours</h2>
+  <table class="t w30">
+    <tr><th>Resource</th><th class="num">Assignment</th><th class="num">FTE</th><th class="num">Demand</th></tr>
+    <tr><td>PLC</td><td class="num">20 %</td><td class="num">0.2</td><td class="num">16 h</td></tr>
+    <tr><td>Administration</td><td class="num">10 %</td><td class="num">0.1</td><td class="num">8 h</td></tr>
+    <tr><td>Service</td><td class="num">200 %</td><td class="num">2</td><td class="num">160 h</td></tr>
+    <tr><td>Qualitative only</td><td class="num">none</td><td class="num">none</td><td class="num">no number</td></tr>
+  </table>
+  <ul class="dots">
+    <li>Resource assignments leave the engineering estimate unchanged. For the separate read-only <b>Staffing</b> tab, see the <a href="../pm-manual.html#staffing">PM manual</a>.</li>
+    <li>A dated phase gives demand as <b>working days × 7.1 h/day × FTE</b>: 10 working days at 20 % is 14.2 h. Older undated phases keep their recorded duration, as in H-22. No duration: demand is unknown. A duration of 0 gives 0 demand hours (<b>H-23</b>).</li>
+    <li>The current project uses the effective phase duration; earlier baselines keep the phase values they captured.</li>
+  </ul>
+
+  <h1 style="margin-top:8mm"><span class="n">8</span>Actual effort</h1>
+  <p class="intro">Record hours spent in <span class="ui">Edit item › Actual effort (h)</span>.</p>
+  <div class="cards">
+    <div class="card"><div class="k">Blank</div><h3>Not recorded</h3><p>No value yet.</p></div>
+    <div class="card"><div class="k">0</div><h3>No time spent</h3><p>A recorded zero.</p></div>
+    <div class="card"><div class="k">Columns</div><h3>Show in Scope</h3><p>Group totals say when some work packages have no value.</p></div>
+  </div>
+  <p class="tip"><span>Actual effort stays separate from expected and quoted hours.</span></p>
+  <div class="spacer"></div>
+  <footer class="foot"><span>ScopeΣ calculators and allocation · example values</span><span>7</span></footer>
+</section>
+
+</body>
+</html>

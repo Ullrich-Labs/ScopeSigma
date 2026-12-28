@@ -1,0 +1,8 @@
+diff --git a/src/features/scope/loaded-workspace.tsx b/src/features/scope/loaded-workspace.tsx
+--- a/src/features/scope/loaded-workspace.tsx
++++ b/src/features/scope/loaded-workspace.tsx
+@@ -161,3 +161,3 @@
+       <div className="summary-tile"><span>{/* "with <profile>": the denominator is every work package in the project (review O5). */}{reviewing && profileName ? `${userFiltered ? "Matching work packages" : "Work packages"} with ${profileName}` : derived.filtered ? "Matching work packages" : "Work packages"}</span><strong data-testid="matching-count">{derived.matching.length}<small> / {derived.workPackageCount}</small></strong></div>
+-      <div className="summary-tile"><span>{summaryFiltered ? "Filtered expected effort" : "Expected effort"}{profileSuffix}</span><strong data-testid="expected-summary">{formatHours(derived.totals.expectedEffortHours)} <small>h{derived.missing > 0 ? " · partial" : ""}</small></strong></div>
++      <div className="summary-tile"><span>{summaryFiltered ? "Expected effort" : "Expected effort"}{profileSuffix}</span><strong data-testid="expected-summary">{formatHours(derived.totals.expectedEffortHours)} <small>h{derived.missing > 0 ? " · partial" : ""}</small></strong></div>
+       <div className="summary-tile"><span>{summaryFiltered ? "Filtered quoted effort" : "Quoted effort"}{profileSuffix}</span><strong data-testid="quoted-summary">{formatHours(derived.totals.quotedEffortHours)} <small>h{derived.missing > 0 ? " · partial" : ""}</small></strong></div>

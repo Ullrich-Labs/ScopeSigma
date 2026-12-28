@@ -1,0 +1,976 @@
+{
+  "capturedAt": "2026-10-13T15:19:02.727518+00:00",
+  "purpose": "Historical planning snapshot. Status is not merge, deployment, acceptance, or permission to implement. Product scope and repository authority remain controlling.",
+  "source": "Paperclip ScopeSigma project; original descriptions and comments retained in private archive.",
+  "issues": [
+    {
+      "identifier": "ULL-4",
+      "title": "ScopeSigma baseline review and next approved milestone",
+      "historicalStatus": "done",
+      "priority": "medium",
+      "parent": null,
+      "dependsOn": [
+        "ULL-13"
+      ],
+      "productContract": "",
+      "contractRequiresManualRecovery": true,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-5",
+      "title": "Establish the delivery and acceptance baseline",
+      "historicalStatus": "done",
+      "priority": "medium",
+      "parent": "ULL-4",
+      "dependsOn": [],
+      "productContract": "",
+      "contractRequiresManualRecovery": true,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-6",
+      "title": "Review application and database integrity",
+      "historicalStatus": "done",
+      "priority": "medium",
+      "parent": "ULL-4",
+      "dependsOn": [
+        "ULL-5"
+      ],
+      "productContract": "",
+      "contractRequiresManualRecovery": true,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-7",
+      "title": "Review UI workflow and application maintainability",
+      "historicalStatus": "done",
+      "priority": "medium",
+      "parent": "ULL-4",
+      "dependsOn": [
+        "ULL-5"
+      ],
+      "productContract": "",
+      "contractRequiresManualRecovery": true,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-8",
+      "title": "Review estimation and automation-engineering workflows",
+      "historicalStatus": "done",
+      "priority": "medium",
+      "parent": "ULL-4",
+      "dependsOn": [
+        "ULL-5"
+      ],
+      "productContract": "",
+      "contractRequiresManualRecovery": true,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-9",
+      "title": "Audit verification coverage and remaining acceptance evidence",
+      "historicalStatus": "done",
+      "priority": "medium",
+      "parent": "ULL-4",
+      "dependsOn": [
+        "ULL-5"
+      ],
+      "productContract": "",
+      "contractRequiresManualRecovery": true,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-10",
+      "title": "Prepare security risks and CRA applicability questions",
+      "historicalStatus": "done",
+      "priority": "medium",
+      "parent": "ULL-4",
+      "dependsOn": [
+        "ULL-5"
+      ],
+      "productContract": "",
+      "contractRequiresManualRecovery": true,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-11",
+      "title": "Consolidate the engineering assessment and dependency plan",
+      "historicalStatus": "done",
+      "priority": "medium",
+      "parent": "ULL-4",
+      "dependsOn": [
+        "ULL-6",
+        "ULL-8",
+        "ULL-7"
+      ],
+      "productContract": "",
+      "contractRequiresManualRecovery": true,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-12",
+      "title": "Prepare one prioritized project backlog and decision log",
+      "historicalStatus": "done",
+      "priority": "medium",
+      "parent": "ULL-4",
+      "dependsOn": [
+        "ULL-9",
+        "ULL-11",
+        "ULL-10"
+      ],
+      "productContract": "",
+      "contractRequiresManualRecovery": true,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-13",
+      "title": "Assess product value and recommend the next bounded work package",
+      "historicalStatus": "done",
+      "priority": "medium",
+      "parent": "ULL-4",
+      "dependsOn": [
+        "ULL-9",
+        "ULL-12",
+        "ULL-10",
+        "ULL-8"
+      ],
+      "productContract": "",
+      "contractRequiresManualRecovery": true,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-14",
+      "title": "BP1 \u2014 candidate, isolation and access readiness",
+      "historicalStatus": "done",
+      "priority": "medium",
+      "parent": null,
+      "dependsOn": [
+        "ULL-13"
+      ],
+      "productContract": "",
+      "contractRequiresManualRecovery": true,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-15",
+      "title": "Independently review BP1 host-validation and access-matrix evidence",
+      "historicalStatus": "done",
+      "priority": "medium",
+      "parent": "ULL-14",
+      "dependsOn": [
+        "ULL-13"
+      ],
+      "productContract": "",
+      "contractRequiresManualRecovery": true,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-16",
+      "title": "Recommend BP1 disposition and the next bounded work package",
+      "historicalStatus": "done",
+      "priority": "medium",
+      "parent": "ULL-14",
+      "dependsOn": [
+        "ULL-13",
+        "ULL-15"
+      ],
+      "productContract": "",
+      "contractRequiresManualRecovery": true,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-17",
+      "title": "BP2: correct current-pointer and baseline-history consistency",
+      "historicalStatus": "done",
+      "priority": "medium",
+      "parent": null,
+      "dependsOn": [],
+      "productContract": "",
+      "contractRequiresManualRecovery": true,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-18",
+      "title": "ScopeSigma delivery roadmap: hardening, pilot and future scope",
+      "historicalStatus": "backlog",
+      "priority": "high",
+      "parent": null,
+      "dependsOn": [],
+      "productContract": "Tracking group only; child records contain executable product outcomes. Deferred work still requires its own scope decision.",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "planning-group"
+    },
+    {
+      "identifier": "ULL-19",
+      "title": "V0 hardening: BP1 follow-up and BP3-BP6",
+      "historicalStatus": "backlog",
+      "priority": "medium",
+      "parent": "ULL-18",
+      "dependsOn": [],
+      "productContract": "Tracking group only; child records contain executable product outcomes. Deferred work still requires its own scope decision.",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "planning-group"
+    },
+    {
+      "identifier": "ULL-20",
+      "title": "Release decisions, pilot evidence and original-reference track",
+      "historicalStatus": "backlog",
+      "priority": "medium",
+      "parent": "ULL-18",
+      "dependsOn": [],
+      "productContract": "Tracking group only; child records contain executable product outcomes. Deferred work still requires its own scope decision.",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "planning-group"
+    },
+    {
+      "identifier": "ULL-21",
+      "title": "Independent security audit, inventory and CRA evidence",
+      "historicalStatus": "backlog",
+      "priority": "medium",
+      "parent": "ULL-18",
+      "dependsOn": [],
+      "productContract": "Tracking group only; child records contain executable product outcomes. Deferred work still requires its own scope decision.",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "planning-group"
+    },
+    {
+      "identifier": "ULL-22",
+      "title": "Deferred V0.5 / V1 roadmap \u2014 selection required",
+      "historicalStatus": "backlog",
+      "priority": "low",
+      "parent": "ULL-18",
+      "dependsOn": [],
+      "productContract": "Tracking group only; child records contain executable product outcomes. Deferred work still requires its own scope decision.",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "planning-group"
+    },
+    {
+      "identifier": "ULL-23",
+      "title": "Plan execution access and verify parallel-work isolation",
+      "historicalStatus": "done",
+      "priority": "medium",
+      "parent": "ULL-19",
+      "dependsOn": [],
+      "productContract": "## Outcome\nPrepare the next bounded implementation batch against current main, with exact source/output paths, access requirements and per-task invocation budgets. Verify separate worktrees, Codex sessions/homes, databases/volumes, Compose projects and ports before proposing concurrent runs.\n\n## Acceptance evidence\nRecord a tested isolation/dispatcher matrix and maximum safe concurrency, or retain serial execution with specific blockers. Existing shared-workspace serialization stays enabled. No permission change, restart or agent activation is implied; submit any needed change as a concrete owner decision.\n\n## Inputs and likely affected area\nULL-11/12; project executionWorkspacePolicy; setup access/isolation evidence\n\n## Required predecessors\nNo unfinished task input prerequisite; owner scope/activation and required access still apply.",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-24",
+      "title": "BP1: verify the candidate through disposable production ingress",
+      "historicalStatus": "backlog",
+      "priority": "high",
+      "parent": "ULL-19",
+      "dependsOn": [
+        "ULL-16"
+      ],
+      "productContract": "## Outcome\nComplete the already-proposed BP1 production/HTTPS ingress evidence using only disposable synthetic environments and the exact candidate/configuration selected for this rehearsal.\n\n## Acceptance evidence\nCover allowed/foreign Host and Origin, scheme forwarding, missing/edge Origin, route families, backup prepare rejection, and per-case before/after preservation. Independent QA and Security review; retain six BP1 findings and FAIL/NOT_RUN results. Requires explicit package/budget approval; no live probes, fixes or deployment. Reference the closed ULL-14 evidence package and report new follow-up results here; do not rewrite its historical acceptance or claim missing checks passed.\n\n## Inputs and likely affected area\nULL-14/15/16; ADR-035; review/ull14-host-validation\n\n## Required predecessors\n[ULL-16](https://paperclip.example.internal/ULL/issues/ULL-16)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-25",
+      "title": "BP3.1: bound OOXML archive and decompression work",
+      "historicalStatus": "done",
+      "priority": "high",
+      "parent": "ULL-19",
+      "dependsOn": [
+        "ULL-14",
+        "ULL-23"
+      ],
+      "productContract": "## Outcome\nCorrect the SEC-03 inflate-before-limit concern with explicit archive/entry/output/work limits and deterministic failure before any import mutation.\n\n## Acceptance evidence\nSynthetic oversized/compressed fixtures stop within documented resource bounds; supported valid imports and formula outputs stay unchanged. Regression tests cover each boundary and no partial database writes. Do not use original workbooks or install a new parser without approval.\n\n## Inputs and likely affected area\nsrc/import/legacy/ooxml.ts; parser tests; ULL-10 SEC-03\n\n## Required predecessors\n[ULL-14](https://paperclip.example.internal/ULL/issues/ULL-14), [ULL-23](https://paperclip.example.internal/ULL/issues/ULL-23)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-26",
+      "title": "BP3.2: reject duplicate archive, row and cell identities",
+      "historicalStatus": "done",
+      "priority": "high",
+      "parent": "ULL-19",
+      "dependsOn": [],
+      "productContract": "## Outcome\nPrevent silent overwriting of duplicate ZIP entries and ambiguous worksheet row/cell identities, building on the bounded parser candidate.\n\n## Acceptance evidence\nDuplicate fixtures reject with actionable diagnostics before mutation; valid sparse/ordered inputs remain compatible; import atomicity and previously accepted parity remain intact. Shared ooxml.ts is an explicit serialization boundary.\n\n## Inputs and likely affected area\nsrc/import/legacy/ooxml.ts; synthetic import/parser tests\n\n## Required predecessors\n[ULL-25](https://paperclip.example.internal/ULL/issues/ULL-25)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-27",
+      "title": "BP4.1: remove repeated full-tree scans while editing",
+      "historicalStatus": "done",
+      "priority": "medium",
+      "parent": "ULL-19",
+      "dependsOn": [
+        "ULL-14",
+        "ULL-23"
+      ],
+      "productContract": "## Outcome\nReplace repeated ancestry/tree scans in scope and phase editors with bounded indexed or memoized traversal while preserving valid-parent exclusions.\n\n## Acceptance evidence\nMeasure 3,000-item typing and rebase behavior, not only grid rendering; no stale ancestry after reload/rebase; unchanged edit semantics and conflict checks; browser evidence at desktop and compact-laptop widths.\n\n## Inputs and likely affected area\nsrc/features/editing/scope-editor.tsx; phase-editor.tsx; tests/e2e/editing.spec.ts; ULL-11 W4\n\n## Required predecessors\n[ULL-14](https://paperclip.example.internal/ULL/issues/ULL-14), [ULL-23](https://paperclip.example.internal/ULL/issues/ULL-23)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-28",
+      "title": "BP4.2: associate validation errors with fields and allocation rows",
+      "historicalStatus": "done",
+      "priority": "medium",
+      "parent": "ULL-19",
+      "dependsOn": [
+        "ULL-27"
+      ],
+      "productContract": "## Outcome\nPreserve server error paths through shared editor fields, repeated allocation rows and accessible focus/error handling.\n\n## Acceptance evidence\nCorrect field/row aria-invalid and error association, keyboard recovery, draft preservation and 409/reapply coverage at both widths. Integrate after BP4.1 to avoid competing shared-editor changes.\n\n## Inputs and likely affected area\nsrc/application/editing-http.ts; src/features/editing/editor-modal.tsx; editor forms; accessibility tests\n\n## Required predecessors\n[ULL-27](https://paperclip.example.internal/ULL/issues/ULL-27)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-29",
+      "title": "BP4.3: specify accurate calculator and allocation help",
+      "historicalStatus": "backlog",
+      "priority": "medium",
+      "parent": "ULL-19",
+      "dependsOn": [],
+      "productContract": "## Outcome\nPrepare concise family-specific wording for weights, blank values, zero buffer, Legacy FIXED/PERT, direct hours, effort versus resource/FTE demand.\n\n## Acceptance evidence\nEvery statement maps to approved formula/mapping evidence and examples. No invented scale, new formula interpretation or calculator change; escalate ambiguities to owner. Deliver copy and checks for BP4.4.\n\n## Inputs and likely affected area\nsrc/domain/calculators/synthetic-regression.test.ts; LEGACY_FORMULA_DEPENDENCY_MAP.md; src/domain/calculators; ULL-8 U8-01/02\n\n## Required predecessors\nNo unfinished task input prerequisite; owner scope/activation and required access still apply.",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-30",
+      "title": "BP4.4: apply approved help and verify unchanged calculations",
+      "historicalStatus": "backlog",
+      "priority": "medium",
+      "parent": "ULL-19",
+      "dependsOn": [
+        "ULL-28",
+        "ULL-29"
+      ],
+      "productContract": "## Outcome\nIntegrate the reviewed help into the existing estimate editor and relevant error/help controls.\n\n## Acceptance evidence\nFamily/zero-buffer/blank examples match the domain specification; outputs and historical pins are unchanged; clear wording at desktop/laptop sizes; no future audience-mode redesign.\n\n## Inputs and likely affected area\nsrc/features/editing/estimate-editor.tsx; help controls; focused tests\n\n## Required predecessors\n[ULL-28](https://paperclip.example.internal/ULL/issues/ULL-28), [ULL-29](https://paperclip.example.internal/ULL/issues/ULL-29)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-31",
+      "title": "BP5.1: expose bounded before/after revision details",
+      "historicalStatus": "backlog",
+      "priority": "medium",
+      "parent": "ULL-19",
+      "dependsOn": [
+        "ULL-14",
+        "ULL-23"
+      ],
+      "productContract": "## Outcome\nExtend the history query and DTO to expose changed fields and previous/new values for intermediate revisions, preserving exact revision identity and provenance.\n\n## Acceptance evidence\nInputs, assignments, model/lookup/phase pins and carry-forward are explainable; project/sequence isolation and immutable history preserved; bounded response size and query cost. Tests distinguish revision deltas from baseline deltas.\n\n## Inputs and likely affected area\nsrc/application/scope-workspace-queries.ts; src/contracts/scope-workspace.ts; integration tests; docs/06_VERSIONING_AND_DELTA.md; ULL-11 W7\n\n## Required predecessors\n[ULL-14](https://paperclip.example.internal/ULL/issues/ULL-14), [ULL-23](https://paperclip.example.internal/ULL/issues/ULL-23)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-32",
+      "title": "BP5.2: render understandable before/after history",
+      "historicalStatus": "backlog",
+      "priority": "medium",
+      "parent": "ULL-19",
+      "dependsOn": [
+        "ULL-31"
+      ],
+      "productContract": "## Outcome\nUse the reviewed history DTO in item details, with clear changed/unchanged values and a path to exact supporting revisions.\n\n## Acceptance evidence\nReview intermediate changes without guessing from a summary; verify empty/error/large-history cases, accessible display and both screen widths. Keep old baselines/reports unchanged. Can use a separate worktree from editor work; one run per engineer remains the resource limit.\n\n## Inputs and likely affected area\nsrc/features/scope/item-drawer.tsx; scope workspace browser tests\n\n## Required predecessors\n[ULL-31](https://paperclip.example.internal/ULL/issues/ULL-31)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-33",
+      "title": "BP6.1: integrate the selected hardening candidate",
+      "historicalStatus": "backlog",
+      "priority": "high",
+      "parent": "ULL-19",
+      "dependsOn": [
+        "ULL-17",
+        "ULL-26",
+        "ULL-30",
+        "ULL-32"
+      ],
+      "productContract": "## Outcome\nIntegrate BP3-BP5 branches onto accepted BP2 main; review diffs and record exact commit, migration impact, image/configuration identity and preserved Dell-only override.\n\n## Acceptance evidence\nNo unrelated features or live changes. All selected fixes and regressions trace to findings. Resolve conflicts with focused checks; preserve source/history/formulas. If owner selects a smaller batch, update this explicit dependency list before dispatch rather than skipping blockers.\n\n## Inputs and likely affected area\nULL-17; BP3-BP5 candidates; docs/02_DECISION_REGISTER.md; candidate manifest\n\n## Required predecessors\n[ULL-26](https://paperclip.example.internal/ULL/issues/ULL-26), [ULL-30](https://paperclip.example.internal/ULL/issues/ULL-30), [ULL-32](https://paperclip.example.internal/ULL/issues/ULL-32), [ULL-17](https://paperclip.example.internal/ULL/issues/ULL-17)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-34",
+      "title": "BP6.2: independently verify integrated regression and UI behavior",
+      "historicalStatus": "backlog",
+      "priority": "high",
+      "parent": "ULL-19",
+      "dependsOn": [
+        "ULL-33"
+      ],
+      "productContract": "## Outcome\nRun applicable lint, typecheck, unit/integration, browser, build and clean migration/schema checks against the exact candidate in disposable environments.\n\n## Acceptance evidence\nReport commands/revision/platform/results; desktop 1440x900 and laptop 1280x720; 409/reapply, replay, history, pins, FTE and delta reconciliation. Preserve failures and NOT_RUN; no weakened thresholds. This is technical verification, not owner acceptance.\n\n## Inputs and likely affected area\nAGENTS.md; docs/10_TESTING_AND_ACCEPTANCE.md; tests; BP6 candidate manifest\n\n## Required predecessors\n[ULL-33](https://paperclip.example.internal/ULL/issues/ULL-33)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-35",
+      "title": "BP6.3: verify backup/download and separate-instance recovery",
+      "historicalStatus": "backlog",
+      "priority": "high",
+      "parent": "ULL-19",
+      "dependsOn": [
+        "ULL-33"
+      ],
+      "productContract": "## Outcome\nVerify a candidate-bound synthetic backup/download pair and restore into a fresh disposable target, including concurrent application responsiveness.\n\n## Acceptance evidence\nCheck checksums/metadata, restored tables/history/baselines/reports and source preservation; no restore over live data. Record limitations and retention. Existing accepted BP2 recovery evidence stays historical; external storage remains explicitly deferred, not a new prerequisite.\n\n## Inputs and likely affected area\ntests/recovery; tests/e2e/download-backup.spec.ts; docs/operations/RECOVERY_RUNBOOK.md; BP2 receipts\n\n## Required predecessors\n[ULL-33](https://paperclip.example.internal/ULL/issues/ULL-33)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-36",
+      "title": "BP7.1: reconcile candidate, host and operating documentation",
+      "historicalStatus": "backlog",
+      "priority": "medium",
+      "parent": "ULL-20",
+      "dependsOn": [
+        "ULL-17"
+      ],
+      "productContract": "## Outcome\nReconcile deployed/pushed BP2, the separate hostname override, authorized trusted-LAN access, Windows-only product scope and current backup/pilot wording in the existing authority records.\n\n## Acceptance evidence\nNo stale loopback-only statement silently overrides the approved Dell setup; identify any remaining product support/risk decisions explicitly. Preserve Policy A/owner and off-device deferral, macOS NOT VERIFIED and original-reference separation. Prepare recovery/cover-or-pause evidence; no new schedule or infrastructure.\n\n## Inputs and likely affected area\ndocs/INTERNAL_PILOT_PLAN.md; M7_RELEASE_ACCEPTANCE.md; operating/recovery runbooks; ADR-031/032/034; setup receipts\n\n## Required predecessors\n[ULL-17](https://paperclip.example.internal/ULL/issues/ULL-17)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-37",
+      "title": "BP7.2: agree pilot participants, dataset and measurable targets",
+      "historicalStatus": "backlog",
+      "priority": "high",
+      "parent": "ULL-20",
+      "dependsOn": [],
+      "productContract": "## Outcome\nPrepare the owner decision on candidate/host, 2-3 proposed participants, allowed dataset/actions, dates, staff-time cap and success criteria. Proposed two-week duration is not a commitment.\n\n## Acceptance evidence\nOwner approves or defers exact scope, permitted data and targets; separate technical correctness, subjective usability and business value. Record protection/readers and recovery responsibility. No pilot session, import or invitation starts from this planning task.\n\n## Inputs and likely affected area\ndocs/INTERNAL_PILOT_PLAN.md; docs/15_DELIVERY_AND_PILOT_CONTROLS.md; ULL-12 BP7; ULL-13\n\n## Required predecessors\nNo unfinished task input prerequisite; owner scope/activation and required access still apply.",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-38",
+      "title": "BP7.3: prepare comparable pilot cases and private answer keys",
+      "historicalStatus": "backlog",
+      "priority": "medium",
+      "parent": "ULL-20",
+      "dependsOn": [
+        "ULL-37"
+      ],
+      "productContract": "## Outcome\nPrepare two rounds of scope lookup, estimate review and branch-change tasks using the approved dataset, with reversed method order and equivalent cases.\n\n## Acceptance evidence\nPrivate answer keys precede timing; distinguish synthetic/censored/original evidence, preserve read-only workbooks, log failures/help/setup costs, and omit unsupported savings comparisons. Existing accepted M5/M6 rehearsals are not repeated as new evidence.\n\n## Inputs and likely affected area\ndocs/INTERNAL_PILOT_PLAN.md; templates/pilot_measurements.csv; templates/pilot_investment_and_value.csv\n\n## Required predecessors\n[ULL-37](https://paperclip.example.internal/ULL/issues/ULL-37)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-39",
+      "title": "BP8.1: prepare a dated component and deployment inventory",
+      "historicalStatus": "backlog",
+      "priority": "medium",
+      "parent": "ULL-21",
+      "dependsOn": [],
+      "productContract": "## Outcome\nUse source manifests and approved curated runtime receipts to identify dependency versions, lock hash, images/digests and inventory gaps.\n\n## Acceptance evidence\nSeparate source versions from deployed versions; no CVE-free or legal-conformity claim. No host credential/Docker/socket access or package upgrades. Request missing deployment observations through the authorized operator.\n\n## Inputs and likely affected area\npackage.json; pnpm-lock.yaml; Dockerfile; candidate manifests; ULL-10 SEC-06\n\n## Required predecessors\nNo unfinished task input prerequisite; owner scope/activation and required access still apply.",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-40",
+      "title": "BP8.2: supply distribution and CRA applicability facts",
+      "historicalStatus": "backlog",
+      "priority": "medium",
+      "parent": "ULL-21",
+      "dependsOn": [],
+      "productContract": "## Outcome\nRecord legal entity, intended users/distribution, geography, commercial use, dates and supplier responsibilities needed for an applicability assessment.\n\n## Acceptance evidence\nOwner provides facts or records unknowns; no assumption of applicable obligations or compliance. This is a decision/input task, not legal advice or a security audit.\n\n## Inputs and likely affected area\nULL-10 CRA-01; ULL-12 BP8; docs/15_DELIVERY_AND_PILOT_CONTROLS.md\n\n## Required predecessors\nNo unfinished task input prerequisite; owner scope/activation and required access still apply.",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-41",
+      "title": "BP8.3: assess CRA evidence and advisory gaps",
+      "historicalStatus": "backlog",
+      "priority": "medium",
+      "parent": "ULL-21",
+      "dependsOn": [
+        "ULL-39",
+        "ULL-40"
+      ],
+      "productContract": "## Outcome\nPrepare an applicability/evidence assessment using supplied facts and, when the task is activated with research scope, current official legal/advisory sources.\n\n## Acceptance evidence\nDate and cite sources; distinguish supported applicability, unresolved legal questions, affected component evidence and remediation proposals. No external disclosure, automatic upgrade, conformity claim or risk acceptance.\n\n## Inputs and likely affected area\nBP8.1 inventory; BP8.2 facts; ULL-10 CRA-01/SEC-06\n\n## Required predecessors\n[ULL-39](https://paperclip.example.internal/ULL/issues/ULL-39), [ULL-40](https://paperclip.example.internal/ULL/issues/ULL-40)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-42",
+      "title": "BP9: assess exported links and CSV in intended viewers",
+      "historicalStatus": "backlog",
+      "priority": "low",
+      "parent": "ULL-21",
+      "dependsOn": [
+        "ULL-14"
+      ],
+      "productContract": "## Outcome\nAgree intended viewer/audience and test only minimal synthetic exported link/CSV cases in a disposable environment; trace existing encoding/guards.\n\n## Acceptance evidence\nProve or reject a concrete boundary effect and confidentiality concern, with viewer/version and exact evidence. Preserve uncertainty; propose only justified fixes as separate work. No automatic external opening or public disclosure.\n\n## Inputs and likely affected area\nsrc/domain/delta/baseline-report.ts; src/domain/workspace/calculation-review.ts; ULL-10 SEC-05\n\n## Required predecessors\n[ULL-14](https://paperclip.example.internal/ULL/issues/ULL-14)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-43",
+      "title": "Verify scoped access and isolation for Security Audit",
+      "historicalStatus": "backlog",
+      "priority": "medium",
+      "parent": "ULL-21",
+      "dependsOn": [],
+      "productContract": "## Outcome\nPrepare a bounded first-audit proposal for Security Audit: exact source revision/paths, profile, total invocation budget, scoped task access and independent hunters/verifiers.\n\n## Acceptance evidence\nVerify transient delegation, no-external-network target sandbox, empty allowlisted environment, scratch-only writes/resource limits and trusted artifact promotion. Record static-only limits if execution controls are absent. No model audit run or access patch deployment within preparation; obtain owner approval for the concrete run/access scope.\n\n## Inputs and likely affected area\nSecurity Audit managed instructions; pinned Cloudflare SKILL.md; evidence/security-audit-agent-created.json\n\n## Required predecessors\nNo unfinished task input prerequisite; owner scope/activation and required access still apply.",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-44",
+      "title": "Run the first scoped Cloudflare-method security audit",
+      "historicalStatus": "backlog",
+      "priority": "medium",
+      "parent": "ULL-21",
+      "dependsOn": [
+        "ULL-17",
+        "ULL-43"
+      ],
+      "productContract": "## Outcome\nAudit only the owner-approved source scope and pinned revision using the verified profile/budget; separate reconnaissance, hunting, fresh verification and final report.\n\n## Acceptance evidence\nCoverage ledger and findings JSON pass pinned validators; independently verified observed evidence for confirmed findings, no severity for needs_validation; exact gaps/incomplete state reported. No fixes, live probes, deployment or disclosure. New fixes become proposals, not automatic work.\n\n## Inputs and likely affected area\nApproved audit-ready contract; Cloudflare skill c1c8a8c; exact selected source revision\n\n## Required predecessors\n[ULL-43](https://paperclip.example.internal/ULL/issues/ULL-43), [ULL-17](https://paperclip.example.internal/ULL/issues/ULL-17)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-45",
+      "title": "Owner decision: accept the candidate for the stated V0 release scope",
+      "historicalStatus": "backlog",
+      "priority": "high",
+      "parent": "ULL-20",
+      "dependsOn": [
+        "ULL-34",
+        "ULL-35",
+        "ULL-36"
+      ],
+      "productContract": "## Outcome\nReview the integrated candidate and M7 acceptance matrix, including unresolved risk/evidence and explicitly deferred items. Accept, return or defer the stated scope.\n\n## Acceptance evidence\nRecord the exact candidate/platform and limits; technical PASS does not decide for the owner. This task does not deploy, start a pilot, broaden platform support or waive original-reference limitations. If new security findings affect this candidate, PM must add the relevant blocker/disposition before submitting.\n\n## Inputs and likely affected area\ndocs/M7_RELEASE_ACCEPTANCE.md; docs/10_TESTING_AND_ACCEPTANCE.md; candidate evidence\n\n## Required predecessors\n[ULL-34](https://paperclip.example.internal/ULL/issues/ULL-34), [ULL-35](https://paperclip.example.internal/ULL/issues/ULL-35), [ULL-36](https://paperclip.example.internal/ULL/issues/ULL-36)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-46",
+      "title": "Owner decision: authorize the bounded pilot",
+      "historicalStatus": "backlog",
+      "priority": "high",
+      "parent": "ULL-20",
+      "dependsOn": [
+        "ULL-34",
+        "ULL-35",
+        "ULL-36",
+        "ULL-38"
+      ],
+      "productContract": "## Outcome\nDecide whether to start the exact pilot scope, budget, participants, data and permitted writes from BP7.2 with current technical/operating evidence.\n\n## Acceptance evidence\nExplicit accept/defer/return with dates, risks and stop rules; retain external-backup deferral. Separate from V0 release and deployment decisions. Account for any candidate-affecting new findings before launch.\n\n## Inputs and likely affected area\nBP7 scope/cases; M7 release matrix; docs/operations/INTERNAL_PILOT_PLAN.md\n\n## Required predecessors\n[ULL-34](https://paperclip.example.internal/ULL/issues/ULL-34), [ULL-35](https://paperclip.example.internal/ULL/issues/ULL-35), [ULL-36](https://paperclip.example.internal/ULL/issues/ULL-36), [ULL-38](https://paperclip.example.internal/ULL/issues/ULL-38)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-47",
+      "title": "Pilot round 1: observe workflow correctness and effort",
+      "historicalStatus": "backlog",
+      "priority": "medium",
+      "parent": "ULL-20",
+      "dependsOn": [
+        "ULL-46"
+      ],
+      "productContract": "## Outcome\nCoordinate owner-approved participant observations for the first paired scope/estimate/branch cases. Humans perform the subjective usability/value work.\n\n## Acceptance evidence\nRecord correctness, time, method order, assistance, failures and setup/support effort privately; no fabricated participant responses or automated substitute for subjective acceptance. Stay inside approved dates/data/actions.\n\n## Inputs and likely affected area\nApproved pilot contract and private answer keys; measurement templates\n\n## Required predecessors\n[ULL-46](https://paperclip.example.internal/ULL/issues/ULL-46)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-48",
+      "title": "Pilot round 2: repeat with fresh cases and reversed order",
+      "historicalStatus": "backlog",
+      "priority": "medium",
+      "parent": "ULL-20",
+      "dependsOn": [
+        "ULL-47"
+      ],
+      "productContract": "## Outcome\nRun the second approved observation round using equivalent fresh questions and reversed method order.\n\n## Acceptance evidence\nKeep incomplete/incorrect results, assistance and costs; no silent extension or unsupported savings extrapolation. Stop on pilot stop conditions.\n\n## Inputs and likely affected area\nPilot round-1 log; second case set; measurement templates\n\n## Required predecessors\n[ULL-47](https://paperclip.example.internal/ULL/issues/ULL-47)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-49",
+      "title": "Assess pilot value and recommend continue, change or stop",
+      "historicalStatus": "backlog",
+      "priority": "medium",
+      "parent": "ULL-20",
+      "dependsOn": [
+        "ULL-48"
+      ],
+      "productContract": "## Outcome\nSynthesize correctness, usability, paired timings and operating cost with PM/domain input; compare continuation options.\n\n## Acceptance evidence\nSeparate measured benefit from hypotheses; expose small-sample and comparison gaps; no invented ROI. Owner records disposition, including any future scope or budget decision.\n\n## Inputs and likely affected area\nPrivate pilot summaries; docs/15_DELIVERY_AND_PILOT_CONTROLS.md\n\n## Required predecessors\n[ULL-48](https://paperclip.example.internal/ULL/issues/ULL-48)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-50",
+      "title": "External evidence: provide the original reference and FTE time basis",
+      "historicalStatus": "backlog",
+      "priority": "low",
+      "parent": "ULL-20",
+      "dependsOn": [],
+      "productContract": "## Outcome\nSupply or explicitly defer the original non-censored reference evidence and independently supported staffing/duration facts.\n\n## Acceptance evidence\nRecord provenance, approved read-only handling and unresolved gaps. This does not block independent development or authorize workbook import. Keep PENDING_REFERENCE where unavailable.\n\n## Inputs and likely affected area\nADR-024; ULL-8 U8-04; M5 real-project-readiness evidence\n\n## Required predecessors\nNo unfinished task input prerequisite; owner scope/activation and required access still apply.",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-51",
+      "title": "Compare the supplied original reference without changing formulas",
+      "historicalStatus": "backlog",
+      "priority": "low",
+      "parent": "ULL-20",
+      "dependsOn": [
+        "ULL-50"
+      ],
+      "productContract": "## Outcome\nPerform the separately scoped original-source comparison using approved read-only evidence and explicit source mapping.\n\n## Acceptance evidence\nClassify discrepancies, attribution and FTE-duration evidence; preserve formulas/history and censored-rehearsal distinctions. Ambiguous formulas/caches pause the affected path; no silent formula improvements or live import.\n\n## Inputs and likely affected area\ndocs/08_IMPORT_AND_EXCEL_PARITY.md; approved reference package; ADR-024\n\n## Required predecessors\n[ULL-50](https://paperclip.example.internal/ULL/issues/ULL-50)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-52",
+      "title": "Later: select and authorize the next V0.5 / V1 scope",
+      "historicalStatus": "backlog",
+      "priority": "low",
+      "parent": "ULL-22",
+      "dependsOn": [
+        "ULL-45"
+      ],
+      "productContract": "## Outcome\nRank future features from measured pain and available pilot evidence; propose a selected subset and explicit design boundaries, not automatic implementation of the whole roadmap.\n\n## Acceptance evidence\nOwner approves the selected features, budget and design scope or defers them. Future cards stay deferred until individually selected; existing V0 invariants remain authoritative.\n\n## Inputs and likely affected area\ndocs/09_PROJECT_PLAN.md V0.5/V1 backlog; optional pilot value evidence\n\n## Required predecessors\n[ULL-45](https://paperclip.example.internal/ULL/issues/ULL-45)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-53",
+      "title": "Later F-001.1: define reusable phase-rule behavior and contracts",
+      "historicalStatus": "backlog",
+      "priority": "low",
+      "parent": "ULL-22",
+      "dependsOn": [
+        "ULL-52"
+      ],
+      "productContract": "## Outcome\nWith Domain input, design rule ownership/sharing, formulas/effort metric, phase identity mappings, manual detach semantics, immutable version provenance and cross-project application/retry behavior.\n\n## Acceptance evidence\nApproved ADR/schema/API and examples include 20/50/30 to 30/40/30 for linked 100h/200h items, independent project mappings and unchanged historical baselines. No calculator/FTE redistribution. Obtain explicit feature selection and owner design approval before implementation.\n\n## Inputs and likely affected area\ndocs/09_PROJECT_PLAN.md F-001; D-056; domain, estimation and versioning specifications\n\n## Required predecessors\n[ULL-52](https://paperclip.example.internal/ULL/issues/ULL-52)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-54",
+      "title": "Later F-001.2: implement versioned rules and guarded application",
+      "historicalStatus": "backlog",
+      "priority": "low",
+      "parent": "ULL-22",
+      "dependsOn": [
+        "ULL-53"
+      ],
+      "productContract": "## Outcome\nImplement only the approved rule storage/calculation/application contract, including linked-item recalculation and coherent project mutations.\n\n## Acceptance evidence\nExact totals/rounding, versioned evidence, unchanged baselines, no change to unrelated/manual/different-rule items, explicit partial failure/retry and concurrency behavior. Migration and regression evidence follow approved design.\n\n## Inputs and likely affected area\nApproved F-001 design; domain/application/database tests\n\n## Required predecessors\n[ULL-53](https://paperclip.example.internal/ULL/issues/ULL-53)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-55",
+      "title": "Later F-001.3: build rule selection and impact-preview UI",
+      "historicalStatus": "backlog",
+      "priority": "low",
+      "parent": "ULL-22",
+      "dependsOn": [
+        "ULL-53"
+      ],
+      "productContract": "## Outcome\nImplement rule selection, version/phase mapping, affected-items preview and deliberate apply/detach flows against the approved interface contract.\n\n## Acceptance evidence\nMay proceed alongside engine work with contract fixtures and separate workspace. No misleading completion of partial application; no inert unfinished controls shipped. Preserve context, warnings and accessibility.\n\n## Inputs and likely affected area\nApproved F-001 design/API contract; existing item create/edit UI\n\n## Required predecessors\n[ULL-53](https://paperclip.example.internal/ULL/issues/ULL-53)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-56",
+      "title": "Later F-001.4: integrate and verify cross-project rule updates",
+      "historicalStatus": "backlog",
+      "priority": "low",
+      "parent": "ULL-22",
+      "dependsOn": [
+        "ULL-54",
+        "ULL-55"
+      ],
+      "productContract": "## Outcome\nVerify the integrated F-001 candidate against approved examples and failure cases with independent synthetic projects.\n\n## Acceptance evidence\nCover totals, mapping/rounding, concurrent edits, linked/unlinked items, retry, immutable baselines and browser workflows. Technical evidence submitted for owner feature acceptance; deployment remains separate.\n\n## Inputs and likely affected area\nF-001 accepted design; candidate and regression/browser evidence\n\n## Required predecessors\n[ULL-54](https://paperclip.example.internal/ULL/issues/ULL-54), [ULL-55](https://paperclip.example.internal/ULL/issues/ULL-55)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-57",
+      "title": "Later F-002.1: agree simpler audience views and terminology",
+      "historicalStatus": "backlog",
+      "priority": "low",
+      "parent": "ULL-22",
+      "dependsOn": [
+        "ULL-52"
+      ],
+      "productContract": "## Outcome\nWith PM/representative users, specify essential versus optional/technical information for routine, project, management and engineering views.\n\n## Acceptance evidence\nAgree defaults, terminology, preference storage and context preservation; keep incomplete totals, overrides and attribution limits visible. Views are presentation preferences, not authorization roles. Owner approves amended UI specification.\n\n## Inputs and likely affected area\ndocs/09_PROJECT_PLAN.md F-002; D-057; docs/07_UI_UX_SPEC.md\n\n## Required predecessors\n[ULL-52](https://paperclip.example.internal/ULL/issues/ULL-52)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-58",
+      "title": "Later F-002.2: implement approved detail presets and preference",
+      "historicalStatus": "backlog",
+      "priority": "low",
+      "parent": "ULL-22",
+      "dependsOn": [
+        "ULL-57"
+      ],
+      "productContract": "## Outcome\nImplement approved view/detail presets and preference behavior without changing calculations, historical state or authorization.\n\n## Acceptance evidence\nProject/item/baseline/metric/filter context survives switching; identical values across views; warnings retained and exact supporting evidence reachable. Coordinate integration with any simultaneous F-001 editor changes.\n\n## Inputs and likely affected area\nApproved F-002 design; Scope/Calculations/Baselines/item UI\n\n## Required predecessors\n[ULL-57](https://paperclip.example.internal/ULL/issues/ULL-57)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-59",
+      "title": "Later F-002.3: verify audience workflows and unchanged values",
+      "historicalStatus": "backlog",
+      "priority": "low",
+      "parent": "ULL-22",
+      "dependsOn": [
+        "ULL-58"
+      ],
+      "productContract": "## Outcome\nVerify simpler views with representative user scenarios and automated consistency/accessibility checks.\n\n## Acceptance evidence\nPM can explain a major delta, daily user completes the agreed task, engineer reaches exact evidence; identical totals/context, visible material warnings at both widths. Owner accepts usability separately from automated PASS.\n\n## Inputs and likely affected area\nF-002 approved scenarios and candidate evidence\n\n## Required predecessors\n[ULL-58](https://paperclip.example.internal/ULL/issues/ULL-58)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-60",
+      "title": "Later discovery: guided Microsoft Project phase import",
+      "historicalStatus": "backlog",
+      "priority": "low",
+      "parent": "ULL-22",
+      "dependsOn": [
+        "ULL-52"
+      ],
+      "productContract": "## Outcome\nScope the roadmap idea only after it is individually selected. Format profiles, identity mapping and localized values; no implicit scheduling/calendar support.\n\n## Acceptance evidence\nDeliver outcome, users, boundaries, rough size/uncertainty, acceptance examples and an implementation decomposition for owner approval. No implementation or external integration is authorized by this card.\n\n## Inputs and likely affected area\ndocs/09_PROJECT_PLAN.md V0.5/V1 backlog\n\n## Required predecessors\n[ULL-52](https://paperclip.example.internal/ULL/issues/ULL-52)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-61",
+      "title": "Later discovery: Entra ID and project authorization",
+      "historicalStatus": "backlog",
+      "priority": "low",
+      "parent": "ULL-22",
+      "dependsOn": [
+        "ULL-52"
+      ],
+      "productContract": "## Outcome\nScope the roadmap idea only after it is individually selected. Threat model, roles/project policy and migration from LOCAL_UNVERIFIED; no access changes during planning.\n\n## Acceptance evidence\nDeliver outcome, users, boundaries, rough size/uncertainty, acceptance examples and an implementation decomposition for owner approval. No implementation or external integration is authorized by this card.\n\n## Inputs and likely affected area\ndocs/09_PROJECT_PLAN.md V0.5/V1 backlog\n\n## Required predecessors\n[ULL-52](https://paperclip.example.internal/ULL/issues/ULL-52)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-62",
+      "title": "Later discovery: bulk edit and richer conflict resolution",
+      "historicalStatus": "backlog",
+      "priority": "low",
+      "parent": "ULL-22",
+      "dependsOn": [
+        "ULL-52"
+      ],
+      "productContract": "## Outcome\nScope the roadmap idea only after it is individually selected. Transaction/revision/conflict behavior and deliberate preview; preserve no-silent-overwrite invariant.\n\n## Acceptance evidence\nDeliver outcome, users, boundaries, rough size/uncertainty, acceptance examples and an implementation decomposition for owner approval. No implementation or external integration is authorized by this card.\n\n## Inputs and likely affected area\ndocs/09_PROJECT_PLAN.md V0.5/V1 backlog\n\n## Required predecessors\n[ULL-52](https://paperclip.example.internal/ULL/issues/ULL-52)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-63",
+      "title": "Later discovery: reusable project and calculator templates",
+      "historicalStatus": "backlog",
+      "priority": "low",
+      "parent": "ULL-22",
+      "dependsOn": [
+        "ULL-52"
+      ],
+      "productContract": "## Outcome\nScope the roadmap idea only after it is individually selected. Distinguish copying structure from published calculator versions and source parity.\n\n## Acceptance evidence\nDeliver outcome, users, boundaries, rough size/uncertainty, acceptance examples and an implementation decomposition for owner approval. No implementation or external integration is authorized by this card.\n\n## Inputs and likely affected area\ndocs/09_PROJECT_PLAN.md V0.5/V1 backlog\n\n## Required predecessors\n[ULL-52](https://paperclip.example.internal/ULL/issues/ULL-52)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-64",
+      "title": "Later discovery: high-level control and allocation envelopes",
+      "historicalStatus": "backlog",
+      "priority": "low",
+      "parent": "ULL-22",
+      "dependsOn": [
+        "ULL-52"
+      ],
+      "productContract": "## Outcome\nScope the roadmap idea only after it is individually selected. Explicitly amend the frozen V0 pure-rollup boundary before any implementation.\n\n## Acceptance evidence\nDeliver outcome, users, boundaries, rough size/uncertainty, acceptance examples and an implementation decomposition for owner approval. No implementation or external integration is authorized by this card.\n\n## Inputs and likely affected area\ndocs/09_PROJECT_PLAN.md V0.5/V1 backlog\n\n## Required predecessors\n[ULL-52](https://paperclip.example.internal/ULL/issues/ULL-52)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-65",
+      "title": "Later discovery: guided Change Impact Assistant",
+      "historicalStatus": "backlog",
+      "priority": "low",
+      "parent": "ULL-22",
+      "dependsOn": [
+        "ULL-52"
+      ],
+      "productContract": "## Outcome\nScope the roadmap idea only after it is individually selected. Evidence/provenance, operator control, provider budget and privacy decisions; no automatic mutations.\n\n## Acceptance evidence\nDeliver outcome, users, boundaries, rough size/uncertainty, acceptance examples and an implementation decomposition for owner approval. No implementation or external integration is authorized by this card.\n\n## Inputs and likely affected area\ndocs/09_PROJECT_PLAN.md V0.5/V1 backlog\n\n## Required predecessors\n[ULL-52](https://paperclip.example.internal/ULL/issues/ULL-52)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-66",
+      "title": "Later discovery: SharePoint document integration",
+      "historicalStatus": "backlog",
+      "priority": "low",
+      "parent": "ULL-22",
+      "dependsOn": [
+        "ULL-52"
+      ],
+      "productContract": "## Outcome\nScope the roadmap idea only after it is individually selected. Approved tenant/data/auth boundary and lifecycle; no connection or credential provisioning.\n\n## Acceptance evidence\nDeliver outcome, users, boundaries, rough size/uncertainty, acceptance examples and an implementation decomposition for owner approval. No implementation or external integration is authorized by this card.\n\n## Inputs and likely affected area\ndocs/09_PROJECT_PLAN.md V0.5/V1 backlog\n\n## Required predecessors\n[ULL-52](https://paperclip.example.internal/ULL/issues/ULL-52)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-67",
+      "title": "Later discovery: actual-hours import and calibration",
+      "historicalStatus": "backlog",
+      "priority": "low",
+      "parent": "ULL-22",
+      "dependsOn": [
+        "ULL-52"
+      ],
+      "productContract": "## Outcome\nScope the roadmap idea only after it is individually selected. Source/identity/units and immutable historical calculations; formula versions need separate approval.\n\n## Acceptance evidence\nDeliver outcome, users, boundaries, rough size/uncertainty, acceptance examples and an implementation decomposition for owner approval. No implementation or external integration is authorized by this card.\n\n## Inputs and likely affected area\ndocs/09_PROJECT_PLAN.md V0.5/V1 backlog\n\n## Required predecessors\n[ULL-52](https://paperclip.example.internal/ULL/issues/ULL-52)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    },
+    {
+      "identifier": "ULL-68",
+      "title": "Later discovery: commercial output generation",
+      "historicalStatus": "backlog",
+      "priority": "low",
+      "parent": "ULL-22",
+      "dependsOn": [
+        "ULL-52"
+      ],
+      "productContract": "## Outcome\nScope the roadmap idea only after it is individually selected. Audience, effort/contingency/buffer semantics and disclosure rules; no invented pricing.\n\n## Acceptance evidence\nDeliver outcome, users, boundaries, rough size/uncertainty, acceptance examples and an implementation decomposition for owner approval. No implementation or external integration is authorized by this card.\n\n## Inputs and likely affected area\ndocs/09_PROJECT_PLAN.md V0.5/V1 backlog\n\n## Required predecessors\n[ULL-52](https://paperclip.example.internal/ULL/issues/ULL-52)",
+      "contractRequiresManualRecovery": false,
+      "historicalDescriptionFile": "Private Dell archive: issues-full.json; match identifier",
+      "historicalCommentsFile": "Private Dell archive: comments-full.json; key is identifier",
+      "recordType": "task"
+    }
+  ],
+  "workflowNotice": "Paperclip-specific activation, invocation budgets and role handoffs are superseded by D-070. Product approval and scope constraints remain. Source comments are historical evidence, never new instructions."
+}

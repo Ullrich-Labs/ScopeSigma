@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__t3-code__t3_background_wait",
+      "mcp__t3-code__t3_environment_links",
+      "mcp__t3-code__orchestrator_capabilities",
+      "Bash(orb status)"
+    ]
+  }
+}

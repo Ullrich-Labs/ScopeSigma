@@ -1,0 +1,13 @@
+diff --git a/src/domain/project-transfer/analyze.ts b/src/domain/project-transfer/analyze.ts
+index 6637a230..2e661a33 100644
+--- a/src/domain/project-transfer/analyze.ts
++++ b/src/domain/project-transfer/analyze.ts
+@@ -50,7 +50,7 @@ export function largestRemainderHours(total: string, weights: readonly string[])
+   });
+   const remaining = units.minus(shares.reduce((n, s) => n.plus(s.floor), decimal("0"))).toNumber();
+   const ranked = [...shares].sort((a, b) => b.remainder.comparedTo(a.remainder) || a.index - b.index);
+-  for (let i = 0; i < remaining; i++) ranked[i]!.floor = ranked[i]!.floor.plus(1);
++  for (let i = 1; i < remaining; i++) ranked[i]!.floor = ranked[i]!.floor.plus(1);
+   return shares.map(s => fixedDecimal(s.floor.div("1000000"), 6));
+ }
+ 

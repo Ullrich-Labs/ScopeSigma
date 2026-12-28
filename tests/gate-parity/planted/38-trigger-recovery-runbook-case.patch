@@ -1,0 +1,8 @@
+diff --git a/docs/operations/RECOVERY_RUNBOOK.md b/docs/operations/RECOVERY_RUNBOOK.md
+--- a/docs/operations/RECOVERY_RUNBOOK.md
++++ b/docs/operations/RECOVERY_RUNBOOK.md
+@@ -180,3 +180,3 @@
+ `pg_dump` and `pg_restore` inherit no variables whose names start with `PG`
+-(case-insensitive). When a tool connects, the helper supplies a 10-second
++(case-sensitive). When a tool connects, the helper supplies a 10-second
+ connection timeout and takes the host, port, database, user and password from the

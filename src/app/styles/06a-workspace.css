@@ -1,0 +1,99 @@
+/* The kind label (12px since #764) and the 24px header-help row share the 38px heading: a 13px line box and no gap. */
+.calculation-grid .grid-heading .grid-cell:not(.cell-code):not(.cell-title) { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:0 }
+.review-kind { max-width:100%; overflow:hidden; font-size:var(--type-hint); line-height:13px; text-overflow:ellipsis; text-transform:uppercase; letter-spacing:.4px; white-space:nowrap; font-weight:400 }
+.grid-heading .review-input { background:var(--warning-subtle); color:var(--warning) }
+.grid-heading .review-component,.grid-heading .review-result { background:var(--accent-subtle); color:var(--accent) }
+.grid-heading .review-provenance { background:var(--secondary-subtle); color:var(--secondary) }
+.workspace {
+  padding:20px 24px 10px;
+  flex:1;
+  min-height:0;
+  min-width:0;
+  display:flex;
+  flex-direction:column
+}
+.workspace-title {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:18px;
+  gap:16px
+}
+.workspace-title h1 {
+  font-size:23px;
+  font-weight:700;
+  line-height:1.15;
+  letter-spacing:-.6px;
+  margin:0
+}
+.workspace-title p {
+  color:var(--muted);
+  font-size:var(--type-caption);
+  margin:6px 0 0
+}
+.tool-button {
+  border:1px solid var(--control-border);
+  border-radius:4px;
+  padding:7px 10px;
+  background:var(--surface);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  font-size:var(--type-caption);
+  white-space:nowrap
+}
+.tool-button:hover:not(:disabled) {
+  border-color:var(--control-hover);
+  background:var(--surface-hover)
+}
+.demand-popover {
+  position:absolute;
+  right:0;
+  top:52px;
+  width:min(490px,90vw);
+  background:var(--surface);
+  box-shadow:0 12px 35px var(--shadow-popover);
+  padding:18px;
+  border:1px solid var(--line);
+  border-radius:5px;
+  z-index:20;
+  max-height:440px;
+  overflow:auto
+}
+.search-box {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  border:1px solid var(--control-border);
+  border-radius:4px;
+  background:var(--surface);
+  padding:0 10px;
+  width:360px;
+  height:33px;
+  color:var(--muted)
+}
+.search-box:focus-within {
+  border-color:var(--focus)
+}
+.search-box:has(input:focus-visible) {
+  outline:2px solid var(--focus);
+  outline-offset:2px
+}
+.search-box input {
+  width:100%;
+  border:none;
+  outline:none;
+  background:none;
+  color:var(--text);
+  font-size:var(--type-control)
+}
+.search-box input::placeholder {
+  color:var(--muted)
+}
+.search-box button {
+  display:flex;
+  border:0;
+  background:none;
+  padding:3px
+}

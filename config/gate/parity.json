@@ -1,0 +1,465 @@
+{
+  "schema": 1,
+  "patches": [
+    {
+      "id": "01",
+      "area": "domain",
+      "patch": "01-domain-rollup-quoted-without-buffer.patch",
+      "description": "Group rollup recomputes quoted effort as expected plus contingency and drops the commercial buffer.",
+      "expected": {
+        "file": "src/domain/rollups/calculate-rollups.test.ts",
+        "case": "sums each metric exactly through nested groups while excluding retired work packages"
+      }
+    },
+    {
+      "id": "02",
+      "area": "domain",
+      "patch": "02-domain-pert-weight-on-pessimistic.patch",
+      "description": "The PERT mean puts the weight of four on the pessimistic value instead of the most likely value.",
+      "expected": {
+        "file": "src/domain/project-refresh/plan.test.ts",
+        "case": "switches to pert without a prior-model recalculation warning"
+      }
+    },
+    {
+      "id": "03",
+      "area": "domain",
+      "patch": "03-domain-delta-difference-reversed.patch",
+      "description": "The baseline difference helper subtracts in the wrong order.",
+      "expected": {
+        "file": "src/application/customer-report-xlsx.test.ts",
+        "case": "writes complete ZIP relationships, fixed sheets, bold headers, notes, exact totals and identifier-free XML"
+      }
+    },
+    {
+      "id": "04",
+      "area": "domain",
+      "patch": "04-domain-rounding-half-even.patch",
+      "description": "The shared exact decimal rounds half to even instead of half up.",
+      "expected": {
+        "file": "src/domain/decimal.test.ts",
+        "case": "serializes 1.2345645 to 1.234565"
+      }
+    },
+    {
+      "id": "05",
+      "area": "domain",
+      "patch": "05-domain-allocation-tolerance.patch",
+      "description": "Required phase allocations are accepted within a 0.01 h tolerance instead of reconciling exactly.",
+      "expected": {
+        "file": "src/domain/estimation/validate-estimate.test.ts",
+        "case": "reports REQUIRED_ALLOCATION_INCOMPLETE with its message and exact details"
+      }
+    },
+    {
+      "id": "06",
+      "area": "domain",
+      "patch": "06-domain-fte-demand-minutes.patch",
+      "description": "Resource demand multiplies FTE units by the phase duration in minutes without converting to hours.",
+      "expected": {
+        "file": "src/domain/calculators/help-examples.test.ts",
+        "case": "'H-22' phase duration '4800'"
+      }
+    },
+    {
+      "id": "07",
+      "area": "data-writes",
+      "patch": "07-data-writes-archived-project-writable.patch",
+      "description": "The write protocol no longer refuses non-active projects unless a caller asks for it.",
+      "expected": {
+        "file": "src/application/project-service.integration.test.ts",
+        "case": "rejects starting a Change Set on an archived project"
+      }
+    },
+    {
+      "id": "08",
+      "area": "data-writes",
+      "patch": "08-data-writes-replay-ignores-payload.patch",
+      "description": "A repeated request id is treated as a replay unless both the command and the payload differ.",
+      "expected": {
+        "file": "src/application/project-service.integration.test.ts",
+        "case": "detects stale revisions and replays an identical request exactly once"
+      }
+    },
+    {
+      "id": "09",
+      "area": "data-writes",
+      "patch": "09-data-writes-baseline-stale-preflight.patch",
+      "description": "Baseline creation only refuses a preflight that is newer than the project, not one that is older.",
+      "expected": {
+        "file": "src/application/baseline-queries.integration.test.ts",
+        "case": "rejects a stale preflight, rejects a duplicate sequence and never advances working state on creation"
+      }
+    },
+    {
+      "id": "10",
+      "area": "data-writes",
+      "patch": "10-data-writes-baseline-closure-counts-retired.patch",
+      "description": "Baseline validation looks up ancestors and estimate owners among all scope items, retired ones included.",
+      "expected": {
+        "file": "src/application/baseline-closure.integration.test.ts",
+        "case": "reports an active child's retired parent during baseline preflight"
+      }
+    },
+    {
+      "id": "11",
+      "area": "data-writes",
+      "patch": "11-data-writes-retired-estimate-mirror-active.patch",
+      "description": "Retiring a subtree leaves the estimate's lifecycle mirror on ACTIVE while its new revision is RETIRED.",
+      "expected": {
+        "file": "src/application/planning-service.integration.test.ts",
+        "case": "retires a subtree and its estimates atomically while preserving pinned evidence and baselines"
+      }
+    },
+    {
+      "id": "12",
+      "area": "data-writes",
+      "patch": "12-data-writes-closed-change-set-accepts-edits.patch",
+      "description": "The check that a Change Set is open and eligible for manual edits is removed.",
+      "expected": {
+        "file": "src/application/manual-change-set.integration.test.ts",
+        "case": "rejects a pre-release open IMPORT set for every write family without changing any row"
+      }
+    },
+    {
+      "id": "13",
+      "area": "import",
+      "patch": "13-import-jira-retired-silently-skipped.patch",
+      "description": "A Jira row that names a retired work package is no longer reported as a problem.",
+      "expected": {
+        "file": "src/domain/jira-logged-effort/analyze.test.ts",
+        "case": "classifies S-1,120,wpid-retired, with one reason"
+      }
+    },
+    {
+      "id": "14",
+      "area": "import",
+      "patch": "14-import-jira-lower-replace-swapped.patch",
+      "description": "The Jira logged-effort preview swaps the 'lower than recorded' and 'replace' outcomes.",
+      "expected": {
+        "file": "src/domain/jira-logged-effort/analyze.test.ts",
+        "case": "handles Jira headings, repeated labels, escaped and multiline fields, and rounds after summing own time"
+      }
+    },
+    {
+      "id": "15",
+      "area": "import",
+      "patch": "15-import-transfer-percent-under-100.patch",
+      "description": "Project transfer accepts percent phase allocations that total less than 100.",
+      "expected": {
+        "file": "src/domain/project-refresh/plan.test.ts",
+        "case": "checks allocation structure on unchanged estimates: percent"
+      }
+    },
+    {
+      "id": "16",
+      "area": "import",
+      "patch": "16-import-import-commit-without-acknowledgement.patch",
+      "description": "Import commit no longer checks that the acknowledged warnings match the current preview.",
+      "expected": {
+        "file": "src/application/project-import.integration.test.ts",
+        "case": "binds bytes, fingerprint and exact warning ids"
+      }
+    },
+    {
+      "id": "17",
+      "area": "import",
+      "patch": "17-import-export-includes-retired-scope.patch",
+      "description": "Project export maps every scope item instead of the active ones.",
+      "expected": {
+        "file": "src/application/project-export-mapping.test.ts",
+        "case": "excludes retired items, omits empty scope and vocabulary and unknown revision metadata"
+      }
+    },
+    {
+      "id": "18",
+      "area": "import",
+      "patch": "18-import-transfer-largest-remainder-drops-rest.patch",
+      "description": "The largest-remainder distribution of redistributed hours starts at the second share.",
+      "expected": {
+        "file": "src/domain/project-refresh/units.test.ts",
+        "case": "compares percentage allocations against each side's own stored total"
+      }
+    },
+    {
+      "id": "19",
+      "area": "screens",
+      "patch": "19-screens-progress-today-on-last-day.patch",
+      "description": "The Progress Today marker treats the day after the last phase day as inside the plan.",
+      "expected": {
+        "file": "src/features/progress/progress-presentation.test.ts",
+        "case": "spans scheduled phases only and keeps Today visible, pinned with its date outside the range"
+      }
+    },
+    {
+      "id": "20",
+      "area": "screens",
+      "patch": "20-screens-hours-two-decimals.patch",
+      "description": "Hours are formatted with two decimals by default instead of one.",
+      "expected": {
+        "file": "src/domain/workspace/project-view.test.ts",
+        "case": "groups large signed values and preserves all significant digits in exact display"
+      }
+    },
+    {
+      "id": "21",
+      "area": "screens",
+      "patch": "21-screens-guard-ignores-unsaved-input.patch",
+      "description": "The editing guard counts only a changed draft as unsaved, not text still held in a control.",
+      "expected": {
+        "file": "src/features/editing/editor-session-state.test.ts",
+        "case": "aggregates dirty drafts, unsaved control input, busy reasons and unknown outcomes"
+      }
+    },
+    {
+      "id": "22",
+      "area": "screens",
+      "patch": "22-screens-comparison-oldest-change-set-save.patch",
+      "description": "The baseline comparison labels each Change Set by its oldest save instead of its latest.",
+      "expected": {
+        "file": "src/features/baselines/presentation.test.ts",
+        "case": "uses the latest saved state for a mixed Change Set with scope context first"
+      }
+    },
+    {
+      "id": "23",
+      "area": "screens",
+      "patch": "23-screens-baseline-confirm-without-valid-preflight.patch",
+      "description": "The Confirm creation button no longer waits for a valid preflight.",
+      "expected": {
+        "file": "tests/e2e/baseline-delta.spec.ts",
+        "case": "baseline creation validates, rejects stale confirmation, and preserves working sequence"
+      },
+      "note": "The expected browser test carries @smoke and runs on every change."
+    },
+    {
+      "id": "24",
+      "area": "screens",
+      "patch": "24-screens-comparison-export-always-enabled.patch",
+      "description": "The comparison Export menu is enabled without a loaded comparison.",
+      "expected": {
+        "file": "tests/e2e/baselines-pane.spec.ts",
+        "case": "the baseline library is open when fewer than two baselines exist"
+      },
+      "note": "The expected browser test carries @smoke and runs on every change."
+    },
+    {
+      "id": "25",
+      "area": "access",
+      "patch": "25-access-viewer-can-write.patch",
+      "description": "Project authorization no longer refuses writes from a Viewer.",
+      "expected": {
+        "file": "src/application/project-service.integration.test.ts",
+        "case": "refuses a Viewer's valid Change Set write in the project service"
+      }
+    },
+    {
+      "id": "26",
+      "area": "access",
+      "patch": "26-access-ended-grant-still-grants.patch",
+      "description": "The active-grant condition no longer excludes ended grants.",
+      "expected": {
+        "file": "src/application/auth/project-access.integration.test.ts",
+        "case": "refuses refresh and visibility replays after the committing Owner loses access"
+      }
+    },
+    {
+      "id": "27",
+      "area": "access",
+      "patch": "27-access-local-actor-header-single-accepted.patch",
+      "description": "Signed-in mode rejects local actor headers only when both are present.",
+      "expected": {
+        "file": "src/application/auth/request-actor-boundary.test.ts",
+        "case": "rejects a signed-in request with only",
+        "variants": true
+      }
+    },
+    {
+      "id": "28",
+      "area": "access",
+      "patch": "28-access-admin-session-expiry-needs-both.patch",
+      "description": "A super-admin session expires only when it is both idle for 15 minutes and older than one hour.",
+      "expected": {
+        "file": "src/application/admin-session.test.ts",
+        "case": "refreshes idle at request start/completion, enforces absolute expiry and revoke"
+      }
+    },
+    {
+      "id": "29",
+      "area": "access",
+      "patch": "29-access-admin-limiter-off-by-one.patch",
+      "description": "The admin login limiter blocks one failed attempt later than configured.",
+      "expected": {
+        "file": "src/application/admin-routes.test.ts",
+        "case": "third failure per client and fifth globally return 429; disabled returns 403"
+      }
+    },
+    {
+      "id": "30",
+      "area": "access",
+      "patch": "30-access-mutation-accepts-other-user-access.patch",
+      "description": "A verified mutation no longer checks that the access context belongs to the acting user.",
+      "expected": {
+        "file": "src/application/auth/request-actor-boundary.test.ts",
+        "case": "rejects access belonging to another principal when authorizing a verified mutation"
+      }
+    },
+    {
+      "id": "31",
+      "area": "migrations",
+      "patch": "31-migrations-scope-revisions-update-allowed.patch",
+      "description": "The immutability trigger on scope item revisions no longer fires on UPDATE.",
+      "expected": {
+        "file": "src/application/integrity-audit.integration.test.ts",
+        "case": "fresh migrations exactly match the committed guard manifest"
+      }
+    },
+    {
+      "id": "32",
+      "area": "migrations",
+      "patch": "32-migrations-purge-without-hidden-check.patch",
+      "description": "The purge database function no longer requires the project to be hidden.",
+      "expected": {
+        "file": "src/application/admin-purge.integration.test.ts",
+        "case": "rejects every unsafe precondition atomically, including STRICT NULLs"
+      }
+    },
+    {
+      "id": "33",
+      "area": "migrations",
+      "patch": "33-migrations-completion-percent-no-upper-bound.patch",
+      "description": "The applied migration drops the upper bound of the completion-percent check.",
+      "expected": {
+        "file": "src/application/actual-effort-migration.integration.test.ts",
+        "case": "0031 leaves existing completion null without rewriting rows and enforces both checks"
+      }
+    },
+    {
+      "id": "34",
+      "area": "tooling",
+      "patch": "34-closure-release-builder-tag-diagnostic.patch",
+      "description": "The bundle builder reports a missing tag as an unknown release.",
+      "expected": {
+        "file": "src/verification/release-preflight.test.ts",
+        "case": "rejects invalid release builder requests before using Docker"
+      },
+      "selectionKind": "closure"
+    },
+    {
+      "id": "35",
+      "area": "tooling",
+      "patch": "35-scan-undeclared-repository-walk.patch",
+      "description": "A new unit test scans the repository without declaring the paths it inspects.",
+      "expected": {
+        "file": "src/verification/change-selection.test.ts",
+        "case": "keeps the measured core unit set and seven nightly browser specs valid"
+      },
+      "selectionKind": "scan"
+    },
+    {
+      "id": "36",
+      "area": "tooling",
+      "patch": "36-trigger-load-test-checkout-diagnostic.patch",
+      "description": "The load-test launcher loses its linked-worktree diagnostic.",
+      "expected": {
+        "file": "src/verification/load-test-launcher.test.ts",
+        "case": "load-test launcher refuses every unproven target before any write and uses a single-use marker"
+      },
+      "selectionKind": "trigger"
+    },
+    {
+      "id": "37",
+      "area": "tooling",
+      "patch": "37-trigger-resilience-project-port.patch",
+      "description": "The resilience launcher refuses an otherwise valid isolated port.",
+      "expected": {
+        "file": "src/verification/resilience-drill.test.ts",
+        "case": "launcher accepts only full-match isolated project settings"
+      },
+      "selectionKind": "trigger"
+    },
+    {
+      "id": "38",
+      "area": "tooling",
+      "patch": "38-trigger-recovery-runbook-case.patch",
+      "description": "The recovery runbook says PostgreSQL environment names are case-sensitive.",
+      "expected": {
+        "file": "src/verification/recovery-environment.test.ts",
+        "case": "documents the PG prefix rule and matches the independent container proof lists"
+      },
+      "selectionKind": "trigger"
+    },
+    {
+      "id": "39",
+      "area": "screens",
+      "patch": "39-core-plan-phase-date-action.patch",
+      "description": "The Plan view no longer identifies the next step as setting phase dates.",
+      "expected": {
+        "file": "tests/e2e/plan-view.spec.ts",
+        "case": "Set phase dates restores focus and logs only an actual Editing choice",
+        "project": "chromium"
+      },
+      "selectionKind": "mapped @core"
+    },
+    {
+      "id": "40",
+      "area": "screens",
+      "patch": "40-core-estimates-empty-heading.patch",
+      "description": "The empty Estimates view uses a different heading than the review workflow expects.",
+      "expected": {
+        "file": "tests/e2e/calculation-review.spec.ts",
+        "case": "review warnings and empty filtered results are explicit",
+        "project": "chromium"
+      },
+      "selectionKind": "mapped @core"
+    },
+    {
+      "id": "41",
+      "area": "screens",
+      "patch": "41-core-estimates-filtered-summary.patch",
+      "description": "The Estimates summary loses the filtered label for expected effort.",
+      "expected": {
+        "file": "tests/e2e/estimates-toolbar.spec.ts",
+        "case": "Estimates summary says filtered only for the user's own filters; exports keep their headers",
+        "project": "chromium"
+      },
+      "selectionKind": "mapped @core"
+    },
+    {
+      "id": "42",
+      "area": "import",
+      "patch": "42-isolated-import-error-heading.patch",
+      "description": "The import preview drops the explanation that validation errors block importing.",
+      "expected": {
+        "file": "tests/e2e/project-import.spec.ts",
+        "case": "an import file error blocks commit and E2 highlights and focuses project identity",
+        "project": "chromium-project-import"
+      },
+      "selectionKind": "isolated project"
+    },
+    {
+      "id": "43",
+      "area": "screens",
+      "patch": "43-isolated-calculator-name-field.patch",
+      "description": "Configured calculator authoring loses the calculator name field label.",
+      "expected": {
+        "file": "tests/e2e/configured-calculators.spec.ts",
+        "case": "unsaved authoring is guarded and named Edit is required",
+        "project": "chromium-configured-calculators"
+      },
+      "selectionKind": "isolated project"
+    },
+    {
+      "id": "44",
+      "area": "screens",
+      "patch": "44-isolated-setup-vocabulary-reload.patch",
+      "description": "The vocabulary editor loses the action label for reloading the current choice.",
+      "expected": {
+        "file": "tests/e2e/project-setup.spec.ts",
+        "case": "rename and terminal retirement of a project choice at 1280",
+        "project": "chromium-project-setup"
+      },
+      "selectionKind": "isolated project"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+diff --git a/drizzle/0030_project_template_revisions.sql b/drizzle/0030_project_template_revisions.sql
+index fcddaa6e..9a1cb015 100644
+--- a/drizzle/0030_project_template_revisions.sql
++++ b/drizzle/0030_project_template_revisions.sql
+@@ -55,7 +55,6 @@ BEGIN
+       WHERE user_id = p_actor_user_id AND ended_at IS NULL FOR SHARE;
+     IF NOT FOUND THEN RAISE EXCEPTION 'ADMIN_REQUIRED' USING ERRCODE = 'P1009'; END IF;
+   END IF;
+-  IF target.hidden IS DISTINCT FROM true THEN RAISE EXCEPTION 'PURGE_NOT_HIDDEN' USING ERRCODE = 'P1004'; END IF;
+   IF target.code IS DISTINCT FROM p_confirm_code THEN RAISE EXCEPTION 'PURGE_CODE_MISMATCH' USING ERRCODE = 'P1005'; END IF;
+   IF target.change_sequence IS DISTINCT FROM p_expected_sequence THEN RAISE EXCEPTION 'PURGE_STATE_CHANGED' USING ERRCODE = 'P1006'; END IF;
+   IF jsonb_typeof(p_expected_counts) IS DISTINCT FROM 'object' THEN

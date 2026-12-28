@@ -1,0 +1,13 @@
+diff --git a/src/application/admin-session.ts b/src/application/admin-session.ts
+index 4b697f1c..b8741129 100644
+--- a/src/application/admin-session.ts
++++ b/src/application/admin-session.ts
+@@ -78,7 +78,7 @@ export class AdminAccess {
+   private digest(value: string) { return createHash("sha256").update(value).digest("hex"); }
+   private prune() {
+     const time = this.now();
+-    for (const [key, session] of this.sessions) if (time - session.touched >= 15 * 60_000 || time - session.created >= 60 * 60_000) this.sessions.delete(key);
++    for (const [key, session] of this.sessions) if (time - session.touched >= 15 * 60_000 && time - session.created >= 60 * 60_000) this.sessions.delete(key);
+   }
+   require(request: Request): AdminSessionLease {
+     this.enabled();

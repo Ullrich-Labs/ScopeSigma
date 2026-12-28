@@ -1,0 +1,8 @@
+diff --git a/src/features/projects/import-project-dialog.tsx b/src/features/projects/import-project-dialog.tsx
+--- a/src/features/projects/import-project-dialog.tsx
++++ b/src/features/projects/import-project-dialog.tsx
+@@ -132,3 +132,3 @@
+         <p>{countLabel(preview.counts.resourceTypes, "resource type", "resource types")} · {countLabel(preview.counts.resourceAssignments, "resource assignment", "resource assignments")} · {countLabel(preview.counts.tags, "tag", "tags")} · {countLabel(preview.counts.dimensions, "dimension", "dimensions")} · {countLabel(preview.counts.dimensionValues, "dimension value", "dimension values")}</p>
+-        {preview.errors.length ? <div id={previewErrorId} className="editing-error" role="alert"><strong>Errors block import</strong><ul>{preview.errors.map(e => <li key={e.id}>{importErrorLabel(e)}<IssuePaths issue={e} /></li>)}</ul></div> : <p>No blocking errors.</p>}
++        {preview.errors.length ? <div id={previewErrorId} className="editing-error" role="alert"><strong>Validation notes</strong><ul>{preview.errors.map(e => <li key={e.id}>{importErrorLabel(e)}<IssuePaths issue={e} /></li>)}</ul></div> : <p>No blocking errors.</p>}
+         {omittedTransferIssuesMessage(preview) ? <p role="alert">{omittedTransferIssuesMessage(preview)} Fix the listed issues in the file, then preview it again.</p> : null}

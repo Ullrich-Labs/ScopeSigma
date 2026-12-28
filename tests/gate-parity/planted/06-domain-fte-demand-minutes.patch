@@ -1,0 +1,13 @@
+diff --git a/src/domain/resources/aggregate-fte.ts b/src/domain/resources/aggregate-fte.ts
+index c343edda..a5e2b487 100644
+--- a/src/domain/resources/aggregate-fte.ts
++++ b/src/domain/resources/aggregate-fte.ts
+@@ -71,7 +71,7 @@ export function aggregateFteDemand(
+       resourceDemandHours:
+         bucket.durationMinutes === null
+           ? null
+-          : fixedDecimal(bucket.units.times(bucket.durationMinutes).dividedBy(60), 6),
++          : fixedDecimal(bucket.units.times(bucket.durationMinutes), 6),
+     }))
+     .sort((left, right) =>
+       `${left.phaseRevisionId}:${left.resourceTypeId}`.localeCompare(

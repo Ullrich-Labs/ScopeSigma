@@ -1,0 +1,190 @@
+{
+  "src/application/admin-purge-service.test.ts": {
+    "vitest/no-conditional-expect": {"count": 5, "reason": "Existing purge branches check specific backup retention and emitted error behavior."}
+  },
+  "src/application/admin-routes.test.ts": {
+    "vitest/no-conditional-expect": {"count": 2, "reason": "Only the rate-limited rows of the existing route matrix require Retry-After."}
+  },
+  "src/application/backup-download-http.test.ts": {
+    "vitest/no-conditional-expect": {"count": 5, "reason": "Existing stream checks assert the failure and diagnostics at the error delivery boundary."}
+  },
+  "src/application/current-estimate-validation.integration.test.ts": {
+    "vitest/expect-expect": {"count": 6, "reason": "Protected validation tests assert through their shared rejection helper."},
+    "vitest/no-conditional-expect": {"count": 3, "reason": "Protected F-19 fixture checks stale statistics only in forced-custom-stale mode."}
+  },
+  "src/application/customer-report-xlsx.test.ts": {
+    "vitest/no-conditional-expect": {"count": 7, "reason": "Workbook layouts intentionally have different freeze-pane and XML assertions."}
+  },
+  "src/application/d089-resolution.integration.test.ts": {
+    "vitest/no-conditional-expect": {"count": 3, "reason": "Existing DB cases distinguish immediate constraint errors from deferred commit errors."}
+  },
+  "src/application/diagnostics/diagnostics.test.ts": {
+    "vitest/no-conditional-expect": {"count": 1, "reason": "Only label redaction rules carry a regular expression."}
+  },
+  "src/application/diagnostics/proxy.test.ts": {
+    "vitest/no-conditional-expect": {"count": 2, "reason": "The host fixture requires different assertions for admitted and declined requests."}
+  },
+  "src/application/diagnostics/read.test.ts": {
+    "vitest/no-conditional-expect": {"count": 1, "reason": "The diagnostics query-count assertion applies to the fixture with one result."}
+  },
+  "src/application/integrity-audit-guards.integration.test.ts": {
+    "vitest/no-conditional-expect": {"count": 1, "reason": "Protected integrity-audit observer checks the transaction settings while the audit is in flight."}
+  },
+  "src/application/integrity-audit.integration.test.ts": {
+    "vitest/no-conditional-expect": {"count": 1, "reason": "Protected fault-injection test applies its corruption assertions only to the relevant table variants."}
+  },
+  "src/application/project-export-mapping.test.ts": {
+    "vitest/no-conditional-expect": {"count": 8, "reason": "Existing export fixtures inspect the error's typed status and details when thrown."}
+  },
+  "src/application/project-import-http.fuzz.test.ts": {
+    "vitest/no-conditional-expect": {"count": 1, "reason": "Only previews containing errors have rule codes to inspect."}
+  },
+  "src/application/project-import-http.test.ts": {
+    "vitest/no-conditional-expect": {"count": 1, "reason": "Only the too-long-value case specifies the size-limit message."}
+  },
+  "src/application/project-refresh.integration.test.ts": {
+    "vitest/no-conditional-expect": {"count": 8, "reason": "Protected refresh fixtures assert different associations, pointers and outcomes per scenario."}
+  },
+  "src/application/project-service.integration.test.ts": {
+    "vitest/expect-expect": {"count": 4, "reason": "Deferred parent guard assertions run through the shared transaction scenario helper."}
+  },
+  "src/application/project-transfer-roundtrip.integration.test.ts": {
+    "vitest/expect-expect": {"count": 2, "reason": "Shared roundtrip checks compare the imported project with the source fixture."}
+  },
+  "src/application/purge-role.test.ts": {
+    "vitest/no-conditional-expect": {"count": 4, "reason": "The existing startup matrix checks different results for accepted and refused credentials."}
+  },
+  "src/application/recalculation-parity.integration.test.ts": {
+    "vitest/no-conditional-expect": {"count": 3, "reason": "Protected parity fixtures check evidence fields specific to each resulting state."}
+  },
+  "src/application/self-hoster-hardening.test.ts": {
+    "vitest/no-conditional-expect": {"count": 1, "reason": "Existing backpressure test inspects the caught rate-limit error's metadata."}
+  },
+  "src/application/write-protocol.integration.test.ts": {
+    "vitest/no-conditional-expect": {"count": 21, "reason": "Protected mutation scenarios check branch-specific retries, conflicts and committed state."}
+  },
+  "src/config/environment.test.ts": {
+    "vitest/no-conditional-expect": {"count": 2, "reason": "Existing negative cases inspect caught errors for password redaction."}
+  },
+  "src/contracts/project-transfer-schema.test.ts": {
+    "vitest/no-conditional-expect": {"count": 10, "reason": "Existing schema cases narrow successful and refused parse results to inspect their details."}
+  },
+  "src/db/client.test.ts": {
+    "vitest/no-conditional-expect": {"count": 1, "reason": "Only the application connection uses the application statement timeout."}
+  },
+  "src/domain/calculators/boundaries.test.ts": {
+    "vitest/no-conditional-expect": {"count": 2, "reason": "Rounding and business rules vary by published calculator version."}
+  },
+  "src/domain/calculators/help-examples.test.ts": {
+    "vitest/no-conditional-expect": {"count": 11, "reason": "Calculator help examples intentionally carry different trace, input and warning expectations."}
+  },
+  "src/domain/calculators/published-output-records.test.ts": {
+    "vitest/no-conditional-expect": {"count": 2, "reason": "Invalid-input checks vary with the published calculator version."}
+  },
+  "src/domain/delta/branch-rows.test.ts": {
+    "vitest/expect-expect": {"count": 1, "reason": "The comparison-metric assertion runs through the shared row comparison helper."}
+  },
+  "src/domain/estimation/validate-estimate.test.ts": {
+    "vitest/no-conditional-expect": {"count": 3, "reason": "Optional and mandatory estimate policies deliberately have different outcomes."}
+  },
+  "src/domain/project-refresh/plan.test.ts": {
+    "vitest/no-conditional-expect": {"count": 2, "reason": "Refresh-plan checks distinguish supported formulas and fixture-specific effort outcomes."}
+  },
+  "src/domain/project-transfer/analyze.fuzz.test.ts": {
+    "vitest/expect-expect": {"count": 2, "reason": "Protected seeded fuzz tests use shared bounded-survival assertions."},
+    "vitest/no-conditional-expect": {"count": 1, "reason": "Protected seeded fuzz cases use token-specific assertions for numeric rejection."}
+  },
+  "src/domain/project-transfer/analyze.test.ts": {
+    "vitest/no-conditional-expect": {"count": 2, "reason": "Depth probes build and check different scope and phase paths."}
+  },
+  "src/domain/project-transfer/json-budget.test.ts": {
+    "vitest/no-conditional-expect": {"count": 2, "reason": "Protected parser-budget tests narrow the validation error before inspecting its issue cap."}
+  },
+  "src/features/baselines/comparison-branches.test.ts": {
+    "vitest/no-conditional-expect": {"count": 2, "reason": "Existing markup checks assert distinct button labels for the selected branches."}
+  },
+  "src/features/baselines/presentation.test.ts": {
+    "vitest/no-conditional-expect": {"count": 1, "reason": "The generated Change Set label is only expected when no code is present."}
+  },
+  "src/features/editing/editor-help.test.ts": {
+    "vitest/no-conditional-expect": {"count": 7, "reason": "Existing help markup expectations vary by field type and selected range."}
+  },
+  "src/features/setup/setup-draft.test.ts": {
+    "vitest/no-conditional-expect": {"count": 1, "reason": "Only staged values carry an index that can identify an owning dimension."}
+  },
+  "src/features/tour/tour-state.test.ts": {
+    "vitest/no-conditional-expect": {"count": 1, "reason": "Fill-specific content is checked only after narrowing the tour action."}
+  },
+  "src/verification/database-connection-guards.test.ts": {
+    "vitest/no-conditional-expect": {"count": 2, "reason": "AST visitor reports bypasses and template fragments only on matching syntax nodes."}
+  },
+  "src/verification/gate-concurrency.test.ts": {
+    "vitest/expect-expect": {"count": 1, "reason": "The case verifies the descriptor through its shared schema comparison helper."}
+  },
+  "src/verification/gate-lanes.test.ts": {
+    "vitest/no-conditional-expect": {"count": 1, "reason": "The concurrent F-19 config path is expected only in concurrent mode."}
+  },
+  "src/verification/gate-status.test.ts": {
+    "vitest/no-conditional-expect": {"count": 14, "reason": "Existing status and finalization stub scenarios check different receipts and failure diagnostics."}
+  },
+  "src/verification/gate-wrapper.test.ts": {
+    "vitest/no-conditional-expect": {"count": 19, "reason": "Existing shell fault fixtures assert receipts and evidence specific to each failure mode."}
+  },
+  "src/verification/image-packaging.test.ts": {
+    "vitest/expect-expect": {"count": 1, "reason": "The Dockerfile interface assertion runs through a shared stage-check helper."}
+  },
+  "src/verification/load-test-launcher.test.ts": {
+    "vitest/expect-expect": {"count": 3, "reason": "The launcher cases verify subprocess output and resource ownership in fixture helpers."}
+  },
+  "src/verification/m3-acceptance-summary.test.ts": {
+    "vitest/no-conditional-expect": {"count": 1, "reason": "The acceptance summary checks the absent gate record in its missing-evidence branch."}
+  },
+  "src/verification/nightly-gate.test.ts": {
+    "vitest/no-conditional-expect": {"count": 5, "reason": "Existing status matrix inspects distinct issue operations and cleanup behavior per outcome."}
+  },
+  "src/verification/pnpm-overrides.test.ts": {
+    "vitest/expect-expect": {"count": 1, "reason": "The workspace/lockfile comparison calls a shared override assertion helper."}
+  },
+  "src/verification/public-snapshot.test.ts": {
+    "vitest/no-conditional-expect": {"count": 3, "reason": "Existing refusal cases check different diagnostics and preserved destination contents."}
+  },
+  "src/verification/recovery-diagnostics.test.ts": {
+    "vitest/valid-expect": {"count": 1, "reason": "The rejection assertion is saved before advancing the fake timeout, then awaited."}
+  },
+  "src/verification/recovery-environment.test.ts": {
+    "vitest/no-conditional-expect": {"count": 1, "reason": "Existing failure check verifies redaction in the caught connection error."}
+  },
+  "src/verification/recovery-worker-build-lock.test.ts": {
+    "vitest/no-conditional-expect": {"count": 2, "reason": "Lock acquisition and build failure are exercised as distinct rejection paths."}
+  },
+  "src/verification/recovery-worker-publication.test.ts": {
+    "vitest/no-conditional-expect": {"count": 2, "reason": "Staged worker artifacts are checked for presence or absence based on fixture inputs."}
+  },
+  "src/verification/resilience-drill.test.ts": {
+    "vitest/expect-expect": {"count": 14, "reason": "Existing runbook and subprocess scenarios delegate their assertions to shell or fixture helpers."}
+  },
+  "src/verification/run-unit-tests.test.ts": {
+    "vitest/no-conditional-expect": {"count": 11, "reason": "Existing runner fixture matrix checks report diagnostics and worker ordering per option and CPU count."}
+  },
+  "src/verification/runtime-ownership.test.ts": {
+    "vitest/expect-expect": {"count": 2, "reason": "The runtime permissions tests assert expected ownership through stage helpers."}
+  },
+  "src/verification/task-cleanup.test.ts": {
+    "vitest/no-conditional-expect": {"count": 2, "reason": "Existing fixture branches inspect retained archive evidence and worktrees in specific failure modes."}
+  },
+  "src/verification/test-database-clones.test.ts": {
+    "vitest/no-conditional-expect": {"count": 1, "reason": "Only the app login is expected to read the clone's migration ledger."}
+  },
+  "src/verification/unit-test-groups.test.ts": {
+    "vitest/no-conditional-expect": {"count": 5, "reason": "Isolation analysis fixtures assert different findings for grouped resource and scratch path variants."}
+  },
+  "src/verification/upload-request.test.ts": {
+    "vitest/valid-expect": {"count": 6, "reason": "The rejection assertions are attached before emitting request or socket events, then awaited."}
+  },
+  "tests/recovery/pre-0012-recovery.test.ts": {
+    "vitest/no-conditional-expect": {"count": 19, "reason": "Recovery fault-injection tests check the database state after the specific migration stage under test."}
+  },
+  "tests/recovery/runbook-shell.test.ts": {
+    "vitest/no-conditional-expect": {"count": 17, "reason": "Stubbed recovery runbook scenarios check commands and diagnostics specific to each error or restore path."}
+  }
+}
